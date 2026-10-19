@@ -3,6 +3,8 @@
    F_h00_75D8 index) and the runtime globals it references. */
 #include "amiga.h"
 
+#include <stdarg.h>
+#include <stdio.h>
 #include <string.h>
 
 /* Manx overlays: the Amiga build loads an overlay node from the program file before its
@@ -15,6 +17,31 @@ int16_t movmem(const void *source, void *destination, uint32_t length)
 {
     memmove(destination, source, (uint16_t)length);
     return 0;
+}
+
+/* sscanf with Aztec's 16-bit int: %d (and %u %x %o) without a size stores a 16-bit value.
+   The host's would store 32 bits and overwrite the next field (the jungle's event records,
+   jg_load_events, read kind after value1 and lost it). The game's formats use only %d and
+   %*d; the conversion is the host's, given the 'h' size. port_gen renames the game's
+   sscanf to this. */
+int16_t aztec_sscanf(const char *string, const char *format, ...)
+{
+    char host[256];
+    size_t n = 0;
+    va_list args;
+    int result;
+    for (const char *f = format; *f && n < sizeof host - 2; f++) {
+        host[n++] = *f;
+        if (*f != '%') continue;
+        if (f[1] == '%') { host[n++] = *++f; continue; }
+        while ((f[1] == '*' || (f[1] >= '0' && f[1] <= '9')) && n < sizeof host - 2) host[n++] = *++f;
+        if (f[1] && strchr("duxo", f[1])) host[n++] = 'h';
+    }
+    host[n] = 0;
+    va_start(args, format);
+    result = vsscanf(string, host, args);
+    va_end(args);
+    return (int16_t)result;
 }
 
 /* index(string, c): BSD strchr. */

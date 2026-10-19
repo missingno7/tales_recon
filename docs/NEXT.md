@@ -40,6 +40,16 @@ Emulator survey: WinUAE with a fixed emulated start is sufficient (BizHawk's UAE
 register access and needs a window; vAmiga has no prebuilt Windows headless build; FS-UAE's
 scripting is unreleased).
 
+Port play report (2026-10-19, the user's first session): fixed and checked by replay - the
+display showed one buffer of the double-buffered copper lists (blinking sprites, transitions in
+the wrong palette); arrow keys reached the game twice (joystick and raw key); the jungle crashed
+on a NULL read the A500 tolerates (low memory now modelled) and then stopped on `ERROR #4555`
+(the host `sscanf` stored 32-bit ints); the plane and the jungle ran 4-5x fast (no A500 work
+time; now charged per scene, docs/sdl3-port.md "Work time"). A replay title -> Congo -> plane ->
+jungle (3,270 poll frames) matches the original in 1,007 of 1,018 globals at every 10th poll
+frame (the rest: the audio driver's frame-timed state, and two file handles now compared as
+handles). Open: work time of the other location games and of `Delay` loops.
+
 Next, in order:
 
 1. **Widen the scenarios** with the same tools: locations, travel, the four minigames; then

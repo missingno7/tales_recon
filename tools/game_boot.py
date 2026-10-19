@@ -462,8 +462,10 @@ def poll_driven(emu, polls, start_cck, frames, pending, rng, dump, records):
         if state['pc'] == polls.vblank:
             after_poll = False
             continue
-        if state['pc'] in polls.waits:
+        if state['pc'] in polls.waits:                   # the game's frame pacing, for timing comparisons
             polls.waited = True
+            records.append(dict(frame=frame, wait='Delay' if state['pc'] == polls.waits[0] else 'WaitBOVP',
+                                after_poll=polls.count))
             continue
         if state['pc'] == polls.sound:                   # play_sound(n): n is the word above the return address
             line = [l for l in emu.cmd('m %X 1' % (state['regs']['A7'] + 4)).splitlines()

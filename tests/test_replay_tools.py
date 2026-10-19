@@ -118,7 +118,9 @@ def test_the_original_is_driven_by_its_input_polls():
                         (VBLANK, 9), (POLL, 9), (DELAY, 10), (VBLANK, 11), (POLL, 11), (VBLANK, 12)])
     pending = [dict(frame=4, event='JOY2_FIRE_BUTTON', value=1), dict(frame=6, event='JOY2_FIRE_BUTTON', value=0)]
     boot.poll_driven(emu, polls, 1000, 12, pending, None, lambda f, n: dumps.append((f, n)), records)
-    assert [(r['frame'], r['poll']) for r in records] == [(3, 1), (4, 2), (11, 3)]
+    assert [(r['frame'], r['poll']) for r in records if 'poll' in r] == [(3, 1), (4, 2), (11, 3)]
+    # the game's waits are recorded with their frame, for timing comparisons
+    assert [(r['frame'], r['wait'], r['after_poll']) for r in records if 'wait' in r] == [(10, 'Delay', 2)]
     # inputs change only where a poll frame starts: the release, due during the drawing, waits
     # for the poll frame after the Delay (as the port applies it)
     assert [(at, e['frame']) for at, e in polls.injected] == [(2, 4), (3, 6)]

@@ -46,6 +46,21 @@ static int region(uint32_t address, uint32_t size)
     return found;
 }
 
+/* The first bytes of the 68000's address space as the reference A500 holds them while the game
+   runs (measured: the WinUAE chip RAM dump, KS1.3 with 512K chip + 512K slow RAM): zero, then
+   at 4 the ExecBase pointer. The game reads here through a NULL pointer (jg_start_animation_
+   sequence, port/override/ov11_F_41F6.c); the host would fault. */
+static const uint8_t low_memory[8] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0xC0, 0x02, 0x76 };
+
+static int low(uint32_t address, uint32_t size) { return address + size <= sizeof low_memory; }
+
+static uint32_t low_read(uint32_t address, uint32_t size)
+{
+    uint32_t value = 0;
+    while (size--) value = value << 8 | low_memory[address++];
+    return value;
+}
+
 static uint32_t outside(uint32_t address, const char *access)
 {
     static int reported;
@@ -79,6 +94,7 @@ uint16_t amiga_read16(uint32_t address) { return (uint16_t)m68k_rd16(address); }
 
 uint32_t m68k_rd8(uint32_t address)
 {
+    if (low(address, 1)) return low_read(address, 1);
     if (cia(address)) return cia_read8(address);
     if (custom(address)) {
         uint32_t word = custom_read16((address & ~1u) - 0xDFF000u);
@@ -93,6 +109,7 @@ uint32_t m68k_rd16(uint32_t address)
     const uint8_t *p = (const uint8_t *)(uintptr_t)address;
     uint16_t value;
     int kind;
+    if (low(address, 2)) return low_read(address, 2);
     if (custom(address)) return custom_read16(address - 0xDFF000u);
     if (cia(address)) return cia_read8(address) << 8 | cia_read8(address + 1);
     if ((kind = region(address, 2)) < 0) return outside(address, "read");
@@ -106,6 +123,7 @@ uint32_t m68k_rd32(uint32_t address)
     const uint8_t *p = (const uint8_t *)(uintptr_t)address;
     uint32_t value;
     int kind;
+    if (low(address, 4)) return low_read(address, 4);
     if (custom(address)) return custom_read16(address - 0xDFF000u) << 16 | custom_read16(address + 2 - 0xDFF000u);
     if ((kind = region(address, 4)) < 0) return outside(address, "read");
     if (kind) return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3];

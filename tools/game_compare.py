@@ -97,7 +97,8 @@ AMIGA_MEMORY = ((0x400, 0x80000), (0xC00000, 0xC80000))   # the trace profile: 5
 # dos.library file handles - compared as open or closed; and the Aztec CLI startup's argument
 # state and device table (_devtab, _argv, _argc, _arg_len, _arg_lin) - the port starts without
 # a CLI (port/override/resident_F_766C.c), so they are listed as not compared.
-OS_HANDLES = {'G_h01_46DA': 'arc_file', 'G_h01_4700': 'main_arc_file_handle', 'G_h01_A7CE': 'startup file handle'}
+OS_HANDLES = {'G_h01_46DA': 'arc_file', 'G_h01_4700': 'main_arc_file_handle', 'G_h01_A7CE': 'startup file handle',
+              'G_h01_A7D2': 'dt2:dt2.as handle (resident_F_0FDE)', 'G_h01_9FA6': 'arc_file saved by jg_run'}
 LAUNCH_ENVIRONMENT = ('G_h01_B3A6', 'G_h01_B3B4', 'G_h01_B3B8', 'G_h01_B3BA', 'G_h01_B3BC')
 
 

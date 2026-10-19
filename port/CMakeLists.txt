@@ -49,7 +49,8 @@ set(PLATFORM_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/runtime.c"
   "${CMAKE_CURRENT_SOURCE_DIR}/asm_ports.c"
   "${CMAKE_CURRENT_SOURCE_DIR}/m68k.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/paula.c")
+  "${CMAKE_CURRENT_SOURCE_DIR}/paula.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/work_time.c")
 set_source_files_properties(${PLATFORM_SOURCES} PROPERTIES
   COMPILE_OPTIONS "-O2;-Wall;-fwrapv;-fno-strict-aliasing")
 
@@ -60,6 +61,8 @@ if(MINGW)
   # A fixed image base: the game stores addresses (DATA hunk, heap arena) in its state, so
   # without address randomization a run's state dumps are byte-identical (docs/sdl3-port.md).
   target_link_options(ducktales PRIVATE -static-libgcc -Wl,--disable-dynamicbase)
+  # Scenes paced by their A500 work time (work_time.c).
+  target_link_options(ducktales PRIVATE -Wl,--wrap=plane_scene -Wl,--wrap=jg_run)
 endif()
 set_target_properties(ducktales PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 add_custom_command(TARGET ducktales POST_BUILD

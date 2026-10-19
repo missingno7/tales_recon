@@ -205,6 +205,29 @@ Recording a human playthrough: play the original in WinUAE with `game_boot.py` o
 with `--record`; the poll-keyed log replays on the original, the build and the port. Recording
 in the original is the reference: its log is the input the other two must reproduce.
 
+## Work time: loops paced by the A500's speed
+
+Some loops have no timer: a pass computes, draws, swaps the display buffer
+(`switch_display_buffer` -> `WaitBOVP`) and polls, so the game's speed there is the time the
+68000 and the blitter spend on a pass. The port spends none, and `WaitBOVP` returned after one
+frame: the plane flew five times too fast (user report 2026-10-19). Measured on the reference
+A500 (2026-10-19, `game_boot.py` records the frame of every `Delay`/`WaitBOVP` with the poll
+frame it follows; replay of a route title -> office -> map -> the Congo -> plane -> jungle):
+
+| Loop | A500 frames per buffer swap | Port before |
+|---|---|---|
+| plane flight (`plane_scene`) | 4.9 over 1,490 swaps (5: 1,091, 4: 274, 6: 124); takeoff/landing 4.4-5.0 | 1 |
+| jungle (`jg_run`) | 4.56 over 729 swaps (mostly 4 or 5) | 1 |
+| office, Money Bin, map animations | 8-9, of which the loop's own `Delay(5)` is 5 | 6 |
+
+`port/work_time.c` charges the measured time: the linker wraps each paced scene function
+(`--wrap`), which sets the pace for the scene's duration, and `WaitBOVP` then returns where the
+A500's pass would have ended (fractions carried over, at least one frame). Poll frames are
+unchanged, so replays and checkpoints are unaffected. Not yet measured: the cave, mountain,
+diving and other location games; loops with their own `Delay` run about a third too fast
+(no work time is charged there). A native game keeps these numbers as each scene's update
+rate.
+
 ## From compatibility port to native game
 
 What each part of the port is for (A game logic and state, B a platform interaction the game
@@ -264,6 +287,9 @@ office scene with the original graphics, copper palette and text. Found the hard
 | a byte alias names the low byte of a big-endian `int` (`G_h01_0971` = low byte of `G_h01_0970`, the bitplane depth) | every sprite BitMap got Depth 0: no sprites, no speech bubbles | `port_gen.byte_order_aliases`: narrower views inside scalars move to the host byte |
 | BltMaskBitMapRastPort indexes its minterm as source, mask, destination (0xE2 = cookie-cut) | (sprites would have been OR'd onto the background) | `F_h00_4692` in `os_graphics.c` |
 | byte views of words elsewhere: 7 interior names, 4 address casts, cave cells, animation descriptors (byte-order audit above) | (would have broken the LZW decoder, the ov10 cave and the ov11 animations) | `port_gen` byte-order rules |
+| the game double-buffers by swapping the View's copper list (`switch_display_buffer` sets `LOFCprList` to the list `MrgCop` built for the other bitmap) | the port showed `RasInfo->BitMap`, always the same buffer: sprites blinked, transitions showed the previous screen in the new palette (user report 2026-10-19) | `MrgCop` writes BPLCON0 and the bitplane pointers after the colour MOVEs; the display reads them back from the loaded list (`platform_planes`), and the window shows the picture taken on the game clock after the VBlank servers |
+| `jg_start_animation_sequence` has no case for the kind `jg_initialize_actor_states` passes (mode 2, kind 14): a fresh actor record keeps address 0 and the 68000 reads the word at address 6 (the low word of the ExecBase pointer) | segfault on entering the jungle (user report 2026-10-19) | `override/ov11_F_41F6.c` reads through `amiga_read16`; `m68k.c` holds the reference machine's first 8 bytes (measured: ExecBase 0x00C00276, KS1.3, 512K chip + 512K slow RAM) |
+| Aztec's `int` is 16 bits, so `sscanf("%d")` stores 16 bits | the host's stored 32: `jg_load_events` reads `value1` after `kind` and zeroed it, `ERROR #4555` | `runtime.c` `aztec_sscanf` (size `h` on every plain integer conversion); `port_gen` renames the game's `sscanf` |
 
 ## The reconstructed assembly, translated
 

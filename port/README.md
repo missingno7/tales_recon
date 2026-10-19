@@ -56,8 +56,9 @@ ducktales.exe [--data DIR] [--log] [--wav FILE] [--headless] [--strict] [--ticks
               [--record FILE] [--replay FILE] [--dump DIR:FROM:EVERY] [--shot FILE.bmp:TICK ...]
 ```
 
-Arrow keys move the joystick; Space, Ctrl or Enter is fire; every key also reaches the
-game's own input handler as an Amiga raw key. `--wav` records the sound output. `--log` writes
+Arrow keys move the joystick; Space, Ctrl or Enter is fire; the other keys reach the
+game's own input handler as Amiga raw keys (the joystick keys did too, and the game then saw
+each press twice). `--wav` records the sound output. `--log` writes
 OS calls and the game's own kprintf messages to stderr (otherwise to `ducktales.log`).
 
 A run is a function of its inputs (docs/sdl3-port.md, "Determinism"): `--record FILE` writes
@@ -67,10 +68,14 @@ frames (the steps of the game's input reading); `--replay FILE` plays such a log
 sound device or real-time pacing, `--ticks N` ends after N frames, `--dump DIR:FROM:EVERY`
 dumps the DATA/BSS hunk at poll frames for `tools/game_compare.py --port`, `--shot
 FILE.bmp:TICK` saves the picture at a tick. A guest memory access outside the game's memory
-is a fault: logged, exit status 3, and `--strict` stops the run at the first.
+is a fault: logged, exit status 3, and `--strict` stops the run at the first. A host crash
+is logged (`CRASH:` with the tick and poll frame) and ends the `--record` log with a `crash`
+line; the log is written unbuffered, so it survives.
 
 ## Status
 
 Plays the title (with its music) and the office scenes with the original graphics,
-sprites, palette, text and sound; record and replay are exact (2026-10-18). Pending: the
-levels and minigames in play.
+sprites, palette, text and sound; record and replay are exact (2026-10-18). 2026-10-19: a
+replayed route through the map, the plane, the Siberian caves and the Congo jungle runs, and
+the plane and the jungle run at the A500's speed (work_time.c). Pending: the other location
+games in play, and their A500 speed.

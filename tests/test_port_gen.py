@@ -30,6 +30,9 @@ def test_implicit_int_definitions_return_16_bits_and_are_declared_first():
 def test_reserved_runtime_names_are_renamed_as_whole_tokens_only():
     out = port_gen.rename_runtime('int errno; x = my_errno + errno; main(); domain();')
     assert out == 'int aztec_errno; x = my_errno + aztec_errno; game_main(); domain();'
+    # the host's sscanf stores 32 bits for %d; the game's int is 16
+    assert port_gen.rename_runtime('#define sscanf sscanf\nn = sscanf(s, "%d", &v);') == \
+        '#define aztec_sscanf aztec_sscanf\nn = aztec_sscanf(s, "%d", &v);'
 
 
 def test_units_needing_a_port_version_are_reported():

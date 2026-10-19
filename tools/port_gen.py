@@ -93,10 +93,10 @@ def explicit_returns(text):
     return IMPLICIT_DEFINITION.sub(fix, text), names
 
 
-# Aztec runtime globals whose names the host C library reserves (errno is a macro there);
-# the port's runtime provides them under these names. The game's main is called by the
-# port's launcher.
-RUNTIME_RENAMES = {'errno': 'aztec_errno', 'main': 'game_main'}
+# Aztec runtime names the host C library also defines, with other semantics (errno is a
+# macro there; sscanf's %d stores 32 bits); the port's runtime provides them under these
+# names. The game's main is called by the port's launcher.
+RUNTIME_RENAMES = {'errno': 'aztec_errno', 'main': 'game_main', 'sscanf': 'aztec_sscanf'}
 
 
 def translate_materialization(guest):

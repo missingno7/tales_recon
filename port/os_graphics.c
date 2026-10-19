@@ -6,8 +6,11 @@
 
    Copper list: the game's VBlank colour cycling (resident_callback_617C/61A0) writes
    palette values straight into View->LOFCprList->start: one word every 4 bytes, colour n at
-   instruction n + 1. MrgCop therefore builds that layout, and the platform takes the
-   displayed palette from it, as the hardware would. */
+   instruction n + 1. MrgCop therefore builds that layout, followed by the bitplane pointer
+   MOVEs (BPLxPTH/L) of the ViewPort's bitmap at the time of the call. The game builds one
+   list per screen bitmap and double-buffers by swapping View->LOFCprList
+   (switch_display_buffer), so the platform takes the displayed palette and bitplanes from
+   the loaded View's list, as the hardware would. */
 #include "amiga.h"
 #include "os.h"
 
@@ -86,25 +89,54 @@ int16_t MrgCop(struct View *view)
 {
     struct cprlist *list = view->LOFCprList;
     struct ColorMap *cm = view->ViewPort ? view->ViewPort->ColorMap : NULL;
+    const struct BitMap *bm = view->ViewPort && view->ViewPort->RasInfo ? view->ViewPort->RasInfo->BitMap : NULL;
+    int depth = bm ? (bm->Depth < 5 ? bm->Depth : 5) : 0, at = 66;
     if (!list) {
         list = amiga_alloc(sizeof *list);
-        list->start = amiga_alloc(2 * 34 * sizeof(uint16_t));
-        list->MaxCount = 34;
+        list->start = amiga_alloc(2 * 44 * sizeof(uint16_t));
+        list->MaxCount = 44;
         view->LOFCprList = list;
     }
-    list->start[0] = 0x0100; list->start[1] = 0;                 /* BPLCON0: depth from the bitmap */
+    list->start[0] = 0x0100; list->start[1] = (uint16_t)(depth << 12 | 0x0200);   /* BPLCON0 */
     for (int n = 0; n < 32; n++) {
         list->start[2 + 2 * n] = (uint16_t)(0x0180 + 2 * n);
         list->start[3 + 2 * n] = cm && n < cm->Count ? cm->ColorTable[n] : 0;
     }
-    list->start[66] = 0xffff; list->start[67] = 0xfffe;          /* end of list */
+    for (int p = 0; p < depth; p++) {                             /* BPLxPTH, BPLxPTL */
+        uint32_t plane = (uint32_t)(uintptr_t)bm->Planes[p];
+        list->start[at++] = (uint16_t)(0x00E0 + 4 * p); list->start[at++] = (uint16_t)(plane >> 16);
+        list->start[at++] = (uint16_t)(0x00E2 + 4 * p); list->start[at++] = (uint16_t)plane;
+    }
+    list->start[at++] = 0xffff; list->start[at] = 0xfffe;         /* end of list */
     return 0;
+}
+
+/* The bitplanes the loaded View's copper list points at; returns the depth. */
+int platform_planes(const struct View *view, const uint8_t *planes[5])
+{
+    const struct cprlist *list = view ? view->LOFCprList : NULL;
+    int depth = 0;
+    if (!list) {                                                  /* no list: the ViewPort's bitmap */
+        const struct BitMap *bm = view && view->ViewPort && view->ViewPort->RasInfo ? view->ViewPort->RasInfo->BitMap : NULL;
+        for (int p = 0; bm && p < bm->Depth && p < 5; p++) planes[p] = bm->Planes[p];
+        return bm ? (bm->Depth < 5 ? bm->Depth : 5) : 0;
+    }
+    for (int i = 0; i < list->MaxCount - 1 && list->start[2 * i] != 0xffff; i++) {
+        uint16_t reg = list->start[2 * i], value = list->start[2 * i + 1];
+        if (reg == 0x0100) depth = (value >> 12) & 7;
+        else if (reg >= 0x00E0 && reg < 0x00F4) {
+            int p = (reg - 0x00E0) >> 2;
+            uintptr_t old = (uintptr_t)planes[p];
+            planes[p] = (const uint8_t *)(reg & 2 ? (old & 0xFFFF0000u) | value : (old & 0xFFFFu) | (uint32_t)value << 16);
+        }
+    }
+    return depth < 5 ? depth : 5;
 }
 
 int16_t LoadView(struct View *view) { platform_set_view(view); return 0; }
 int16_t FreeVPortCopLists(struct ViewPort *vp) { (void)vp; return 0; }
 int16_t FreeCprList(void *list) { (void)list; return 0; }
-int16_t WaitBOVP(struct ViewPort *vp) { (void)vp; platform_wait_ticks(0); return 0; }
+int16_t WaitBOVP(struct ViewPort *vp) { (void)vp; platform_wait_pass(); return 0; }
 int16_t FreeSprite(int32_t sprite) { (void)sprite; return 0; }
 
 /* The palette the display shows: the copper list's colour MOVEs, else the ColorMap. */

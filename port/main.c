@@ -14,6 +14,10 @@
 #include "os.h"
 #include "m68k.h"
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -331,6 +335,22 @@ static void checkpoint(void)
    interrupts run the audio driver), the VBlank servers run (game_frame_tick, colour
    cycling, the driver's channel update), and the inputs of the new frame are taken. One
    thread does all of it, so a run is a function of its recorded inputs. ---- */
+/* The picture of a frame, as the beam shows it: taken on the game's clock right after the
+   VBlank servers (the palette as colour cycling left it), while the game waits. The window
+   shows only these; drawing it from the live bitmap at any moment showed half-drawn states -
+   sprites erased before their redraw, a new palette over the old picture. */
+static SDL_Mutex *picture_lock;
+static uint32_t picture[WIDTH * HEIGHT];
+
+static void take_picture(void)
+{
+    static uint32_t pixels[WIDTH * HEIGHT];
+    render(pixels);
+    SDL_LockMutex(picture_lock);
+    memcpy(picture, pixels, sizeof picture);
+    SDL_UnlockMutex(picture_lock);
+}
+
 static void frame(void)
 {
     if (quitting) longjmp(game_exit, 1);
@@ -340,6 +360,7 @@ static void frame(void)
             struct Interrupt *server = servers[5][i];
             if (server && server->is_Code) call_interrupt(server, 0);
         }
+    if (!headless) take_picture();
     tick++;
     checkpoint();
     if (!headless) {
@@ -353,6 +374,25 @@ void platform_wait_ticks(int ticks)
 {
     for (int n = ticks > 0 ? ticks : 1; n > 0; n--) frame();
     waited = 1;
+}
+
+/* WaitBOVP: the end of a loop pass. With a pace set (work_time.c), the pass ends where the
+   A500's work on it would have: pace frames after the previous pass, fractions carried over,
+   and never before the next frame. */
+static double pace, pace_due;
+
+void platform_pace(double frames) { pace = frames; pace_due = tick; }
+
+void platform_wait_pass(void)
+{
+    uint32_t until = tick + 1;
+    if (pace > 0) {
+        pace_due += pace;
+        if (pace_due < tick + 1) pace_due = tick + 1;       /* the game also waited in the pass */
+        until = (uint32_t)(pace_due + 0.5);
+        if (until < tick + 1) until = tick + 1;
+    }
+    platform_wait_ticks((int)(until - tick));
 }
 
 /* One pass of a busy-wait on interrupt state (port_gen spin_waits): a frame passes, but the
@@ -401,19 +441,26 @@ static int load_replay(const char *path)
     return 0;
 }
 
-/* ---- presentation: the loaded View's bitplanes through the copper palette ---- */
+/* ---- presentation: the bitplanes and colours the loaded View's copper list points at ---- */
 int platform_palette(const struct View *view, uint16_t colours[32]);
+int platform_planes(const struct View *view, const uint8_t *planes[5]);
 
 static void render(uint32_t *pixels)
 {
     const struct View *view = current_view;
     const struct BitMap *bm;
+    const uint8_t *planes[5] = { 0 };
     uint16_t colours[32];
     uint32_t rgb[32];
+    int depth;
     if (!view || !view->ViewPort || !view->ViewPort->RasInfo || !(bm = view->ViewPort->RasInfo->BitMap)) {
         memset(pixels, 0, WIDTH * HEIGHT * 4);
         return;
     }
+    /* The game double-buffers by swapping the View's copper list (switch_display_buffer):
+       the list, not the ViewPort's RasInfo, says which bitplanes are on screen. The geometry
+       is the same for both buffers. */
+    depth = platform_planes(view, planes);
     platform_palette(view, colours);
     for (int i = 0; i < 32; i++) {
         uint16_t c = colours[i];
@@ -422,8 +469,8 @@ static void render(uint32_t *pixels)
     for (int y = 0; y < HEIGHT && y < bm->Rows; y++)
         for (int x = 0; x < WIDTH && x < bm->BytesPerRow * 8; x++) {
             int value = 0;
-            for (int p = 0; p < bm->Depth && p < 5; p++)
-                if (bm->Planes[p] && (bm->Planes[p][y * bm->BytesPerRow + (x >> 3)] & (0x80 >> (x & 7))))
+            for (int p = 0; p < depth; p++)
+                if (planes[p] && (planes[p][y * bm->BytesPerRow + (x >> 3)] & (0x80 >> (x & 7))))
                     value |= 1 << p;
             pixels[y * WIDTH + x] = rgb[value];
         }
@@ -488,11 +535,13 @@ static int mount_disks(const char *dir)
     return mounted;
 }
 
-/* A key event from SDL: the joystick state and the raw key, taken by the game thread at
-   its next tick. */
+/* A key event from SDL, taken by the game thread at its next poll. The arrow keys and the fire
+   keys are the joystick, as a player's joystick is on the Amiga: they do not also reach the
+   game as Amiga keys (it reads both, so a press would arrive twice). Every other key does. */
 static void live_key(const SDL_KeyboardEvent *key, int down)
 {
     uint8_t code = amiga_key(key->scancode);
+    int joystick = 1;
     SDL_LockMutex(input_lock);
     switch (key->key) {
     case SDLK_UP: key_up = down; break;
@@ -500,15 +549,29 @@ static void live_key(const SDL_KeyboardEvent *key, int down)
     case SDLK_LEFT: key_left = down; break;
     case SDLK_RIGHT: key_right = down; break;
     case SDLK_SPACE: case SDLK_LCTRL: case SDLK_RETURN: live_fire = down; break;
-    default: break;
+    default: joystick = 0; break;
     }
     update_joystick();
-    if (!key->repeat && code != 0xFF && ((key_head + 1) & 63) != key_tail) {
+    if (!joystick && !key->repeat && code != 0xFF && ((key_head + 1) & 63) != key_tail) {
         key_queue[key_head] = (uint8_t)(code | (down ? 0 : 0x80));
         key_head = (key_head + 1) & 63;
     }
     SDL_UnlockMutex(input_lock);
 }
+
+#ifdef _WIN32
+/* A crash of the port: logged with where it happened, and the record log closed with a
+   "crash" line, so the session that led to it can be replayed. */
+static LONG WINAPI crashed(EXCEPTION_POINTERS *info)
+{
+    platform_log("CRASH: exception %08lX at %p (tick %u, poll frame %u)",
+                 (unsigned long)info->ExceptionRecord->ExceptionCode, info->ExceptionRecord->ExceptionAddress,
+                 tick, poll_frames);
+    if (record_file) { fprintf(record_file, "%u crash\n", poll_frames); fclose(record_file); record_file = NULL; }
+    paula_stop();
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+#endif
 
 int main(int argc, char **argv)
 {
@@ -527,7 +590,10 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--ticks") && i + 1 < argc) end_tick = (uint32_t)strtoul(argv[++i], NULL, 10);
         else if (!strcmp(argv[i], "--record") && i + 1 < argc) {
             record_file = fopen(argv[++i], "w");
-            if (record_file) fputs("# ducktales replay log (poll frames): POLL joy|fire|key|seed HEX, POLL end\n", record_file);
+            if (record_file) {
+                setvbuf(record_file, NULL, _IONBF, 0);   /* every line on disk at once: a crash keeps it */
+                fputs("# ducktales replay log (poll frames): POLL joy|fire|key|seed HEX, POLL end\n", record_file);
+            }
         } else if (!strcmp(argv[i], "--replay") && i + 1 < argc) {
             if (load_replay(argv[++i])) { fprintf(stderr, "cannot read %s\n", argv[i]); return 1; }
         } else if (!strcmp(argv[i], "--dump") && i + 1 < argc) {
@@ -549,6 +615,9 @@ int main(int argc, char **argv)
         }
     }
     if (!log_file) log_file = fopen("ducktales.log", "w");
+#ifdef _WIN32
+    SetUnhandledExceptionFilter(crashed);
+#endif
     if (!SDL_Init(headless ? 0 : SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_AUDIO)) { platform_log("SDL_Init: %s", SDL_GetError()); return 1; }
     m68k_memory(amiga_data_hunk, amiga_data_hunk_size, 0);
     asm_tables_init();
@@ -570,6 +639,7 @@ int main(int argc, char **argv)
         SDL_DestroySurface(canvas);
     }
     input_lock = SDL_CreateMutex();
+    picture_lock = SDL_CreateMutex();
     if (!headless) {
         window = SDL_CreateWindow("DuckTales: The Quest for Gold", WIDTH * 3, HEIGHT * 3 * 6 / 5, SDL_WINDOW_RESIZABLE);
         renderer = SDL_CreateRenderer(window, NULL);
@@ -586,7 +656,9 @@ int main(int argc, char **argv)
             if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP)
                 live_key(&event.key, event.type == SDL_EVENT_KEY_DOWN);
         }
-        render(pixels);
+        SDL_LockMutex(picture_lock);
+        memcpy(pixels, picture, sizeof pixels);
+        SDL_UnlockMutex(picture_lock);
         SDL_UpdateTexture(screen, NULL, pixels, WIDTH * 4);
         SDL_RenderClear(renderer);
         {
