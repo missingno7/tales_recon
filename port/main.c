@@ -311,19 +311,8 @@ static void frame(void);
 
 void platform_poll(void)
 {
-    static int repeats;                            /* polls in this frame after the first */
     int fresh;
-    if (polled_tick == tick) {
-        /* A loop that polls without ever waiting (confirm_quit_game: until Y or N) busy-waits
-           for input; on the A500 its passes take time and the input handler delivers keys
-           meanwhile. Here time passes only when the game waits, so after 256 polls in one
-           frame a frame passes: one poll frame per frame, as game_boot.py counts such a loop
-           on the original. Finite loops that poll a few times (draining input) stay within
-           their frame, as on the 68000. */
-        if (++repeats < 256) return;
-        frame();
-    }
-    repeats = 0;
+    if (polled_tick == tick) return;
     fresh = waited || polled_tick + 1 == tick || poll_frames == 0;
     polled_tick = tick;
     if (!fresh) return;                             /* the same poll frame continues */
@@ -332,6 +321,20 @@ void platform_poll(void)
     if (replay_end && poll_frames > replay_end) longjmp(game_exit, 1);
     sample_inputs();
     if (dump_every && poll_frames >= dump_from && (poll_frames - dump_from) % dump_every == 0) dump_state();
+}
+
+/* Every call of the game's input poll passes here first (port_gen: POLL_PASS, one `site` per
+   call in the source). When a site polls again and no frame has passed since its last poll,
+   the code around it is a loop whose pass did not wait for time (Delay, WaitBOVP):
+   it busy-waits for input (confirm_quit_game until Y or N, pause_game until P, ov07's wait
+   for the fire button's release, the investment menu and trade screen while idle). On the
+   A500 frames pass while such a loop spins and the input handler delivers keys between them;
+   here time passes only when the game waits, so that pass waits one frame. A pass that
+   waited (Delay, WaitBOVP) is unaffected. */
+void platform_input_pass(uint32_t *site)
+{
+    if (*site == tick + 1) frame();
+    *site = tick + 1;
 }
 
 /* Screenshots and the end of the run, at tick boundaries. */

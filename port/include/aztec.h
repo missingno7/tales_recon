@@ -12,6 +12,9 @@
 /* the platform clock (port/main.c): busy-waits on interrupt state wait one frame per pass */
 void platform_wait_ticks(int ticks);
 void platform_spin_frame(void);
+/* every call of the input poll: a loop pass that polls without waiting waits one frame */
+void platform_input_pass(uint32_t *site);
+#define POLL_PASS(call) ({ static uint32_t poll_site_; platform_input_pass(&poll_site_); call; })
 /* custom chip and CIA registers the game reads (port/m68k.c) */
 uint16_t amiga_read16(uint32_t address);
 

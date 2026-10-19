@@ -440,6 +440,29 @@ def hardware_reads(text):
     return read.subn(lambda m: 'amiga_read16(%s)' % m[1], text)
 
 
+# Every call of the input poll goes through POLL_PASS (port/include/aztec.h): a loop pass that
+# polls without waiting for time busy-waits for input (confirm_quit_game, pause_game, ov07's
+# fire-release wait, the investment menu and trade screen while idle); on the A500 frames pass
+# while it spins, here platform_input_pass lets that pass wait one frame. Declarations and the
+# poll's own definition are left alone.
+POLL_CALL = re.compile(r'(?<![\w.])F_h00_4376\s*\(\s*\)')
+TYPE_PREFIX = re.compile(r'^[ \t]*(?:extern[ \t]+)?(?:\w+[ \t]+)+\**[ \t]*$')
+
+
+def input_polls(text):
+    """Returns (text, count)."""
+    out, at, count = [], 0, 0
+    for m in POLL_CALL.finditer(text):
+        prefix = text[text.rfind('\n', 0, m.start()) + 1:m.start()]
+        after = text[m.end():].lstrip()
+        if TYPE_PREFIX.match(prefix) or (not prefix.strip() and not after.startswith(';')):
+            continue                                  # a declaration or the definition
+        out += [text[at:m.start()], 'POLL_PASS(%s)' % m[0]]
+        at, count = m.end(), count + 1
+    out.append(text[at:])
+    return ''.join(out), count
+
+
 # Busy-waits on state only interrupts change (reviewed list): the audio driver's channel-0
 # state word, which the title, the map and the travel scenes spin on until a sound ends, and
 # the VBlank tick (wait_for_next_frame_tick). The port's clock advances only when the game
@@ -580,6 +603,9 @@ def generate(source, output, override_dir=None):
         target_text, reads = hardware_reads(target_text)
         if reads:
             report.setdefault('hardware_reads', {})[name] = reads
+        target_text, polls = input_polls(target_text)
+        if polls:
+            report['input_polls'] = report.get('input_polls', 0) + polls
         if not override:
             reasons = needs_override(target_text)
             if reasons:

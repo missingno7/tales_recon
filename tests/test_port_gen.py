@@ -143,3 +143,13 @@ def test_le_readers_and_hardware_units_have_port_versions():
     two = '/* staged from accepted source: a/x.c; */ /* staged from accepted source: a/y.c; */'
     assert port_gen.unit_override(one, overrides)
     assert port_gen.unit_override(two, overrides) is None
+
+
+def test_every_input_poll_call_passes_the_busy_wait_hook_and_declarations_stay():
+    text = ('extern int F_h00_4376();\nint\nF_h00_4376()\n{\n    return 0;\n}\n'
+            'f()\n{\n    key = F_h00_4376();\n    F_h00_4376();\n    while ((F_h00_4376() & 0x80) == 0x80) ;\n}\n')
+    out, count = port_gen.input_polls(text)
+    assert count == 3
+    assert out.startswith('extern int F_h00_4376();\nint\nF_h00_4376()\n{')
+    assert 'key = POLL_PASS(F_h00_4376());' in out and '    POLL_PASS(F_h00_4376());' in out
+    assert 'while ((POLL_PASS(F_h00_4376()) & 0x80) == 0x80) ;' in out
