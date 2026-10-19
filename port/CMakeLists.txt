@@ -62,7 +62,9 @@ if(MINGW)
   # without address randomization a run's state dumps are byte-identical (docs/sdl3-port.md).
   target_link_options(ducktales PRIVATE -static-libgcc -Wl,--disable-dynamicbase)
   # Scenes paced by their A500 work time (work_time.c).
-  target_link_options(ducktales PRIVATE -Wl,--wrap=plane_scene -Wl,--wrap=jg_run)
+  target_link_options(ducktales PRIVATE -Wl,--wrap=plane_scene -Wl,--wrap=jg_run
+    -Wl,--wrap=run_timed_event_minigame -Wl,--wrap=run_cave_maze_minigame
+    -Wl,--wrap=run_grid_movement_minigame)
 endif()
 set_target_properties(ducktales PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 add_custom_command(TARGET ducktales POST_BUILD

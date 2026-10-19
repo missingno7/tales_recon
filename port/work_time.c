@@ -35,3 +35,39 @@ int16_t __wrap_jg_run(int16_t arg)
     platform_pace(0);
     return result;
 }
+
+/* run_timed_event_minigame (ov09, photography): 7.34 frames per pass over 549 buffer swaps
+   (5-11, rising as the scene fills). */
+extern int16_t __real_run_timed_event_minigame(int16_t arg);
+int16_t __wrap_run_timed_event_minigame(int16_t arg)
+{
+    int16_t result;
+    platform_pace(7.34);
+    result = __real_run_timed_event_minigame(arg);
+    platform_pace(0);
+    return result;
+}
+
+/* run_cave_maze_minigame (ov10, caves): 9.29 frames per pass over 84 buffer swaps (9 or 10;
+   the party standing, no input). */
+extern int16_t __real_run_cave_maze_minigame(int16_t arg);
+int16_t __wrap_run_cave_maze_minigame(int16_t arg)
+{
+    int16_t result;
+    platform_pace(9.29);
+    result = __real_run_cave_maze_minigame(arg);
+    platform_pace(0);
+    return result;
+}
+
+/* run_grid_movement_minigame (ov08, mountains): 5.47 frames per pass over 432 buffer swaps
+   (5-7; passes containing the game's own Delay left out). */
+extern int16_t __real_run_grid_movement_minigame(int16_t P);
+int16_t __wrap_run_grid_movement_minigame(int16_t P)
+{
+    int16_t result;
+    platform_pace(5.47);
+    result = __real_run_grid_movement_minigame(P);
+    platform_pace(0);
+    return result;
+}

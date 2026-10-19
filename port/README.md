@@ -77,5 +77,6 @@ line; the log is written unbuffered, so it survives.
 Plays the title (with its music) and the office scenes with the original graphics,
 sprites, palette, text and sound; record and replay are exact (2026-10-18). 2026-10-19: a
 replayed route through the map, the plane, the Siberian caves and the Congo jungle runs, and
-the plane and the jungle run at the A500's speed (work_time.c). Pending: the other location
-games in play, and their A500 speed.
+the plane and all four location games (jungle, mountains, photography, caves) run at the
+A500's speed (work_time.c); Esc quits through the original's credits. Pending: the A500 speed
+of the map, office and Money Bin loops.

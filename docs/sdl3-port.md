@@ -218,14 +218,24 @@ frame it follows; replay of a route title -> office -> map -> the Congo -> plane
 |---|---|---|
 | plane flight (`plane_scene`) | 4.9 over 1,490 swaps (5: 1,091, 4: 274, 6: 124); takeoff/landing 4.4-5.0 | 1 |
 | jungle (`jg_run`) | 4.56 over 729 swaps (mostly 4 or 5) | 1 |
+| mountains (`run_grid_movement_minigame`) | 5.47 over 432 swaps (5-7) | 1 |
+| photography (`run_timed_event_minigame`) | 7.34 over 549 swaps (5-11, rising as the scene fills) | 1 |
+| caves (`run_cave_maze_minigame`) | 9.29 over 84 swaps (9-10; the party standing) | 1 |
+| map (`map_select_destination`) | 9.0 over 841 swaps, each pass with `Delay(1)` | 2 |
 | office, Money Bin, map animations | 8-9, of which the loop's own `Delay(5)` is 5 | 6 |
 
 `port/work_time.c` charges the measured time: the linker wraps each paced scene function
 (`--wrap`), which sets the pace for the scene's duration, and `WaitBOVP` then returns where the
 A500's pass would have ended (fractions carried over, at least one frame). Poll frames are
-unchanged, so replays and checkpoints are unaffected. Not yet measured: the cave, mountain,
-diving and other location games; loops with their own `Delay` run about a third too fast
-(no work time is charged there). A native game keeps these numbers as each scene's update
+unchanged, so replays and checkpoints are unaffected. The four location games were measured on
+2026-10-19 over scripted routes (map up-right 12 polls: mountains, up 10: photography, up-right
+16: caves), each idle after the flight. Still fast: the map (9 frames per pass on the A500,
+2 here) and the office and Money Bin loops; the map's location-details screen (about 5) is in
+the same object as the map loop, so a link-time wrap cannot pace them apart - that needs a pace
+per loop. A pass containing the game's own `Delay` adds no work time here, so death and
+message sequences inside a paced game run slightly quick (mountains: 7% over a stretch with
+deaths). Measurement note: while another fleet's Codex workers ran on this host, text they
+typed reached WinUAE's debugger console and broke runs; `commands.json` shows it. A native game keeps these numbers as each scene's update
 rate.
 
 ## From compatibility port to native game
