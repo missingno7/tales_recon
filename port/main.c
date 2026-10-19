@@ -307,10 +307,23 @@ static void dump_state(void)
 /* Called by the game's input poll (port/override/resident_F_4376.c) before it reads the
    joystick: the first poll of a frame starts a poll frame, which takes that frame's inputs and
    is a checkpoint - the state as the game is about to read its input. */
+static void frame(void);
+
 void platform_poll(void)
 {
+    static int repeats;                            /* polls in this frame after the first */
     int fresh;
-    if (polled_tick == tick) return;
+    if (polled_tick == tick) {
+        /* A loop that polls without ever waiting (confirm_quit_game: until Y or N) busy-waits
+           for input; on the A500 its passes take time and the input handler delivers keys
+           meanwhile. Here time passes only when the game waits, so after 256 polls in one
+           frame a frame passes: one poll frame per frame, as game_boot.py counts such a loop
+           on the original. Finite loops that poll a few times (draining input) stay within
+           their frame, as on the 68000. */
+        if (++repeats < 256) return;
+        frame();
+    }
+    repeats = 0;
     fresh = waited || polled_tick + 1 == tick || poll_frames == 0;
     polled_tick = tick;
     if (!fresh) return;                             /* the same poll frame continues */

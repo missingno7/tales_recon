@@ -673,6 +673,8 @@ def boot():
                 except Exception as exc:
                     snapshot = emu.snap(2000)[1]
                     outcome['crash'] = dict(poll_frame=POLLS.count, error=repr(exc), console_tail=snapshot[-5000:])
+                    print('POLL-DRIVEN RUN STOPPED at poll frame %d: %r' % (POLLS.count, exc), flush=True)
+                    print(snapshot[-1500:], flush=True)
                     break
                 outcome['frames_completed'] = FRAMES
                 break
