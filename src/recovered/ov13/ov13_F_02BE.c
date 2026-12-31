@@ -1,19 +1,19 @@
 /* Declarations already used by canonical sources: candidate views, not provenance.
    Reuse them unless a hypothesis needs a different view (then that is the controlled change). */
-extern int G_h01_1422; /* 1x; w2 */
+extern int investment_chart_is_shown; /* 1x; w2 */
 extern long screen_rast_port; /* 13x; w4 */
 extern long archive_image_bitmap; /* 15x; w4 */
 extern long active_screen_bitmap; /* 16x; w4 */
 extern char *palette_fade_target; /* 3x; w4 */
 extern long arc_file; /* 5x; w4 */
 struct UiState;
-extern struct UiState G_h01_50E6;
-extern int G_h01_511C; /* 2x */
-extern int G_h01_5152; /* 2x */
-extern int G_h01_5188; /* 2x */
-extern int G_h01_5338; /* 1x; w2 */
-extern int G_h01_533A; /* 1x; w2 */
-extern char G_h01_536C; /* 1x; w1 */
+extern struct UiState office_scrooge_head_sprite;
+extern int office_vault_door_sprite; /* 2x */
+extern int office_vault_wheel_sprite; /* 2x */
+extern int office_vault_bolt_sprite; /* 2x */
+extern int office_scrooge_arm_sprite; /* 1x; w2 */
+extern int office_scrooge_arm_sprite_y; /* 1x; w2 */
+extern char office_scrooge_arm_sprite_frame; /* 1x; w1 */
 extern int request_disk(); /* 10x */
 extern int arc_read_index(); /* 4x */
 extern int LoadIT(); /* 5x; alt long () x2 */
@@ -34,44 +34,44 @@ extern int SetRast(); /* 5x */
 extern int initialize_office_menu_scene(); /* 1x */
 /* invest_office_palette: no canonical view */
 /* audio_channel_0_stream: no canonical view; w4 */
-/* G_h01_5E5E: no canonical view; w1 */
-/* G_h01_A6C6: inside G_h01_A6B0+22 (struct Record [36]); w2 */
-/* G_h01_A6C8: inside G_h01_A6B0+24 (struct Record [36]); w2 */
-/* G_h01_A6CE: inside G_h01_A6B0+30 (struct Record [36]); w2 */
-/* G_h01_A6D0: inside G_h01_A6B0+32 (struct Record [36]); w2 */
-/* G_h01_A6D6: inside G_h01_A6B0+38 (struct Record [36]) */
-/* G_h01_A6FC: inside G_h01_A6B0+76 (struct Record [36]); w2 */
-/* G_h01_A6FE: inside G_h01_A6B0+78 (struct Record [36]); w2 */
-/* G_h01_A704: inside G_h01_A6B0+84 (struct Record [36]); w2 */
-/* G_h01_A706: inside G_h01_A6B0+86 (struct Record [36]); w2 */
-/* G_h01_A70C: inside G_h01_A6B0+92 (struct Record [36]) */
-/* G_h01_A732: inside G_h01_A6B0+130 (struct Record [36]); w2 */
-/* G_h01_A734: inside G_h01_A6B0+132 (struct Record [36]); w2 */
-/* G_h01_A73A: inside G_h01_A6B0+138 (struct Record [36]); w2 */
-/* G_h01_A73C: inside G_h01_A6B0+140 (struct Record [36]); w2 */
-/* G_h01_A742: inside G_h01_A6B0+146 (struct Record [36]) */
+/* unread_scene_flag: no canonical view; w1 */
+/* office_control_center_map_sprite: inside G_h01_A6B0+22 (struct Record [36]); w2 */
+/* office_control_center_map_sprite_y: inside G_h01_A6B0+24 (struct Record [36]); w2 */
+/* office_control_center_map_sprite_bitmap_bytes_per_row: inside G_h01_A6B0+30 (struct Record [36]); w2 */
+/* office_control_center_map_sprite_bitmap_rows: inside G_h01_A6B0+32 (struct Record [36]); w2 */
+/* office_control_center_map_sprite_planes: inside G_h01_A6B0+38 (struct Record [36]) */
+/* office_control_center_console_sprite: inside G_h01_A6B0+76 (struct Record [36]); w2 */
+/* office_control_center_console_sprite_y: inside G_h01_A6B0+78 (struct Record [36]); w2 */
+/* office_control_center_console_sprite_bitmap_bytes_per_row: inside G_h01_A6B0+84 (struct Record [36]); w2 */
+/* office_control_center_console_sprite_bitmap_rows: inside G_h01_A6B0+86 (struct Record [36]); w2 */
+/* office_control_center_console_sprite_planes: inside G_h01_A6B0+92 (struct Record [36]) */
+/* office_investment_chart_sprite: inside G_h01_A6B0+130 (struct Record [36]); w2 */
+/* office_investment_chart_sprite_y: inside G_h01_A6B0+132 (struct Record [36]); w2 */
+/* office_investment_chart_sprite_bitmap_bytes_per_row: inside G_h01_A6B0+138 (struct Record [36]); w2 */
+/* office_investment_chart_sprite_bitmap_rows: inside G_h01_A6B0+140 (struct Record [36]); w2 */
+/* office_investment_chart_sprite_planes: inside G_h01_A6B0+146 (struct Record [36]) */
 /* free_office_menu_sprite_planes: no canonical view */
 /* animate_office_to_money_bin: no canonical view */
 
 
 extern long audio_channel_0_stream;
 extern char invest_office_palette;
-extern char G_h01_5E5E;
-extern int G_h01_A6C6;
-extern int G_h01_A6C8;
-extern int G_h01_A6CE;
-extern int G_h01_A6D0;
-extern char G_h01_A6D6;
-extern int G_h01_A6FC;
-extern int G_h01_A6FE;
-extern int G_h01_A704;
-extern int G_h01_A706;
-extern char G_h01_A70C;
-extern int G_h01_A732;
-extern int G_h01_A734;
-extern int G_h01_A73A;
-extern int G_h01_A73C;
-extern char G_h01_A742;
+extern char unread_scene_flag;
+extern int office_control_center_map_sprite;
+extern int office_control_center_map_sprite_y;
+extern int office_control_center_map_sprite_bitmap_bytes_per_row;
+extern int office_control_center_map_sprite_bitmap_rows;
+extern char office_control_center_map_sprite_planes;
+extern int office_control_center_console_sprite;
+extern int office_control_center_console_sprite_y;
+extern int office_control_center_console_sprite_bitmap_bytes_per_row;
+extern int office_control_center_console_sprite_bitmap_rows;
+extern char office_control_center_console_sprite_planes;
+extern int office_investment_chart_sprite;
+extern int office_investment_chart_sprite_y;
+extern int office_investment_chart_sprite_bitmap_bytes_per_row;
+extern int office_investment_chart_sprite_bitmap_rows;
+extern char office_investment_chart_sprite_planes;
 extern int free_office_menu_sprite_planes();
 extern int animate_office_to_money_bin();
 
@@ -97,7 +97,7 @@ recovered()
     switch_display_buffer();
     palette_fade_target = &invest_office_palette;
     fade_palette_to_target(&invest_office_palette);
-    G_h01_5E5E = 0;
+    unread_scene_flag = 0;
     result = 0x23;
     for (;;) {
         if (done)
@@ -109,11 +109,11 @@ recovered()
                 goto state_dispatch;
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap,
                     0L, 0L, 0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
-        draw_masked_sprite(&G_h01_50E6);
-        draw_masked_sprite(&G_h01_511C);
-        draw_masked_sprite(&G_h01_5152);
-        draw_masked_sprite(&G_h01_5188);
-        draw_masked_sprite(&G_h01_5338);
+        draw_masked_sprite(&office_scrooge_head_sprite);
+        draw_masked_sprite(&office_vault_door_sprite);
+        draw_masked_sprite(&office_vault_wheel_sprite);
+        draw_masked_sprite(&office_vault_bolt_sprite);
+        draw_masked_sprite(&office_scrooge_arm_sprite);
         input = poll_controller_and_keyboard_input();
         switch (input & 0x3f) {
                     case 1:
@@ -144,20 +144,20 @@ recovered()
         switch (choice) {
                 case 1:
                     request_disk(1);
-                    LoadIT(0x11, &G_h01_A6C6);
-                    LoadIT(0x12, &G_h01_A6FC);
+                    LoadIT(0x11, &office_control_center_map_sprite);
+                    LoadIT(0x12, &office_control_center_console_sprite);
                     play_sound(0);
                     initialize_office_menu_scene(0, 0, 0);
-                    G_h01_A6C6 = 0x108;
-                    G_h01_A6C8 = 0;
-                    draw_masked_sprite(&G_h01_A6C6);
-                    G_h01_A6FC = 0xd0;
-                    G_h01_A6FE = 0;
-                    draw_masked_sprite(&G_h01_A6FC);
-                    draw_masked_sprite(&G_h01_50E6);
+                    office_control_center_map_sprite = 0x108;
+                    office_control_center_map_sprite_y = 0;
+                    draw_masked_sprite(&office_control_center_map_sprite);
+                    office_control_center_console_sprite = 0xd0;
+                    office_control_center_console_sprite_y = 0;
+                    draw_masked_sprite(&office_control_center_console_sprite);
+                    draw_masked_sprite(&office_scrooge_head_sprite);
                     switch_display_buffer();
-                    free_bitmap_planes(&G_h01_A70C, G_h01_A704, G_h01_A706);
-                    free_bitmap_planes(&G_h01_A6D6, G_h01_A6CE, G_h01_A6D0);
+                    free_bitmap_planes(&office_control_center_console_sprite_planes, office_control_center_console_sprite_bitmap_bytes_per_row, office_control_center_console_sprite_bitmap_rows);
+                    free_bitmap_planes(&office_control_center_map_sprite_planes, office_control_center_map_sprite_bitmap_bytes_per_row, office_control_center_map_sprite_bitmap_rows);
                     free_office_menu_sprite_planes();
                     play_sound(5);
                     result = 0x28;
@@ -172,40 +172,40 @@ recovered()
                     break;
                 case 3:
                     request_disk(1);
-                    LoadIT(0x13, &G_h01_A732);
+                    LoadIT(0x13, &office_investment_chart_sprite);
                     play_sound(0);
                     initialize_office_menu_scene(0, 0, 0);
-                    G_h01_5338 = 0x21;
-                    G_h01_533A = 0x30;
-                    G_h01_536C = 0;
-                    G_h01_A732 = 9;
-                    G_h01_A734 = 0x10;
-                    draw_masked_sprite(&G_h01_A732);
-                    draw_masked_sprite(&G_h01_5338);
+                    office_scrooge_arm_sprite = 0x21;
+                    office_scrooge_arm_sprite_y = 0x30;
+                    office_scrooge_arm_sprite_frame = 0;
+                    office_investment_chart_sprite = 9;
+                    office_investment_chart_sprite_y = 0x10;
+                    draw_masked_sprite(&office_investment_chart_sprite);
+                    draw_masked_sprite(&office_scrooge_arm_sprite);
                     switch_display_buffer();
-                    draw_masked_sprite(&G_h01_5338);
-                    draw_masked_sprite(&G_h01_A732);
+                    draw_masked_sprite(&office_scrooge_arm_sprite);
+                    draw_masked_sprite(&office_investment_chart_sprite);
                     play_sound(3);
-                    G_h01_1422 = 1;
+                    investment_chart_is_shown = 1;
                     i = 0;
                     do {
                         initialize_office_menu_scene(0, 0, 0);
-                        draw_masked_sprite(&G_h01_A732);
-                        G_h01_536C = i;
-                        draw_masked_sprite(&G_h01_5338);
+                        draw_masked_sprite(&office_investment_chart_sprite);
+                        office_scrooge_arm_sprite_frame = i;
+                        draw_masked_sprite(&office_scrooge_arm_sprite);
                         switch_display_buffer();
                         Delay(10L);
                         ++i;
                     } while (i <= 3);
                     initialize_office_menu_scene(0, 0, 0);
-                    draw_masked_sprite(&G_h01_A732);
-                    G_h01_536C = 3;
-                    draw_masked_sprite(&G_h01_5338);
+                    draw_masked_sprite(&office_investment_chart_sprite);
+                    office_scrooge_arm_sprite_frame = 3;
+                    draw_masked_sprite(&office_scrooge_arm_sprite);
                     switch_display_buffer();
                     Delay(10L);
                     switch_display_buffer();
-                    G_h01_1422 = 0;
-                    free_bitmap_planes(&G_h01_A742, G_h01_A73A, G_h01_A73C);
+                    investment_chart_is_shown = 0;
+                    free_bitmap_planes(&office_investment_chart_sprite_planes, office_investment_chart_sprite_bitmap_bytes_per_row, office_investment_chart_sprite_bitmap_rows);
                     free_office_menu_sprite_planes();
                     result = 0x27;
                     done = 1;
@@ -214,6 +214,6 @@ recovered()
     }
 
     clear_input_direction_and_fire_state();
-    G_h01_5E5E = 1;
+    unread_scene_flag = 1;
     return result;
 }

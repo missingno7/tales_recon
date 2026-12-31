@@ -3,14 +3,14 @@ struct Row { int field0; int field2; int field4; };
 extern struct Record jg_actor_records[1];
 extern int jg_camera_stops[16];
 extern struct Row G_h01_12C0[32];
-extern int G_h01_34D8[16];
+extern int grid_shown_player_frame[16];
 extern int G_h01_7A92;
-extern int G_h01_8A3C;
+extern int jg_full_redraw_countdown;
 extern int jg_player_faces_right;
 extern int jg_player_x;
 extern int jg_player_y;
 extern int G_h01_A14E;
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int play_sound();
 extern int integer_within_inclusive_range();
 extern int jg_set_actor_state();
@@ -35,13 +35,13 @@ int index;
     case 14:
         if (object[31] == 0) {
             if (object[15] > jg_player_x && object[0] != 0 &&
-                (int)F_h00_463E() % 100 < 75) {
+                (int)next_random_number() % 100 < 75) {
                 object[22] = 12; changed = 1; redraw = 1;
             } else if (object[15] > ((8 >> jg_player_faces_right) + jg_player_x - 32) &&
-                       (int)F_h00_463E() % 100 < 75) {
+                       (int)next_random_number() % 100 < 75) {
                 object[22] = 16; object[16] = 8;
-                G_h01_34D8[9] = (jg_player_x - object[15] + 12) % 64;
-                object[15] = object[17] + G_h01_34D8[9];
+                grid_shown_player_frame[9] = (jg_player_x - object[15] + 12) % 64;
+                object[15] = object[17] + grid_shown_player_frame[9];
                 changed = 1; redraw = 1;
             }
         }
@@ -51,7 +51,7 @@ int index;
             object[22] = 14; object[15] = object[17];
             changed = 1; redraw = 1;
         } else if (object[23] == 0 &&
-                   (int)F_h00_463E() % 100 < jg_camera_stops[15]) {
+                   (int)next_random_number() % 100 < jg_camera_stops[15]) {
             object[22] = 17; G_h01_7A92 = index;
             object[23] = 1; object[24] = 3;
             object[25] = object[28] = object[27] = object[15] + 8;
@@ -124,7 +124,7 @@ state11_done:
 
     case 13:
         if (object[31] <= 0) {
-            if ((int)F_h00_463E() % 100 < jg_camera_stops[13]) {
+            if ((int)next_random_number() % 100 < jg_camera_stops[13]) {
                 if (object[23] == 0 &&
                     ((8 >> jg_player_faces_right) + jg_player_x) <= object[15]) {
                     object[22] = 15; G_h01_12C0[16].field0 = 1;
@@ -133,7 +133,7 @@ state11_done:
                     object[25] = object[28] = object[27] = object[15] + 44;
                     object[26] = object[30] = object[29] = object[16] + 22;
                 }
-            } else if ((int)F_h00_463E() % 100 < jg_camera_stops[14]) {
+            } else if ((int)next_random_number() % 100 < jg_camera_stops[14]) {
                 if (integer_within_inclusive_range(object[15] - 32,
                                (8 >> jg_player_faces_right) + jg_player_x,
                                object[15] + 32) != 0 || object[15] < jg_player_x) {
@@ -163,7 +163,7 @@ state11_done:
         else jg_advance_animation_sequence(2, object + 1);
         break;
     }
-    if (G_h01_8A3C != 0 || changed) jg_set_actor_state(index, 7);
+    if (jg_full_redraw_countdown != 0 || changed) jg_set_actor_state(index, 7);
     if (redraw) jg_start_animation_sequence(2, object + 1, object[22], object[15], object[16]);
-    if (object[31] <= 0) object[31] = G_h01_34D8[8];
+    if (object[31] <= 0) object[31] = grid_shown_player_frame[8];
 }

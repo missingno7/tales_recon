@@ -28,7 +28,7 @@ extern int jg_get_grid_row_right_boundary();
 extern int jg_get_grid_row_left_boundary();
 extern int jg_set_platform_render_state();
 extern int jg_start_animation_sequence();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 
 recovered(mode)
 int mode;
@@ -61,7 +61,7 @@ int mode;
                        jg_platform_records[i].value2c,
                        jg_platform_records[i].value2e);
         }
-        else if (mode && F_h00_463E() % 100 < 25)
+        else if (mode && next_random_number() % 100 < 25)
             jg_tile_reward_available_flags[i] = 1;
     }
 

@@ -17,14 +17,15 @@ struct BlitSrc {
 #pragma pack(pop)
 
 extern int16_t BltClear();
-extern uint32_t work_done[];                         /* port/work_time.c; 4: WORK_MASK_WORDS */
+enum { WORK_MASK_WORDS = 4 };                        /* port/os.h */
+void platform_work(int kind, uint32_t amount);
 
 int16_t F_h00_33E6(struct BlitSrc *p, int32_t n)
 {
     uint16_t a = (uint16_t)p->field_0, b = (uint16_t)p->field_2, count = p->field_5;
     uint8_t *mask = (uint8_t *)(intptr_t)n;
     BltClear(n, (int32_t)(b * a), 1L);
-    work_done[4] += (uint32_t)b * a / 2 * count;
+    platform_work(WORK_MASK_WORDS, (uint32_t)b * a / 2 * count);
     for (uint16_t i = 0; i < count; i++) {
         const uint8_t *plane = (const uint8_t *)(intptr_t)p->field_8[i];
         for (uint32_t j = 0; j < (uint32_t)b * a; j++)

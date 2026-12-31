@@ -6,9 +6,9 @@ extern float plane_speed;
 extern int plane_first_visible_segment;
 extern int plane_current_segment;
 extern char plane_collision_recovery_pending;
-extern char G_h01_0A87;
-extern char G_h01_0A88;
-extern char G_h01_0A89;
+extern char plane_caught_in_power_line;
+extern char plane_whale_spout_hit;
+extern char plane_ground_bounces;
 extern char plane_scene_palette[1];
 extern char keyboard_direction_input_enabled;
 extern long audio_channel_0_stream;
@@ -20,174 +20,174 @@ extern long active_screen_bitmap;
 extern char *palette_fade_target;
 extern long arc_file;
 extern char game_day;
-extern long G_h01_5370;
-extern struct Blob G_h01_544E;
-extern int G_h01_5450;
-extern int G_h01_5456;
-extern int G_h01_5458;
-extern char G_h01_545E[1];
-extern char G_h01_5482;
+extern long screen_foreground_pen;
+extern struct Blob flight_player_plane_sprite;
+extern int flight_player_plane_sprite_y;
+extern int flight_player_plane_sprite_bitmap_bytes_per_row;
+extern int flight_player_plane_sprite_bitmap_rows;
+extern char flight_player_plane_sprite_planes[1];
+extern char flight_player_plane_sprite_frame;
 extern long plane_object_bitmaps[17];
-extern char G_h01_54D0[1];
-extern char G_h01_54D2[1];
-extern char G_h01_54D8[1];
-extern char G_h01_553C[1];
-extern char G_h01_553E[1];
-extern char G_h01_5544[1];
-extern struct Pos *G_h01_55A0;
-extern int G_h01_55AC;
-extern int G_h01_55AE;
-extern char G_h01_55B4[1];
-extern int G_h01_55E2;
-extern int G_h01_55E4;
-extern char G_h01_55EA[1];
-extern int G_h01_5618;
-extern int G_h01_561A;
-extern char G_h01_5620[1];
-extern int G_h01_564E;
-extern int G_h01_5650;
-extern char G_h01_5656[1];
-extern char G_h01_5684[1];
-extern char G_h01_5686[1];
-extern char G_h01_568C[1];
-extern char G_h01_56F0[1];
-extern char G_h01_56F2[1];
-extern char G_h01_56F8[1];
-extern int G_h01_575C;
-extern int G_h01_575E;
-extern char G_h01_5764[1];
-extern int G_h01_5792;
-extern int G_h01_5794;
-extern char G_h01_579A[1];
-extern char G_h01_57C8[1];
-extern char G_h01_57CA[1];
-extern char G_h01_57D0[1];
-extern int G_h01_5834;
-extern int G_h01_5836;
-extern char G_h01_583C[1];
-extern int G_h01_586A;
-extern int G_h01_586C;
-extern char G_h01_5872[1];
-extern struct Pos *G_h01_5898;
-extern int G_h01_589C;
-extern int G_h01_589E;
-extern int G_h01_58A2;
-extern int G_h01_58A4;
-extern int G_h01_58A6;
-extern char G_h01_58AC[1];
-extern int G_h01_58D2;
-extern int G_h01_58D4;
-extern int G_h01_58DA;
-extern int G_h01_58DC;
-extern char G_h01_58E2[1];
-extern int G_h01_5908;
-extern int G_h01_590A;
-extern int G_h01_5910;
-extern int G_h01_5912;
-extern char G_h01_5918[1];
-extern int G_h01_593E;
-extern int G_h01_5940;
-extern int G_h01_5946;
-extern int G_h01_5948;
-extern char G_h01_594E[1];
-extern int G_h01_5974;
-extern int G_h01_5976;
-extern int G_h01_597C;
-extern int G_h01_597E;
-extern char G_h01_5984[1];
-extern int G_h01_59AA;
-extern int G_h01_59B2;
-extern int G_h01_59B4;
-extern char G_h01_59BA[1];
-extern int G_h01_59E8;
-extern int G_h01_59EA;
-extern char G_h01_59F0[1];
-extern int G_h01_5A1E;
-extern int G_h01_5A20;
-extern char G_h01_5A26[1];
-extern int G_h01_5A54;
-extern int G_h01_5A56;
-extern char G_h01_5A5C[1];
-extern int G_h01_5A8A;
-extern int G_h01_5A8C;
-extern char G_h01_5A92[1];
-extern int G_h01_5AC0;
-extern int G_h01_5AC2;
-extern char G_h01_5AC8[1];
-extern int G_h01_5AF6;
-extern int G_h01_5AF8;
-extern char G_h01_5AFE[1];
-extern int G_h01_5B2C;
-extern int G_h01_5B2E;
-extern char G_h01_5B34[1];
-extern char G_h01_5B5A;
-extern int G_h01_5B62;
-extern int G_h01_5B64;
-extern char G_h01_5B6A[1];
-extern char G_h01_5B8E;
-extern int G_h01_5B90;
-extern int G_h01_5B92;
-extern int G_h01_5B98;
-extern int G_h01_5B9A;
-extern char G_h01_5BA0[1];
-extern char G_h01_5BC4;
-extern int G_h01_5BCE;
-extern int G_h01_5BD0;
-extern char G_h01_5BD6[1];
-extern int G_h01_5C04;
-extern int G_h01_5C06;
-extern char G_h01_5C0C[1];
-extern int G_h01_5C3A;
-extern int G_h01_5C3C;
-extern char G_h01_5C42[1];
-extern int G_h01_5C68;
-extern int G_h01_5C6A;
-extern int G_h01_5C70;
-extern int G_h01_5C72;
-extern char G_h01_5C78[1];
-extern int G_h01_5CA6;
-extern int G_h01_5CA8;
-extern char G_h01_5CAE[1];
-extern int G_h01_5CD4;
-extern int G_h01_5CDC;
-extern int G_h01_5CDE;
-extern char G_h01_5CE4[1];
-extern int G_h01_5D0A;
-extern int G_h01_5D12;
-extern int G_h01_5D14;
-extern char G_h01_5D1A[1];
-extern int G_h01_5D48;
-extern int G_h01_5D4A;
-extern char G_h01_5D50[1];
-extern int G_h01_5D76;
-extern int G_h01_5D7E;
-extern int G_h01_5D80;
-extern char G_h01_5D86[1];
-extern float G_h01_5DAC[32];
+extern char flight_shed_1_sprite_bitmap_bytes_per_row[1];
+extern char flight_shed_1_sprite_bitmap_rows[1];
+extern char flight_shed_1_sprite_planes[1];
+extern char flight_cloud_sprites_bitmap_bytes_per_row[1];
+extern char flight_cloud_sprites_bitmap_rows[1];
+extern char flight_cloud_sprites_planes[1];
+extern struct Pos *flight_mountain_bitmap;
+extern int flight_balloon_sprite_bitmap_bytes_per_row;
+extern int flight_balloon_sprite_bitmap_rows;
+extern char flight_balloon_sprite_planes[1];
+extern int flight_balloon_basket_sprite_bitmap_bytes_per_row;
+extern int flight_balloon_basket_sprite_bitmap_rows;
+extern char flight_balloon_basket_sprite_planes[1];
+extern int flight_balloon_throwing_basket_sprite_bitmap_bytes_per_row;
+extern int flight_balloon_throwing_basket_sprite_bitmap_rows;
+extern char flight_balloon_throwing_basket_sprite_planes[1];
+extern int flight_rocket_sprite_bitmap_bytes_per_row;
+extern int flight_rocket_sprite_bitmap_rows;
+extern char flight_rocket_sprite_planes[1];
+extern char flight_piano_sprite_bitmap_bytes_per_row[1];
+extern char flight_piano_sprite_bitmap_rows[1];
+extern char flight_piano_sprite_planes[1];
+extern char flight_refrigerator_sprite_bitmap_bytes_per_row[1];
+extern char flight_refrigerator_sprite_bitmap_rows[1];
+extern char flight_refrigerator_sprite_planes[1];
+extern int flight_anvil_sprite_bitmap_bytes_per_row;
+extern int flight_anvil_sprite_bitmap_rows;
+extern char flight_anvil_sprite_planes[1];
+extern int flight_ten_ton_weight_sprite_bitmap_bytes_per_row;
+extern int flight_ten_ton_weight_sprite_bitmap_rows;
+extern char flight_ten_ton_weight_sprite_planes[1];
+extern char flight_storm_cloud_sprites_bitmap_bytes_per_row[1];
+extern char flight_storm_cloud_sprites_bitmap_rows[1];
+extern char flight_storm_cloud_sprites_planes[1];
+extern int flight_small_lightning_sprite_bitmap_bytes_per_row;
+extern int flight_small_lightning_sprite_bitmap_rows;
+extern char flight_small_lightning_sprite_planes[1];
+extern int flight_large_lightning_sprite_bitmap_bytes_per_row;
+extern int flight_large_lightning_sprite_bitmap_rows;
+extern char flight_large_lightning_sprite_planes[1];
+extern struct Pos *flight_radio_tower_bitmap;
+extern int flight_saucer_sprite;
+extern int flight_saucer_sprite_y;
+extern int flight_saucer_sprite_frame_rows;
+extern int flight_saucer_sprite_bitmap_bytes_per_row;
+extern int flight_saucer_sprite_bitmap_rows;
+extern char flight_saucer_sprite_planes[1];
+extern int flight_plane_in_beam_sprite;
+extern int flight_plane_in_beam_sprite_y;
+extern int flight_plane_in_beam_sprite_bitmap_bytes_per_row;
+extern int flight_plane_in_beam_sprite_bitmap_rows;
+extern char flight_plane_in_beam_sprite_planes[1];
+extern int flight_saucer_beam_sprite;
+extern int flight_saucer_beam_sprite_y;
+extern int flight_saucer_beam_sprite_bitmap_bytes_per_row;
+extern int flight_saucer_beam_sprite_bitmap_rows;
+extern char flight_saucer_beam_sprite_planes[1];
+extern int flight_day_calendar_sprite;
+extern int flight_day_calendar_sprite_y;
+extern int flight_day_calendar_sprite_bitmap_bytes_per_row;
+extern int flight_day_calendar_sprite_bitmap_rows;
+extern char flight_day_calendar_sprite_planes[1];
+extern int flight_progress_bar_sprite;
+extern int flight_progress_bar_sprite_y;
+extern int flight_progress_bar_sprite_bitmap_bytes_per_row;
+extern int flight_progress_bar_sprite_bitmap_rows;
+extern char flight_progress_bar_sprite_planes[1];
+extern int flight_progress_player_sprite;
+extern int flight_progress_player_sprite_bitmap_bytes_per_row;
+extern int flight_progress_player_sprite_bitmap_rows;
+extern char flight_progress_player_sprite_planes[1];
+extern int flight_whale_spout_1_sprite_bitmap_bytes_per_row;
+extern int flight_whale_spout_1_sprite_bitmap_rows;
+extern char flight_whale_spout_1_sprite_planes[1];
+extern int flight_whale_spout_2_sprite_bitmap_bytes_per_row;
+extern int flight_whale_spout_2_sprite_bitmap_rows;
+extern char flight_whale_spout_2_sprite_planes[1];
+extern int flight_whale_1_sprite_bitmap_bytes_per_row;
+extern int flight_whale_1_sprite_bitmap_rows;
+extern char flight_whale_1_sprite_planes[1];
+extern int flight_whale_2_sprite_bitmap_bytes_per_row;
+extern int flight_whale_2_sprite_bitmap_rows;
+extern char flight_whale_2_sprite_planes[1];
+extern int flight_whale_3_sprite_bitmap_bytes_per_row;
+extern int flight_whale_3_sprite_bitmap_rows;
+extern char flight_whale_3_sprite_planes[1];
+extern int flight_barn_sprite_bitmap_bytes_per_row;
+extern int flight_barn_sprite_bitmap_rows;
+extern char flight_barn_sprite_planes[1];
+extern int flight_power_lines_sprite_bitmap_bytes_per_row;
+extern int flight_power_lines_sprite_bitmap_rows;
+extern char flight_power_lines_sprite_planes[1];
+extern char flight_crashed_plane_sprite;
+extern int flight_crashed_plane_sprite_bitmap_bytes_per_row;
+extern int flight_crashed_plane_sprite_bitmap_rows;
+extern char flight_crashed_plane_sprite_planes[1];
+extern char flight_crashed_plane_sprite_frame;
+extern int flight_crash_smoke_sprite;
+extern int flight_crash_smoke_sprite_y;
+extern int flight_crash_smoke_sprite_bitmap_bytes_per_row;
+extern int flight_crash_smoke_sprite_bitmap_rows;
+extern char flight_crash_smoke_sprite_planes[1];
+extern char flight_crash_smoke_sprite_frame;
+extern int flight_explosion_sprite_bitmap_bytes_per_row;
+extern int flight_explosion_sprite_bitmap_rows;
+extern char flight_explosion_sprite_planes[1];
+extern int flight_rocket_launcher_sprite_bitmap_bytes_per_row;
+extern int flight_rocket_launcher_sprite_bitmap_rows;
+extern char flight_rocket_launcher_sprite_planes[1];
+extern int flight_water_splash_sprite_bitmap_bytes_per_row;
+extern int flight_water_splash_sprite_bitmap_rows;
+extern char flight_water_splash_sprite_planes[1];
+extern int flight_rival_plane_sprite;
+extern int flight_rival_plane_sprite_y;
+extern int flight_rival_plane_sprite_bitmap_bytes_per_row;
+extern int flight_rival_plane_sprite_bitmap_rows;
+extern char flight_rival_plane_sprite_planes[1];
+extern int flight_progress_rival_sprite_bitmap_bytes_per_row;
+extern int flight_progress_rival_sprite_bitmap_rows;
+extern char flight_progress_rival_sprite_planes[1];
+extern int flight_level_plane_sprite;
+extern int flight_level_plane_sprite_bitmap_bytes_per_row;
+extern int flight_level_plane_sprite_bitmap_rows;
+extern char flight_level_plane_sprite_planes[1];
+extern int flight_exhaust_puff_sprite;
+extern int flight_exhaust_puff_sprite_bitmap_bytes_per_row;
+extern int flight_exhaust_puff_sprite_bitmap_rows;
+extern char flight_exhaust_puff_sprite_planes[1];
+extern int flight_wind_sock_sprite_bitmap_bytes_per_row;
+extern int flight_wind_sock_sprite_bitmap_rows;
+extern char flight_wind_sock_sprite_planes[1];
+extern int flight_airport_sign_sprite;
+extern int flight_airport_sign_sprite_bitmap_bytes_per_row;
+extern int flight_airport_sign_sprite_bitmap_rows;
+extern char flight_airport_sign_sprite_planes[1];
+extern float plane_side_slip_vectors[32];
 extern float plane_screen_x;
 extern float plane_screen_y;
-extern int G_h01_5E3C;
-extern int G_h01_5E3E;
+extern int plane_steer_down_pressed;
+extern int plane_steer_up_pressed;
 extern int plane_heading;
-extern char G_h01_5E41;
+extern char plane_heading_low_byte;
 extern int plane_course_segments;
-extern int G_h01_5E44;
-extern int G_h01_5E46;
-extern int G_h01_5E48;
-extern int G_h01_5E4A;
+extern int plane_power_line_1_x;
+extern int plane_power_line_1_y;
+extern int plane_power_line_2_x;
+extern int plane_power_line_2_y;
 extern int plane_scroll_offset;
 extern int plane_rival_segment;
-extern int G_h01_5E54;
-extern int G_h01_5E56;
+extern int plane_rival_segment_offset;
+extern int plane_day_counted_segment;
 extern char plane_races_rival;
-extern char G_h01_5E59;
-extern char G_h01_5E5A;
-extern int G_h01_5E5C;
-extern char G_h01_5E5E;
-extern char G_h01_5E5F;
-extern char G_h01_5E60;
-extern char G_h01_5E61;
-extern char G_h01_5E62;
+extern char plane_propeller_frame;
+extern char plane_reward_text_step;
+extern int plane_scene_pass_count;
+extern char unread_scene_flag;
+extern char plane_course_has_storm;
+extern char plane_course_has_radio_tower;
+extern char plane_course_has_mountain;
+extern char plane_course_has_saucer;
 extern int draw_decimal_value();
 extern int request_disk();
 extern int arc_read_index();
@@ -201,7 +201,7 @@ extern int free_bitmap_planes();
 extern int free_bitmap();
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int load_scene_sample_set();
 extern int free_scene_sample_set();
 extern int play_sound();
@@ -225,11 +225,11 @@ struct R54 { char b[54]; };
 #define RECW(base, i) (*(int *)((struct R54 *)&(base) + (i)))
 #define RECA(base, i) ((char *)((struct R54 *)&(base) + (i)))
 #define DRAW_PAIR() \
-    SetAPen(screen_rast_port, (long)*(char *)G_h01_5370); \
-    Move(screen_rast_port, (long)G_h01_5E44, (long)G_h01_5E46); \
+    SetAPen(screen_rast_port, (long)*(char *)screen_foreground_pen); \
+    Move(screen_rast_port, (long)plane_power_line_1_x, (long)plane_power_line_1_y); \
     Draw(screen_rast_port, (long)((int)plane_screen_x + k), (long)((int)plane_screen_y + 20)); \
-    SetAPen(screen_rast_port, (long)*(char *)G_h01_5370); \
-    Move(screen_rast_port, (long)G_h01_5E48, (long)G_h01_5E4A); \
+    SetAPen(screen_rast_port, (long)*(char *)screen_foreground_pen); \
+    Move(screen_rast_port, (long)plane_power_line_2_x, (long)plane_power_line_2_y); \
     Draw(screen_rast_port, (long)((int)plane_screen_x + k), (long)((int)plane_screen_y + 20));
 
 recovered(a, b)
@@ -251,27 +251,27 @@ char b;
     char c1c;
 
     keyboard_direction_input_enabled = 0;
-    G_h01_5E5E = 0;
+    unread_scene_flag = 0;
     ctr = 0;
-    G_h01_5E5A = 0;
+    plane_reward_text_step = 0;
     c1c = 0;
     plane_scroll_offset = 0;
     plane_speed = 0.0;
     plane_current_segment = 0;
     plane_first_visible_segment = 0;
-    G_h01_0A89 = 0;
-    G_h01_5E59 = 0;
+    plane_ground_bounces = 0;
+    plane_propeller_frame = 0;
     plane_heading = 0;
-    G_h01_5E3E = 0;
-    G_h01_5E3C = 0;
-    G_h01_0A87 = 0;
+    plane_steer_up_pressed = 0;
+    plane_steer_down_pressed = 0;
+    plane_caught_in_power_line = 0;
     plane_collision_recovery_pending = 0;
-    G_h01_0A88 = 0;
+    plane_whale_spout_hit = 0;
     mode = 0;
     c15 = 0;
-    G_h01_5E56 = 0;
+    plane_day_counted_segment = 0;
     c1b = game_day;
-    G_h01_5E54 = 0;
+    plane_rival_segment_offset = 0;
     plane_scroll_offset = 0;
     plane_rival_segment = 0;
     plane_races_rival = b;
@@ -282,17 +282,17 @@ char b;
     arc_file = Open("DT1:plane.arc", 1005L);
     arc_read_index(arc_file);
     plane_load_course_scene_assets();
-    LoadIT(61, &G_h01_544E);
-    LoadIT(62, &G_h01_593E);
-    LoadIT(63, &G_h01_5974);
-    LoadIT(64, &G_h01_59AA);
-    LoadIT(65, &G_h01_5CD4);
-    LoadIT(66, &G_h01_5D0A);
-    LoadIT(67, &G_h01_5D76);
-    G_h01_593E = 8;
-    G_h01_5940 = 0xb2;
-    G_h01_5974 = 0x48;
-    G_h01_5976 = 0xb9;
+    LoadIT(61, &flight_player_plane_sprite);
+    LoadIT(62, &flight_day_calendar_sprite);
+    LoadIT(63, &flight_progress_bar_sprite);
+    LoadIT(64, &flight_progress_player_sprite);
+    LoadIT(65, &flight_level_plane_sprite);
+    LoadIT(66, &flight_exhaust_puff_sprite);
+    LoadIT(67, &flight_airport_sign_sprite);
+    flight_day_calendar_sprite = 8;
+    flight_day_calendar_sprite_y = 0xb2;
+    flight_progress_bar_sprite = 0x48;
+    flight_progress_bar_sprite_y = 0xb9;
     play_sound(0);
     free_scene_sample_set();
     request_disk(1);
@@ -309,12 +309,12 @@ char b;
     fade_palette_to_target(&plane_scene_palette);
     palette_cycle_callback_index = 0;
     palette_cycle_countdown_step = 0;
-    G_h01_5C6A = 0x18;
-    G_h01_5C68 = 0;
+    flight_rival_plane_sprite_y = 0x18;
+    flight_rival_plane_sprite = 0;
 
     for (i = 0; i < 16; i++) {
-        G_h01_5DAC[2 * i] = plane_heading_vectors[2 * i] * 0.6;
-        G_h01_5DAC[2 * i + 1] = plane_heading_vectors[2 * i + 1] * 0.6;
+        plane_side_slip_vectors[2 * i] = plane_heading_vectors[2 * i] * 0.6;
+        plane_side_slip_vectors[2 * i + 1] = plane_heading_vectors[2 * i + 1] * 0.6;
     }
     plane_screen_x = 0.0;
     plane_screen_y = 139.0;
@@ -325,18 +325,18 @@ char b;
         p = (char *)plane_update_flight_state();
         t = (int)plane_speed;
         play_sound((t << 11) | 8);
-        if (p == (char *)&G_h01_5B5A)
+        if (p == (char *)&flight_crashed_plane_sprite)
             goto CC2;
         ctr = ctr + 1;
-        G_h01_5E5C = ctr;
+        plane_scene_pass_count = ctr;
         if ((unsigned int)ctr > (unsigned int)60000)
             ctr = 60000;
         plane_draw_scrolling_frame(p);
-        if (G_h01_5E5A != 0 && G_h01_5E5A < 8 && (G_h01_5E5A & 1)) {
+        if (plane_reward_text_step != 0 && plane_reward_text_step < 8 && (plane_reward_text_step & 1)) {
             draw_text(0x90, 0x50, "$50", 4, 9);
-            G_h01_5E5A = G_h01_5E5A + 1;
-            if (G_h01_5E5A >= 16)
-                G_h01_5E5A = 0;
+            plane_reward_text_step = plane_reward_text_step + 1;
+            if (plane_reward_text_step >= 16)
+                plane_reward_text_step = 0;
         }
         switch_display_buffer();
         mode = plane_check_segment_interactions();
@@ -354,21 +354,21 @@ char b;
             }
         }
         if ((key & 0x3f) == 1)
-            G_h01_5E3E = 1;
+            plane_steer_up_pressed = 1;
         else if ((key & 0x3f) == 5)
-            G_h01_5E3C = 1;
+            plane_steer_down_pressed = 1;
 
         if (mode == 0)
             goto L430;
         if (mode == 1) {
             plane_scroll_offset = 0;
-            plane_draw_scrolling_frame(&G_h01_544E);
+            plane_draw_scrolling_frame(&flight_player_plane_sprite);
             BltBitMap(active_screen_bitmap, 0L, 0L, archive_image_bitmap, 0L, 0L, 0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
             switch_display_buffer();
             BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
             play_sound(0x3c);
             plane_shake_scene_object();
-            plane_draw_scrolling_frame(&G_h01_544E);
+            plane_draw_scrolling_frame(&flight_player_plane_sprite);
             switch_display_buffer();
             while (audio_channel_0_stream != 0)
                 ;
@@ -377,37 +377,37 @@ char b;
         goto CC2;
 
     L430:
-        if (G_h01_0A88 != 0) {
+        if (plane_whale_spout_hit != 0) {
             plane_speed = 0.5;
-            if (G_h01_0A88 == 1)
+            if (plane_whale_spout_hit == 1)
                 j = 8;
-            else if (G_h01_0A88 == 2)
+            else if (plane_whale_spout_hit == 2)
                 j = 13;
-            p = (char *)&G_h01_544E;
-            ((struct Blob *)p)->b52 = G_h01_5E41;
+            p = (char *)&flight_player_plane_sprite;
+            ((struct Blob *)p)->b52 = plane_heading_low_byte;
             for (i = 0; i < j; i++) {
                 plane_screen_y = plane_screen_y + -5;
                 ((struct Blob *)p)->w2 = (int)plane_screen_y;
                 plane_draw_scrolling_frame(p);
                 switch_display_buffer();
             }
-            G_h01_0A88 = 0;
+            plane_whale_spout_hit = 0;
             continue;
         }
         if (plane_collision_recovery_pending != 0) {
             plane_heading = 0;
             play_sound(0x2f);
             for (j = 0; j < 6; j++) {
-                G_h01_58D2 = G_h01_5908 + 18;
-                G_h01_58D4 = G_h01_590A + 22;
-                plane_draw_scrolling_frame(&G_h01_58D2);
-                draw_masked_sprite(&G_h01_589C);
-                draw_masked_sprite(&G_h01_5908);
-                draw_masked_sprite(&G_h01_58D2);
+                flight_plane_in_beam_sprite = flight_saucer_beam_sprite + 18;
+                flight_plane_in_beam_sprite_y = flight_saucer_beam_sprite_y + 22;
+                plane_draw_scrolling_frame(&flight_plane_in_beam_sprite);
+                draw_masked_sprite(&flight_saucer_sprite);
+                draw_masked_sprite(&flight_saucer_beam_sprite);
+                draw_masked_sprite(&flight_plane_in_beam_sprite);
                 plane_draw_and_check_segment_objects(plane_current_segment);
                 switch_display_buffer();
             }
-            k = (unsigned int)F_h00_463E() % 20;
+            k = (unsigned int)next_random_number() % 20;
             if (k < 6)
                 k = 6;
             plane_first_visible_segment = plane_first_visible_segment - k;
@@ -416,17 +416,17 @@ char b;
                 plane_first_visible_segment = 0;
             plane_current_segment = plane_first_visible_segment;
             plane_scroll_offset = 0;
-            G_h01_589C = 0;
-            G_h01_5908 = G_h01_589C + 7;
-            G_h01_58D2 = G_h01_5908 + 18;
+            flight_saucer_sprite = 0;
+            flight_saucer_beam_sprite = flight_saucer_sprite + 7;
+            flight_plane_in_beam_sprite = flight_saucer_beam_sprite + 18;
             i = -20;
-            G_h01_589E = i;
-            G_h01_590A = G_h01_589E + G_h01_58A2 - 11;
-            G_h01_58D4 = G_h01_590A + 22;
-            plane_draw_scrolling_frame(&G_h01_58D2);
-            draw_masked_sprite(&G_h01_589C);
-            draw_masked_sprite(&G_h01_5908);
-            draw_masked_sprite(&G_h01_58D2);
+            flight_saucer_sprite_y = i;
+            flight_saucer_beam_sprite_y = flight_saucer_sprite_y + flight_saucer_sprite_frame_rows - 11;
+            flight_plane_in_beam_sprite_y = flight_saucer_beam_sprite_y + 22;
+            plane_draw_scrolling_frame(&flight_plane_in_beam_sprite);
+            draw_masked_sprite(&flight_saucer_sprite);
+            draw_masked_sprite(&flight_saucer_beam_sprite);
+            draw_masked_sprite(&flight_plane_in_beam_sprite);
             plane_draw_and_check_segment_objects(plane_first_visible_segment);
             palette_cycle_countdown_step = 0;
             palette_cycle_callback_index = 0;
@@ -435,50 +435,50 @@ char b;
             palette_fade_target = &plane_scene_palette;
             fade_palette_to_target(&plane_scene_palette);
             while (i < 50) {
-                G_h01_589E = i;
-                G_h01_590A = G_h01_589E + G_h01_58A2 - 11;
-                G_h01_58D4 = G_h01_590A + 22;
-                plane_draw_scrolling_frame(&G_h01_58D2);
-                draw_masked_sprite(&G_h01_589C);
-                draw_masked_sprite(&G_h01_5908);
-                draw_masked_sprite(&G_h01_58D2);
+                flight_saucer_sprite_y = i;
+                flight_saucer_beam_sprite_y = flight_saucer_sprite_y + flight_saucer_sprite_frame_rows - 11;
+                flight_plane_in_beam_sprite_y = flight_saucer_beam_sprite_y + 22;
+                plane_draw_scrolling_frame(&flight_plane_in_beam_sprite);
+                draw_masked_sprite(&flight_saucer_sprite);
+                draw_masked_sprite(&flight_saucer_beam_sprite);
+                draw_masked_sprite(&flight_plane_in_beam_sprite);
                 plane_draw_and_check_segment_objects(plane_first_visible_segment);
                 switch_display_buffer();
                 i = i + 6;
             }
             for (j = 0; j <= 5; j++) {
-                plane_draw_scrolling_frame(&G_h01_58D2);
-                draw_masked_sprite(&G_h01_589C);
+                plane_draw_scrolling_frame(&flight_plane_in_beam_sprite);
+                draw_masked_sprite(&flight_saucer_sprite);
                 if (j < 3)
-                    draw_masked_sprite(&G_h01_5908);
-                draw_masked_sprite(&G_h01_58D2);
+                    draw_masked_sprite(&flight_saucer_beam_sprite);
+                draw_masked_sprite(&flight_plane_in_beam_sprite);
                 plane_draw_and_check_segment_objects(plane_first_visible_segment);
                 switch_display_buffer();
             }
-            plane_screen_x = (float)G_h01_58D2;
-            plane_screen_y = (float)G_h01_58D4;
-            G_h01_5482 = G_h01_5E41;
-            G_h01_544E.w0 = (int)plane_screen_x;
-            G_h01_5450 = (int)plane_screen_y;
+            plane_screen_x = (float)flight_plane_in_beam_sprite;
+            plane_screen_y = (float)flight_plane_in_beam_sprite_y;
+            flight_player_plane_sprite_frame = plane_heading_low_byte;
+            flight_player_plane_sprite.w0 = (int)plane_screen_x;
+            flight_player_plane_sprite_y = (int)plane_screen_y;
             while (i > -52) {
-                plane_draw_scrolling_frame(&G_h01_544E);
-                draw_masked_sprite(&G_h01_589C);
-                draw_masked_sprite(&G_h01_544E);
+                plane_draw_scrolling_frame(&flight_player_plane_sprite);
+                draw_masked_sprite(&flight_saucer_sprite);
+                draw_masked_sprite(&flight_player_plane_sprite);
                 plane_draw_and_check_segment_objects(plane_first_visible_segment);
                 switch_display_buffer();
                 i = i - 6;
-                G_h01_589E = i;
+                flight_saucer_sprite_y = i;
             }
             if (plane_speed < 3)
                 plane_speed = 3.0;
             plane_collision_recovery_pending = 0;
-            G_h01_0A87 = 0;
-            G_h01_5E3C = 0;
-            G_h01_5E3E = 0;
+            plane_caught_in_power_line = 0;
+            plane_steer_down_pressed = 0;
+            plane_steer_up_pressed = 0;
             clear_input_direction_and_fire_state();
             continue;
         }
-        if (G_h01_0A87 == 0)
+        if (plane_caught_in_power_line == 0)
             continue;
         if (plane_heading < 5 || plane_heading > 11) {
             k = 20;
@@ -487,11 +487,11 @@ char b;
             plane_heading = 8;
             k = 5;
         }
-        G_h01_5482 = G_h01_5E41;
-        *(char *)G_h01_5370 = 7;
+        flight_player_plane_sprite_frame = plane_heading_low_byte;
+        *(char *)screen_foreground_pen = 7;
         play_sound(0x2c);
         while (plane_speed > 0) {
-            plane_draw_scrolling_frame(&G_h01_544E);
+            plane_draw_scrolling_frame(&flight_player_plane_sprite);
             DRAW_PAIR()
             plane_draw_and_check_segment_objects(plane_current_segment);
             if (plane_current_segment - plane_first_visible_segment < 3)
@@ -509,12 +509,12 @@ char b;
                 plane_speed = 1.0;
                 break;
             }
-            G_h01_544E.w0 = (int)plane_screen_x;
-            G_h01_5450 = (int)plane_screen_y;
+            flight_player_plane_sprite.w0 = (int)plane_screen_x;
+            flight_player_plane_sprite_y = (int)plane_screen_y;
             plane_speed = plane_speed + -1;
         }
         for (j = 0; j < 3; j++) {
-            plane_draw_scrolling_frame(&G_h01_544E);
+            plane_draw_scrolling_frame(&flight_player_plane_sprite);
             DRAW_PAIR()
             plane_draw_and_check_segment_objects(plane_current_segment);
             if (plane_current_segment - plane_first_visible_segment < 3)
@@ -523,19 +523,19 @@ char b;
         }
         if (plane_heading == 0) {
             plane_heading = 8;
-            i = G_h01_5E48 - 20;
+            i = plane_power_line_2_x - 20;
             j = (int)plane_screen_x;
             k = 20;
         } else {
             plane_heading = 0;
-            i = -(G_h01_5E48 + 32);
+            i = -(plane_power_line_2_x + 32);
             j = (int)(-plane_screen_x);
             k = 5;
         }
-        G_h01_5482 = G_h01_5E41;
+        flight_player_plane_sprite_frame = plane_heading_low_byte;
         play_sound(0x3d);
         while (j > i) {
-            plane_draw_scrolling_frame(&G_h01_544E);
+            plane_draw_scrolling_frame(&flight_player_plane_sprite);
             DRAW_PAIR()
             plane_draw_and_check_segment_objects(plane_current_segment);
             if (plane_current_segment - plane_first_visible_segment < 3)
@@ -555,14 +555,14 @@ char b;
                 j = (int)(-plane_screen_x);
             else
                 j = (int)plane_screen_x;
-            G_h01_544E.w0 = (int)plane_screen_x;
-            G_h01_5450 = (int)plane_screen_y;
+            flight_player_plane_sprite.w0 = (int)plane_screen_x;
+            flight_player_plane_sprite_y = (int)plane_screen_y;
             plane_speed = plane_speed + 1;
         }
         play_sound(0x30);
-        G_h01_0A87 = 0;
-        G_h01_5E3C = 0;
-        G_h01_5E3E = 0;
+        plane_caught_in_power_line = 0;
+        plane_steer_down_pressed = 0;
+        plane_steer_up_pressed = 0;
         clear_input_direction_and_fire_state();
         continue;
     }
@@ -570,19 +570,19 @@ char b;
 CC2:
     if (mode == 2) {
         st = 2;
-    } else if (p == (char *)&G_h01_5B5A) {
+    } else if (p == (char *)&flight_crashed_plane_sprite) {
         play_sound(0);
-        G_h01_5B90 = (int)(plane_screen_x + -3);
-        G_h01_5B92 = (int)(plane_screen_y + -21);
+        flight_crash_smoke_sprite = (int)(plane_screen_x + -3);
+        flight_crash_smoke_sprite_y = (int)(plane_screen_y + -21);
         Delay(5L);
         play_sound(0x2b);
         for (i = 0; i <= 24; i++) {
-            plane_draw_scrolling_frame(&G_h01_5B5A);
-            G_h01_5BC4 = i % 3;
+            plane_draw_scrolling_frame(&flight_crashed_plane_sprite);
+            flight_crash_smoke_sprite_frame = i % 3;
             if (i < 13)
-                G_h01_5B8E = i / 3;
-            draw_masked_sprite(&G_h01_5B5A);
-            draw_masked_sprite(&G_h01_5B90);
+                flight_crashed_plane_sprite_frame = i / 3;
+            draw_masked_sprite(&flight_crashed_plane_sprite);
+            draw_masked_sprite(&flight_crash_smoke_sprite);
             switch_display_buffer();
         }
         st = 0;
@@ -591,56 +591,56 @@ CC2:
     }
 
 D8E:
-    free_bitmap_planes(&G_h01_545E, G_h01_5456, G_h01_5458);
+    free_bitmap_planes(&flight_player_plane_sprite_planes, flight_player_plane_sprite_bitmap_bytes_per_row, flight_player_plane_sprite_bitmap_rows);
     for (i = 0; i < 17; i++)
         free_bitmap(plane_object_bitmaps[i]);
     for (i = 0; i < 2; i++) {
-        free_bitmap_planes(RECA(G_h01_5544, i), RECW(G_h01_553C, i), RECW(G_h01_553E, i));
-        free_bitmap_planes(RECA(G_h01_568C, i), RECW(G_h01_5684, i), RECW(G_h01_5686, i));
-        free_bitmap_planes(RECA(G_h01_56F8, i), RECW(G_h01_56F0, i), RECW(G_h01_56F2, i));
-        free_bitmap_planes(RECA(G_h01_54D8, i), RECW(G_h01_54D0, i), RECW(G_h01_54D2, i));
-        if (G_h01_5E5F != 0)
-            free_bitmap_planes(RECA(G_h01_57D0, i), RECW(G_h01_57C8, i), RECW(G_h01_57CA, i));
+        free_bitmap_planes(RECA(flight_cloud_sprites_planes, i), RECW(flight_cloud_sprites_bitmap_bytes_per_row, i), RECW(flight_cloud_sprites_bitmap_rows, i));
+        free_bitmap_planes(RECA(flight_piano_sprite_planes, i), RECW(flight_piano_sprite_bitmap_bytes_per_row, i), RECW(flight_piano_sprite_bitmap_rows, i));
+        free_bitmap_planes(RECA(flight_refrigerator_sprite_planes, i), RECW(flight_refrigerator_sprite_bitmap_bytes_per_row, i), RECW(flight_refrigerator_sprite_bitmap_rows, i));
+        free_bitmap_planes(RECA(flight_shed_1_sprite_planes, i), RECW(flight_shed_1_sprite_bitmap_bytes_per_row, i), RECW(flight_shed_1_sprite_bitmap_rows, i));
+        if (plane_course_has_storm != 0)
+            free_bitmap_planes(RECA(flight_storm_cloud_sprites_planes, i), RECW(flight_storm_cloud_sprites_bitmap_bytes_per_row, i), RECW(flight_storm_cloud_sprites_bitmap_rows, i));
     }
-    free_bitmap_planes(&G_h01_5764, G_h01_575C, G_h01_575E);
-    free_bitmap_planes(&G_h01_579A, G_h01_5792, G_h01_5794);
-    free_bitmap_planes(&G_h01_55B4, G_h01_55AC, G_h01_55AE);
-    free_bitmap_planes(&G_h01_5656, G_h01_564E, G_h01_5650);
-    free_bitmap_planes(&G_h01_55EA, G_h01_55E2, G_h01_55E4);
-    free_bitmap_planes(&G_h01_5620, G_h01_5618, G_h01_561A);
-    if (G_h01_5E5F != 0) {
-        free_bitmap_planes(&G_h01_583C, G_h01_5834, G_h01_5836);
-        free_bitmap_planes(&G_h01_5872, G_h01_586A, G_h01_586C);
+    free_bitmap_planes(&flight_anvil_sprite_planes, flight_anvil_sprite_bitmap_bytes_per_row, flight_anvil_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_ten_ton_weight_sprite_planes, flight_ten_ton_weight_sprite_bitmap_bytes_per_row, flight_ten_ton_weight_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_balloon_sprite_planes, flight_balloon_sprite_bitmap_bytes_per_row, flight_balloon_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_rocket_sprite_planes, flight_rocket_sprite_bitmap_bytes_per_row, flight_rocket_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_balloon_basket_sprite_planes, flight_balloon_basket_sprite_bitmap_bytes_per_row, flight_balloon_basket_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_balloon_throwing_basket_sprite_planes, flight_balloon_throwing_basket_sprite_bitmap_bytes_per_row, flight_balloon_throwing_basket_sprite_bitmap_rows);
+    if (plane_course_has_storm != 0) {
+        free_bitmap_planes(&flight_small_lightning_sprite_planes, flight_small_lightning_sprite_bitmap_bytes_per_row, flight_small_lightning_sprite_bitmap_rows);
+        free_bitmap_planes(&flight_large_lightning_sprite_planes, flight_large_lightning_sprite_bitmap_bytes_per_row, flight_large_lightning_sprite_bitmap_rows);
     }
-    if (G_h01_5E60 != 0)
-        free_bitmap(G_h01_5898);
-    if (G_h01_5E61 != 0)
-        free_bitmap(G_h01_55A0);
-    if (G_h01_5E62 != 0) {
-        free_bitmap_planes(&G_h01_58AC, G_h01_58A4, G_h01_58A6);
-        free_bitmap_planes(&G_h01_58E2, G_h01_58DA, G_h01_58DC);
-        free_bitmap_planes(&G_h01_5918, G_h01_5910, G_h01_5912);
+    if (plane_course_has_radio_tower != 0)
+        free_bitmap(flight_radio_tower_bitmap);
+    if (plane_course_has_mountain != 0)
+        free_bitmap(flight_mountain_bitmap);
+    if (plane_course_has_saucer != 0) {
+        free_bitmap_planes(&flight_saucer_sprite_planes, flight_saucer_sprite_bitmap_bytes_per_row, flight_saucer_sprite_bitmap_rows);
+        free_bitmap_planes(&flight_plane_in_beam_sprite_planes, flight_plane_in_beam_sprite_bitmap_bytes_per_row, flight_plane_in_beam_sprite_bitmap_rows);
+        free_bitmap_planes(&flight_saucer_beam_sprite_planes, flight_saucer_beam_sprite_bitmap_bytes_per_row, flight_saucer_beam_sprite_bitmap_rows);
     }
-    free_bitmap_planes(&G_h01_5984, G_h01_597C, G_h01_597E);
-    free_bitmap_planes(&G_h01_59BA, G_h01_59B2, G_h01_59B4);
-    free_bitmap_planes(&G_h01_59F0, G_h01_59E8, G_h01_59EA);
-    free_bitmap_planes(&G_h01_5A26, G_h01_5A1E, G_h01_5A20);
-    free_bitmap_planes(&G_h01_5A5C, G_h01_5A54, G_h01_5A56);
-    free_bitmap_planes(&G_h01_5A92, G_h01_5A8A, G_h01_5A8C);
-    free_bitmap_planes(&G_h01_5AC8, G_h01_5AC0, G_h01_5AC2);
-    free_bitmap_planes(&G_h01_5AFE, G_h01_5AF6, G_h01_5AF8);
-    free_bitmap_planes(&G_h01_5B34, G_h01_5B2C, G_h01_5B2E);
-    free_bitmap_planes(&G_h01_5B6A, G_h01_5B62, G_h01_5B64);
-    free_bitmap_planes(&G_h01_5BA0, G_h01_5B98, G_h01_5B9A);
-    free_bitmap_planes(&G_h01_5BD6, G_h01_5BCE, G_h01_5BD0);
-    free_bitmap_planes(&G_h01_5C0C, G_h01_5C04, G_h01_5C06);
-    free_bitmap_planes(&G_h01_5C42, G_h01_5C3A, G_h01_5C3C);
+    free_bitmap_planes(&flight_progress_bar_sprite_planes, flight_progress_bar_sprite_bitmap_bytes_per_row, flight_progress_bar_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_progress_player_sprite_planes, flight_progress_player_sprite_bitmap_bytes_per_row, flight_progress_player_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_whale_spout_1_sprite_planes, flight_whale_spout_1_sprite_bitmap_bytes_per_row, flight_whale_spout_1_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_whale_spout_2_sprite_planes, flight_whale_spout_2_sprite_bitmap_bytes_per_row, flight_whale_spout_2_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_whale_1_sprite_planes, flight_whale_1_sprite_bitmap_bytes_per_row, flight_whale_1_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_whale_2_sprite_planes, flight_whale_2_sprite_bitmap_bytes_per_row, flight_whale_2_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_whale_3_sprite_planes, flight_whale_3_sprite_bitmap_bytes_per_row, flight_whale_3_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_barn_sprite_planes, flight_barn_sprite_bitmap_bytes_per_row, flight_barn_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_power_lines_sprite_planes, flight_power_lines_sprite_bitmap_bytes_per_row, flight_power_lines_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_crashed_plane_sprite_planes, flight_crashed_plane_sprite_bitmap_bytes_per_row, flight_crashed_plane_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_crash_smoke_sprite_planes, flight_crash_smoke_sprite_bitmap_bytes_per_row, flight_crash_smoke_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_explosion_sprite_planes, flight_explosion_sprite_bitmap_bytes_per_row, flight_explosion_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_rocket_launcher_sprite_planes, flight_rocket_launcher_sprite_bitmap_bytes_per_row, flight_rocket_launcher_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_water_splash_sprite_planes, flight_water_splash_sprite_bitmap_bytes_per_row, flight_water_splash_sprite_bitmap_rows);
     if (plane_races_rival != 0) {
-        free_bitmap_planes(&G_h01_5C78, G_h01_5C70, G_h01_5C72);
-        free_bitmap_planes(&G_h01_5CAE, G_h01_5CA6, G_h01_5CA8);
+        free_bitmap_planes(&flight_rival_plane_sprite_planes, flight_rival_plane_sprite_bitmap_bytes_per_row, flight_rival_plane_sprite_bitmap_rows);
+        free_bitmap_planes(&flight_progress_rival_sprite_planes, flight_progress_rival_sprite_bitmap_bytes_per_row, flight_progress_rival_sprite_bitmap_rows);
     }
-    free_bitmap_planes(&G_h01_5D1A, G_h01_5D12, G_h01_5D14);
-    free_bitmap_planes(&G_h01_5CE4, G_h01_5CDC, G_h01_5CDE);
+    free_bitmap_planes(&flight_exhaust_puff_sprite_planes, flight_exhaust_puff_sprite_bitmap_bytes_per_row, flight_exhaust_puff_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_level_plane_sprite_planes, flight_level_plane_sprite_bitmap_bytes_per_row, flight_level_plane_sprite_bitmap_rows);
     if (st == 1) {
         if ((unsigned int)ctr < (unsigned int)(plane_course_segments * 5))
             c1c = -1;
@@ -650,21 +650,21 @@ D8E:
     game_day = c1b;
     game_day = game_day + c1c + a;
     for (i = 0; i <= 1; i++) {
-        draw_masked_sprite(&G_h01_593E);
+        draw_masked_sprite(&flight_day_calendar_sprite);
         if (game_day < 10)
             draw_decimal_value(0x12, 0xb8, (long)(game_day > 30 ? 30 : game_day), 7, 1, 0);
         else
             draw_decimal_value(0x0e, 0xb8, (long)(game_day > 30 ? 30 : game_day), 7, 1, 0);
         switch_display_buffer();
     }
-    free_bitmap_planes(&G_h01_594E, G_h01_5946, G_h01_5948);
-    free_bitmap_planes(&G_h01_5D50, G_h01_5D48, G_h01_5D4A);
-    free_bitmap_planes(&G_h01_5D86, G_h01_5D7E, G_h01_5D80);
+    free_bitmap_planes(&flight_day_calendar_sprite_planes, flight_day_calendar_sprite_bitmap_bytes_per_row, flight_day_calendar_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_wind_sock_sprite_planes, flight_wind_sock_sprite_bitmap_bytes_per_row, flight_wind_sock_sprite_bitmap_rows);
+    free_bitmap_planes(&flight_airport_sign_sprite_planes, flight_airport_sign_sprite_bitmap_bytes_per_row, flight_airport_sign_sprite_bitmap_rows);
     play_sound(0);
     free_scene_sample_set();
     request_disk(1);
     if (st == 0) {
-        i = (unsigned int)F_h00_463E() % 3;
+        i = (unsigned int)next_random_number() % 3;
         switch (i) {
         case 0:
             load_scene_sample_set(6);

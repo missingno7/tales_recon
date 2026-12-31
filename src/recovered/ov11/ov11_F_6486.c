@@ -6,7 +6,7 @@ struct MotionRecord {
     int field26;
 };
 extern struct MotionRecord jg_contact_hazard_records[1];
-extern int G_h01_8A3C;
+extern int jg_full_redraw_countdown;
 extern int jg_player_state;
 extern int jg_animation_is_at_last_step();
 extern int jg_set_hazard_record_state();
@@ -24,7 +24,7 @@ int index;
     case 20:
         break;
     case 45:
-        G_h01_8A3C = 3;
+        jg_full_redraw_countdown = 3;
         if (jg_animation_is_at_last_step((char *)state + 10)) {
             state->field20 = 20;
             jg_set_hazard_record_state(index, 8);
@@ -37,7 +37,7 @@ int index;
         }
         break;
     }
-    if (G_h01_8A3C != 0)
+    if (jg_full_redraw_countdown != 0)
         jg_set_hazard_record_state(index, 8);
     if (state->field26 <= 0)
         state->field26 = 20;

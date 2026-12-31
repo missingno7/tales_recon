@@ -19,7 +19,7 @@ extern long rival_unbanked_treasure_value;
 extern long player_banked_cash;
 extern long rival_banked_cash;
 extern char market_update_day;
-extern int F_h00_463E();
+extern int next_random_number();
 
 recovered()
 {
@@ -39,8 +39,8 @@ recovered()
         market_update_day++;
         for (i = 0; i < 15; i++) {
             if ((investment_market_state[i].state & 0x7f) == 3) {
-                t22 = (F_h00_463E() & 3) * ((difficulty_level >> 1) + 1);
-                if ((F_h00_463E() & 0xff) > 127)
+                t22 = (next_random_number() & 3) * ((difficulty_level >> 1) + 1);
+                if ((next_random_number() & 0xff) > 127)
                     t22 = -t22;
                 if (market_update_day >= (char)investment_market_state[i].f10 + t22) {
                     investment_market_state[i].state = 1;
@@ -84,11 +84,11 @@ recovered()
                         t4 = 5 * (3 - difficulty_level) + (market_update_day >> 2);
                         if (!investment_market_state[i].flag)
                             t4 = t4 >> 2;
-                        if (t4 > (F_h00_463E() & 0xff)) {
+                        if (t4 > (next_random_number() & 0xff)) {
                             if (player_banked_cash + total_money < rival_banked_cash + rival_unbanked_treasure_value)
-                                v14 = (F_h00_463E() & 0xf) + 110;
+                                v14 = (next_random_number() & 0xf) + 110;
                             else
-                                v14 = (F_h00_463E() & 7) + 105;
+                                v14 = (next_random_number() & 7) + 105;
                             investment_market_state[i].f12 = v14 - market_price_history[cat][market_update_day - 1];
                             investment_market_state[i].state = 3;
                             investment_market_state[i].f8 = market_update_day;
@@ -101,11 +101,11 @@ recovered()
                         q = 5 * (difficulty_level + 1) + (market_update_day >> 2);
                         if (!investment_market_state[i].flag)
                             q = q >> 2;
-                        if (q > (F_h00_463E() & 0xff)) {
+                        if (q > (next_random_number() & 0xff)) {
                             if (player_banked_cash + total_money < rival_banked_cash + rival_unbanked_treasure_value)
-                                v14 = (F_h00_463E() & 7) + 5;
+                                v14 = (next_random_number() & 7) + 5;
                             else
-                                v14 = (F_h00_463E() & 0xf) + 10;
+                                v14 = (next_random_number() & 0xf) + 10;
                             investment_market_state[i].f12 = -(market_price_history[cat][market_update_day - 1] + v14);
                             investment_market_state[i].state = 4;
                             investment_market_state[i].f8 = market_update_day;

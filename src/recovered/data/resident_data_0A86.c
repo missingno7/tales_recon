@@ -1,2 +1,2 @@
 char plane_collision_recovery_pending = 0;
-char G_h01_0A87 = 0;
+char plane_caught_in_power_line = 0;

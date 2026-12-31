@@ -18,10 +18,10 @@ extern char G_h01_9D4C[1];
 extern char G_h01_9D6C[1];
 extern char G_h01_9D9C[1];
 extern char G_h01_9E5C[1];
-extern long G_h01_9F6A;
+extern long jg_monkey_sprite;
 extern struct Record jg_actor_records[1];
 extern int jg_camera_stops[16];
-extern int G_h01_34D8[16];
+extern int grid_shown_player_frame[16];
 
 extern int G_h01_9D30;
 extern int G_h01_9D40;
@@ -73,8 +73,8 @@ recovered()
     struct Record *record;
 
     for (i = 0; i < 2; i++) {
-        ((struct Slot *)G_h01_9D4C)[i].value = G_h01_9F6A;
-        ((struct Slot *)G_h01_9D2C)[i].value = G_h01_9F6A;
+        ((struct Slot *)G_h01_9D4C)[i].value = jg_monkey_sprite;
+        ((struct Slot *)G_h01_9D2C)[i].value = jg_monkey_sprite;
     }
 
     G_h01_9D50 = 0;
@@ -86,7 +86,7 @@ recovered()
     G_h01_9D4A = 12;
 
     for (i = 0; i < 3; i++)
-        ((struct Slot *)G_h01_9D6C)[i].value = G_h01_9F6A;
+        ((struct Slot *)G_h01_9D6C)[i].value = jg_monkey_sprite;
 
     G_h01_9D70 = 2;
     G_h01_9D72 = 5;
@@ -95,7 +95,7 @@ recovered()
     G_h01_9D90 = 1;
 
     for (i = 0; i < 12; i++)
-        ((struct Slot *)G_h01_9D9C)[i].value = G_h01_9F6A;
+        ((struct Slot *)G_h01_9D9C)[i].value = jg_monkey_sprite;
 
     G_h01_9DA0 = 4;
     G_h01_9DB0 = 5;
@@ -117,7 +117,7 @@ recovered()
     G_h01_9E52 = 2;
 
     for (i = 0; i < 5; i++)
-        ((struct Slot *)G_h01_9E5C)[i].value = G_h01_9F6A;
+        ((struct Slot *)G_h01_9E5C)[i].value = jg_monkey_sprite;
 
     G_h01_9E60 = 6;
     G_h01_9E62 = 3;
@@ -132,19 +132,19 @@ recovered()
 
     switch (difficulty_level) {
     case 0:
-        G_h01_34D8[8] = 6;
+        grid_shown_player_frame[8] = 6;
         break;
     case 1:
         jg_camera_stops[13] = 50;
         jg_camera_stops[14] = 75;
         jg_camera_stops[15] = 75;
-        G_h01_34D8[8] = 3;
+        grid_shown_player_frame[8] = 3;
         break;
     case 2:
         jg_camera_stops[13] = 75;
         jg_camera_stops[14] = 75;
         jg_camera_stops[15] = 85;
-        G_h01_34D8[8] = 2;
+        grid_shown_player_frame[8] = 2;
         break;
     }
 
@@ -153,7 +153,7 @@ recovered()
         record->field30 = record->field34;
         *(int *)((char *)record + 44) = 14;
         *(int *)((char *)record + 46) = 0;
-        *(int *)((char *)record + 62) = G_h01_34D8[8];
+        *(int *)((char *)record + 62) = grid_shown_player_frame[8];
         jg_set_actor_state(i, 7);
         jg_start_animation_sequence(2, (char *)record + 2, 14,
                    *(int *)((char *)record + 30),

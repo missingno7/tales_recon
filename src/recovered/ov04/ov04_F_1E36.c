@@ -39,44 +39,44 @@ extern long G_h01_01F8;
 extern long G_h01_020A;
 
 extern short bitmap_plane_count;
-extern struct RootRasInfoView G_h01_2EB4;
-extern struct RootBitMapView G_h01_2EC0;
-extern struct RootBitMapView G_h01_2EE8;
+extern struct RootRasInfoView screen_ras_info;
+extern struct RootBitMapView screen_bitmap_1;
+extern struct RootBitMapView screen_bitmap_2;
 extern struct BitmapScreenRecord *screen_rast_port;
 extern struct BitmapLayout *archive_image_bitmap;
 extern long active_screen_bitmap;
 extern long topaz_font_handle;
-extern long G_h01_5370;
+extern long screen_foreground_pen;
 extern long graphics_library_base;
 extern long intuition_library_base;
 extern long layers_library_base;
-extern long G_h01_5380;
-extern struct ScreenInfo *G_h01_5384;
+extern long screen_layer_info;
+extern struct ScreenInfo *screen_layer;
 extern long screen_bitmap_pair;
 extern long G_h01_538C;
 extern unsigned char screen_bitmap_index;
 extern long screen_palette_words;
-extern long G_h01_5396;
+extern long topaz_font_request;
 extern short G_h01_539A;
 extern char G_h01_539C;
 extern char G_h01_539D;
-extern long G_h01_53A2;
-extern long G_h01_53A6;
-extern long G_h01_53B4;
+extern long screen_view;
+extern long screen_view_copper_list;
+extern long screen_view_port;
 extern long G_h01_53B8;
 extern short G_h01_53CC;
 extern short G_h01_53CE;
 extern long G_h01_53D8;
-extern long G_h01_53DC;
-extern long G_h01_53E0;
-extern long G_h01_53E4;
+extern long workbench_view;
+extern long screen_copper_list_1;
+extern long screen_copper_list_2;
 extern long G_h01_53E8;
 extern long G_h01_53EC;
 extern long G_h01_53F0;
 extern long G_h01_53F4;
-extern char G_h01_53F8;
-extern long G_h01_5422;
-extern long G_h01_5426;
+extern char extra_chip_buffers_allocated;
+extern long extra_chip_buffer_1;
+extern long extra_chip_buffer_2;
 extern long game_memory_header;
 extern long lzw_dictionary_storage;
 
@@ -103,7 +103,7 @@ extern int GetPrefs();
 extern int SetPrefs();
 extern int free_memory_checked();
 extern int InitBitMap();
-extern int F_h00_8534();
+extern int close_streams_and_exit();
 extern int InitView();
 extern int InitVPort();
 extern long GetColorMap();
@@ -135,7 +135,7 @@ recovered()
     graphics_library_base = F_h00_89D0("graphics.library", 0L);
     if (!graphics_library_base)
         shutdown_av("InitAV:\tcannot open graphics library\n");
-    G_h01_53DC = ((struct GraphicsBaseView *)graphics_library_base)->view;
+    workbench_view = ((struct GraphicsBaseView *)graphics_library_base)->view;
     intuition_library_base = F_h00_89D0("intuition.library", 0L);
     if (!intuition_library_base)
         shutdown_av("InitAV:\tcannot open intuition library\n");
@@ -149,17 +149,17 @@ recovered()
 
     i = CloseWorkBench();
     if (i)
-        G_h01_53F8 = 1;
+        extra_chip_buffers_allocated = 1;
     else
-        G_h01_53F8 = 0;
-    if (G_h01_53F8) {
-        G_h01_5422 = AllocMem(0x3e80L, 0x10002L);
-        G_h01_5426 = AllocMem(0x3e80L, 0x10002L);
-        if (!G_h01_5422 || !G_h01_5426)
+        extra_chip_buffers_allocated = 0;
+    if (extra_chip_buffers_allocated) {
+        extra_chip_buffer_1 = AllocMem(0x3e80L, 0x10002L);
+        extra_chip_buffer_2 = AllocMem(0x3e80L, 0x10002L);
+        if (!extra_chip_buffer_1 || !extra_chip_buffer_2)
             show_system_request("Insufficient Chip Memory!");
     } else {
-        G_h01_5422 = ((struct S0 *)G_h01_53DC)->field_0->field_24->field_4->field_8;
-        G_h01_5426 = ((struct S0 *)G_h01_53DC)->field_0->field_24->field_4->field_c;
+        extra_chip_buffer_1 = ((struct S0 *)workbench_view)->field_0->field_24->field_4->field_8;
+        extra_chip_buffer_2 = ((struct S0 *)workbench_view)->field_0->field_24->field_4->field_c;
     }
 
     size = AvailMem(2L);
@@ -180,11 +180,11 @@ recovered()
     layers_library_base = F_h00_89D0("layers.library", 0L);
     if (!layers_library_base)
         shutdown_av("InitAV:\tcannot open layers library\n");
-    G_h01_5380 = NewLayer();
-    if (!G_h01_5380)
+    screen_layer_info = NewLayer();
+    if (!screen_layer_info)
         shutdown_av("InitAV:\tcannot allocate Layer_Info");
 
-    G_h01_5384 = CreateUpfrontLayer(G_h01_5380, &G_h01_2EC0, 0L, 0L, 0x13fL, 0xc7L, 1L);
+    screen_layer = CreateUpfrontLayer(screen_layer_info, &screen_bitmap_1, 0L, 0L, 0x13fL, 0xc7L, 1L);
     layer = (struct Layer *)FindTask(0L);
     layer->field_b8 = 0xffffffffL;
     G_h01_53EC = allocate_memory_or_report(&game_memory_header, 0xe8L);
@@ -200,56 +200,56 @@ recovered()
 
     lzw_dictionary_storage = allocate_memory_or_report(&game_memory_header, 0x4000L);
     if (!lzw_dictionary_storage)
-        F_h00_8534(-1);
-    InitView(&G_h01_53A2);
-    InitVPort(&G_h01_53B4);
-    G_h01_53A2 = &G_h01_53B4;
+        close_streams_and_exit(-1);
+    InitView(&screen_view);
+    InitVPort(&screen_view_port);
+    screen_view = &screen_view_port;
 
-    InitBitMap(&G_h01_2EC0, (long)bitmap_plane_count, 0x140L, 0xc8L);
+    InitBitMap(&screen_bitmap_1, (long)bitmap_plane_count, 0x140L, 0xc8L);
     memory = allocate_memory_or_report(&game_memory_header, (long)bitmap_plane_count * 0x1f40L);
     if (!memory)
-        F_h00_8534(-1);
+        close_streams_and_exit(-1);
     for (i = 0; i < bitmap_plane_count; ++i)
-        G_h01_2EC0.Planes[i] = (unsigned char *)memory + (long)i * 0x1f40L;
+        screen_bitmap_1.Planes[i] = (unsigned char *)memory + (long)i * 0x1f40L;
 
-    InitBitMap(&G_h01_2EE8, (long)bitmap_plane_count, 0x140L, 0xc8L);
+    InitBitMap(&screen_bitmap_2, (long)bitmap_plane_count, 0x140L, 0xc8L);
     memory = allocate_memory_or_report(&game_memory_header, (long)bitmap_plane_count * 0x1f40L);
     if (!memory)
-        F_h00_8534(-1);
+        close_streams_and_exit(-1);
     for (i = 0; i < bitmap_plane_count; ++i)
-        G_h01_2EE8.Planes[i] = (unsigned char *)memory + (long)i * 0x1f40L;
+        screen_bitmap_2.Planes[i] = (unsigned char *)memory + (long)i * 0x1f40L;
 
     archive_image_bitmap = allocate_memory_or_report(&game_memory_header, 0x28L);
     InitBitMap(archive_image_bitmap, (long)bitmap_plane_count, 0x140L, 0xc8L);
     memory = allocate_memory_or_report(&game_memory_header, (long)bitmap_plane_count * 0x1f40L);
     if (!memory)
-        F_h00_8534(-1);
+        close_streams_and_exit(-1);
     for (i = 0; i < bitmap_plane_count; ++i)
         archive_image_bitmap->planes[i] = memory + (long)i * 0x1f40L;
 
-    G_h01_2EB4.BitMap = &G_h01_2EC0;
-    G_h01_2EB4.RxOffset = 0;
-    G_h01_2EB4.RyOffset = 0;
-    G_h01_2EB4.Next = 0L;
+    screen_ras_info.BitMap = &screen_bitmap_1;
+    screen_ras_info.RxOffset = 0;
+    screen_ras_info.RyOffset = 0;
+    screen_ras_info.Next = 0L;
     G_h01_53CC = 0x140;
     G_h01_53CE = 0xc8;
-    G_h01_53D8 = &G_h01_2EB4;
+    G_h01_53D8 = &screen_ras_info;
     G_h01_53E8 = GetColorMap(0x20L);
     G_h01_53B8 = G_h01_53E8;
     screen_palette_words = ((struct S53B8 *)G_h01_53B8)->field_4;
-    MakeVPort(&G_h01_53A2, &G_h01_53B4);
-    MrgCop(&G_h01_53A2);
-    G_h01_53E0 = G_h01_53A6;
-    G_h01_53A6 = 0L;
-    G_h01_2EB4.BitMap = &G_h01_2EE8;
+    MakeVPort(&screen_view, &screen_view_port);
+    MrgCop(&screen_view);
+    screen_copper_list_1 = screen_view_copper_list;
+    screen_view_copper_list = 0L;
+    screen_ras_info.BitMap = &screen_bitmap_2;
     G_h01_53B8 = G_h01_53E8;
-    MakeVPort(&G_h01_53A2, &G_h01_53B4);
-    MrgCop(&G_h01_53A2);
-    G_h01_53E4 = G_h01_53A6;
-    LoadView(&G_h01_53A2);
+    MakeVPort(&screen_view, &screen_view_port);
+    MrgCop(&screen_view);
+    screen_copper_list_2 = screen_view_copper_list;
+    LoadView(&screen_view);
 
-    screen_rast_port = G_h01_5384->field_c;
-    screen_rast_port->field_4 = (long)&G_h01_2EC0;
+    screen_rast_port = screen_layer->field_c;
+    screen_rast_port->field_4 = (long)&screen_bitmap_1;
     screen_rast_port->field_18 = 0xff;
     screen_rast_port->field_19 = 0x1f;
     screen_rast_port->field_1a = 2;
@@ -257,19 +257,19 @@ recovered()
     screen_rast_port->field_1c = 0;
     screen_rast_port->field_22 = -1;
 
-    G_h01_5396 = "topaz.font";
+    topaz_font_request = "topaz.font";
     G_h01_539A = 8;
     G_h01_539C = 0;
     G_h01_539D = 0;
-    topaz_font_handle = OpenFont(&G_h01_5396);
+    topaz_font_handle = OpenFont(&topaz_font_request);
     if (!topaz_font_handle)
         shutdown_av("InitAV:\tcannot open font");
     SetFont(screen_rast_port, topaz_font_handle);
     SetDrMd(screen_rast_port, 0L);
     SetAPen(screen_rast_port, 0x1fL);
-    G_h01_5370 = (long)((char *)screen_rast_port + 0x19L);
-    screen_bitmap_pair = &G_h01_2EC0;
-    G_h01_538C = &G_h01_2EE8;
+    screen_foreground_pen = (long)((char *)screen_rast_port + 0x19L);
+    screen_bitmap_pair = &screen_bitmap_1;
+    G_h01_538C = &screen_bitmap_2;
     screen_bitmap_index = 0;
     active_screen_bitmap = ((long *)&screen_bitmap_pair)[screen_bitmap_index];
     SetRast(screen_rast_port, 0L);

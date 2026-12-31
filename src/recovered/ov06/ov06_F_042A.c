@@ -7,15 +7,15 @@ struct Rec {
 };
 
 extern int draw_masked_sprite();
-extern int G_h01_302C;
-extern int G_h01_302E;
-extern char G_h01_3096;
-extern char G_h01_30CC;
-extern struct Rec G_h01_30CE[6];
-extern int G_h01_322A;
-extern int G_h01_322C;
-extern int G_h01_322E;
-extern int G_h01_3230;
+extern int wealth_scale_pan_sprite;
+extern int wealth_scale_pan_sprite_y;
+extern char wealth_glomgold_portrait_sprite_frame;
+extern char wealth_scrooge_portrait_sprite_frame;
+extern struct Rec wealth_gold_pile_1_sprite[6];
+extern int wealth_rival_top_pile_x;
+extern int wealth_rival_top_pile_y;
+extern int wealth_player_top_pile_x;
+extern int wealth_player_top_pile_y;
 
 recovered(a1, a2, a3, a4, pv, c, n1, n2)
 int a1, a2, a3, a4;
@@ -30,14 +30,14 @@ int n1, n2;
     int shift;
 
     shift = 3;
-    p = G_h01_30CE;
-    q = G_h01_30CE;
+    p = wealth_gold_pile_1_sprite;
+    q = wealth_gold_pile_1_sprite;
     draw_masked_sprite(pv);
-    G_h01_302C = a1;
-    G_h01_302E = a2;
+    wealth_scale_pan_sprite = a1;
+    wealth_scale_pan_sprite_y = a2;
     for (i = 0; i <= n1; i++) {
-        p->f0 = ((0x70 - (p->f4 << shift)) >> 1) + G_h01_302C;
-        p->f2 = G_h01_302E - p->f6;
+        p->f0 = ((0x70 - (p->f4 << shift)) >> 1) + wealth_scale_pan_sprite;
+        p->f2 = wealth_scale_pan_sprite_y - p->f6;
         if (i == 0)
             p->f0 = p->f0 + 8;
         else if (i == 1)
@@ -48,18 +48,18 @@ int n1, n2;
         } else if (i == 4)
             p->f2 = p->f2 - 27;
         draw_masked_sprite(p);
-        G_h01_322A = p->f0;
-        G_h01_322C = p->f2;
+        wealth_rival_top_pile_x = p->f0;
+        wealth_rival_top_pile_y = p->f2;
         p++;
     }
     if (n1 > -1)
         p--;
-    draw_masked_sprite(&G_h01_302C);
-    G_h01_302C = a3;
-    G_h01_302E = a4;
+    draw_masked_sprite(&wealth_scale_pan_sprite);
+    wealth_scale_pan_sprite = a3;
+    wealth_scale_pan_sprite_y = a4;
     for (i = 0; i <= n2; i++) {
-        q->f0 = ((0x70 - (q->f4 << shift)) >> 1) + G_h01_302C;
-        q->f2 = G_h01_302E - q->f6;
+        q->f0 = ((0x70 - (q->f4 << shift)) >> 1) + wealth_scale_pan_sprite;
+        q->f2 = wealth_scale_pan_sprite_y - q->f6;
         if (i == 0)
             q->f0 = q->f0 + 8;
         else if (i == 1)
@@ -70,11 +70,11 @@ int n1, n2;
         } else if (i == 4)
             q->f2 = q->f2 - 27;
         draw_masked_sprite(q);
-        G_h01_322E = q->f0;
-        G_h01_3230 = q->f2;
+        wealth_player_top_pile_x = q->f0;
+        wealth_player_top_pile_y = q->f2;
         q++;
     }
-    draw_masked_sprite(&G_h01_302C);
-    G_h01_3096 = c;
-    G_h01_30CC = c;
+    draw_masked_sprite(&wealth_scale_pan_sprite);
+    wealth_glomgold_portrait_sprite_frame = c;
+    wealth_scrooge_portrait_sprite_frame = c;
 }

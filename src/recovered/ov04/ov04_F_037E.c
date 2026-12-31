@@ -22,7 +22,7 @@ extern char location_treasure_slots;
 extern int request_disk();
 extern long Open();
 extern int arc_read_index();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern long LoadIT();
 extern long copy_text_line();
 extern int sscanf();
@@ -55,7 +55,7 @@ recovered()
         if (loot->value)
             value = loot->value;
         else {
-            value = (unsigned)F_h00_463E() % 37 + 1;
+            value = (unsigned)next_random_number() % 37 + 1;
 again:
             loot = G_h01_4732;
             probe = 1;

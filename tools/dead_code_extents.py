@@ -314,7 +314,7 @@ def replay_identity(root,blob,model,analysis,ledger,row,*,input_files=None):
   return documents[name]
  for path in sorted((root/'tools').glob('*.py')):read(path)
  for name in inputs(root,resolve=scan.canonical):read(name)
- for name in ['recovery/ledger.json','evidence/fixture-lock.json','evidence/functions/ledger.json','evidence/executable/overlay-tree.json','evidence/types.json','toolchain/candidate-lock.json','evidence/rules/unreferenced-entries/entries.json']:
+ for name in ['recovery/ledger.json','evidence/fixture-lock.json','evidence/functions/ledger.json','evidence/executable/overlay-tree.json','evidence/types.json','toolchain/candidate-lock.json','evidence/rules/unreferenced-entries/entries.json','evidence/rules/unreferenced-entries/before-data.json']:
   read(name)
  for directory in [root/'evidence/experiments',root/'evidence/contributions']:
   for path in sorted(directory.glob('*.json')):read(path)

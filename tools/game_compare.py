@@ -117,6 +117,10 @@ ADDRESS_LONGS = {
 # port none, so at the same poll the two stand at another phase. Listed apart in every report.
 FRAME_DRIVEN = ((0x2A0A, 0x2B8E, 'audio driver'), (0x2C2A, 0x2C2C, 'palette cycle phase'),
                 (0xB1EC, 0xB1F0, 'game_frame_tick'), (0xB396, 0xB39A, 'tick last waited for'))
+# What stays apart when the port runs at the original's pace.
+PACED_APART = ((0x2C2A, 0x2C2C, 'palette cycle phase: a scene sets it while it loads, and loading takes no time'),
+               (0x2A12, 0x2A16, 'fraction of a period: for noise the low half is what exec left in d1'),
+               (0x2A5E, 0x2A62, 'the same'), (0x2AAA, 0x2AAE, 'the same'), (0x2AF6, 0x2AFA, 'the same'))
 LINKER_TABLE = 0x322    # DATA starts with the linker's overlay jump table: 68000 JMP and BSR, no game state
 # Reviewed cells outside the data model that are not the game's state, listed in every report.
 RUNTIME_CELLS = ((0x3ABA, 14, "c.lib scanf scratch (resident_F_704E, resident_F_70BE)"),
@@ -124,8 +128,13 @@ RUNTIME_CELLS = ((0x3ABA, 14, "c.lib scanf scratch (resident_F_704E, resident_F_
 LAUNCH_ENVIRONMENT = ('G_h01_B3A6', 'G_h01_B3B4', 'G_h01_B3B8', 'G_h01_B3BA', 'G_h01_B3BC')
 
 
+# The port keeps this word in the 68000's byte order (tools/asm_port.py BIG_ENDIAN_WORDS).
+BIG_ENDIAN_IN_PORT = {'G_h01_2B8A'}
+PACED = False                                    # --paced: the port ran at the original's frames, so nothing is excused
+
+
 def frame_driven(offset):
-    return any(lo <= offset < hi for lo, hi, _ in FRAME_DRIVEN)
+    return any(lo <= offset < hi for lo, hi, _ in (PACED_APART if PACED else FRAME_DRIVEN))
 
 
 def data_targets(offsets):
@@ -452,9 +461,14 @@ def main(argv=None):
                     help='largest shift tried when explaining a difference as the same values earlier or later')
     ap.add_argument('--sequences', action='store_true',
                     help='timing-free: compare the order of distinct values instead of aligned checkpoints')
+    ap.add_argument('--paced', action='store_true',
+                    help="the port ran with --pace: every poll at the original's frame. What interrupts step "
+                         'once a frame then has to agree too')
     ap.add_argument('--events', nargs=2, metavar=('ORIGINAL_LOG', 'OTHER_LOG'),
                     help='also compare the sound commands the game issued (replay logs, in poll frames)')
     args = ap.parse_args(argv)
+    global PACED
+    PACED = args.paced
     if args.events:
         a, b = events(args.events[0], 'sound'), events(args.events[1], 'sound')
         first = compare_events(a, b)
@@ -486,7 +500,7 @@ def main(argv=None):
               (lambda d, o=orig: handle(d, o, first_port)) if name in OS_HANDLES else
               (lambda d, o=orig, p=parts: comparable(d, o, p, first_port, unknown, layout_a)),
               (lambda d, o=ours: handle(d, o, args.port)) if name in OS_HANDLES else
-              (lambda d, o=ours, p=parts: comparable(d, o, p, args.port, unknown, layout_b)))
+              (lambda d, o=ours, p=parts, n=name: comparable(d, o, p, args.port and n not in BIG_ENDIAN_IN_PORT, unknown, layout_b)))
              for name, orig, ours, size, kind, parts in located
              if name not in LAUNCH_ENVIRONMENT and
              any(part in ('value', 'pointer') or (unknown and part == 'unknown') for _, _, part in parts)]
@@ -548,7 +562,7 @@ def main(argv=None):
              len(reads), equal, len(rows), len(phases)))
     if phases:
         print('  stepped once a frame, so at another phase at the same %s (%s): %s'
-              % (unit, '; '.join(what for _, _, what in FRAME_DRIVEN), ', '.join(phases)))
+              % (unit, '; '.join(what for _, _, what in (PACED_APART if PACED else FRAME_DRIVEN)), ', '.join(phases)))
     print('  (lag: the same values later in the original (+) or earlier (-); agree: share of checkpoints at that lag)')
     if incomparable:
         print('  addresses with no common identity (incomparable, not counted as equal values): %s'

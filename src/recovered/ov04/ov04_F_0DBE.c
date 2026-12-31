@@ -1,19 +1,19 @@
 /* Direct reconstruction candidate for ov04_F_0DBE. */
-extern int G_h01_51FC; extern int G_h01_51FE; extern char G_h01_5204;
-extern int G_h01_5232; extern int G_h01_5234; extern char G_h01_523A;
-extern int G_h01_529E; extern int G_h01_52A0; extern char G_h01_52A6;
-extern int G_h01_52D4; extern int G_h01_52D6; extern char G_h01_52DC;
-extern int G_h01_5268; extern int G_h01_526A; extern char G_h01_5270;
-extern int G_h01_51C6; extern int G_h01_51C8; extern char G_h01_51CE;
-extern int G_h01_530A; extern int G_h01_530C; extern char G_h01_5312;
+extern int opening_small_balloon_sprite_bitmap_bytes_per_row; extern int opening_small_balloon_sprite_bitmap_rows; extern char opening_small_balloon_sprite_planes;
+extern int opening_glomgold_body_sprite_bitmap_bytes_per_row; extern int opening_glomgold_body_sprite_bitmap_rows; extern char opening_glomgold_body_sprite_planes;
+extern int opening_glomgold_head_sprite_bitmap_bytes_per_row; extern int opening_glomgold_head_sprite_bitmap_rows; extern char opening_glomgold_head_sprite_planes;
+extern int opening_glomgold_arm_sprite_bitmap_bytes_per_row; extern int opening_glomgold_arm_sprite_bitmap_rows; extern char opening_glomgold_arm_sprite_planes;
+extern int opening_glomgold_talking_head_sprite_bitmap_bytes_per_row; extern int opening_glomgold_talking_head_sprite_bitmap_rows; extern char opening_glomgold_talking_head_sprite_planes;
+extern int opening_large_balloon_sprite_bitmap_bytes_per_row; extern int opening_large_balloon_sprite_bitmap_rows; extern char opening_large_balloon_sprite_planes;
+extern int opening_glomgold_hand_sprite_bitmap_bytes_per_row; extern int opening_glomgold_hand_sprite_bitmap_rows; extern char opening_glomgold_hand_sprite_planes;
 extern int free_bitmap_planes();
 recovered()
 {
- free_bitmap_planes(&G_h01_5204,G_h01_51FC,G_h01_51FE);
- free_bitmap_planes(&G_h01_523A,G_h01_5232,G_h01_5234);
- free_bitmap_planes(&G_h01_52A6,G_h01_529E,G_h01_52A0);
- free_bitmap_planes(&G_h01_52DC,G_h01_52D4,G_h01_52D6);
- free_bitmap_planes(&G_h01_5270,G_h01_5268,G_h01_526A);
- free_bitmap_planes(&G_h01_51CE,G_h01_51C6,G_h01_51C8);
- free_bitmap_planes(&G_h01_5312,G_h01_530A,G_h01_530C);
+ free_bitmap_planes(&opening_small_balloon_sprite_planes,opening_small_balloon_sprite_bitmap_bytes_per_row,opening_small_balloon_sprite_bitmap_rows);
+ free_bitmap_planes(&opening_glomgold_body_sprite_planes,opening_glomgold_body_sprite_bitmap_bytes_per_row,opening_glomgold_body_sprite_bitmap_rows);
+ free_bitmap_planes(&opening_glomgold_head_sprite_planes,opening_glomgold_head_sprite_bitmap_bytes_per_row,opening_glomgold_head_sprite_bitmap_rows);
+ free_bitmap_planes(&opening_glomgold_arm_sprite_planes,opening_glomgold_arm_sprite_bitmap_bytes_per_row,opening_glomgold_arm_sprite_bitmap_rows);
+ free_bitmap_planes(&opening_glomgold_talking_head_sprite_planes,opening_glomgold_talking_head_sprite_bitmap_bytes_per_row,opening_glomgold_talking_head_sprite_bitmap_rows);
+ free_bitmap_planes(&opening_large_balloon_sprite_planes,opening_large_balloon_sprite_bitmap_bytes_per_row,opening_large_balloon_sprite_bitmap_rows);
+ free_bitmap_planes(&opening_glomgold_hand_sprite_planes,opening_glomgold_hand_sprite_bitmap_bytes_per_row,opening_glomgold_hand_sprite_bitmap_rows);
 }

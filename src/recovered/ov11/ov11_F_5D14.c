@@ -10,7 +10,7 @@ struct ClusterRecord {
 };
 
 extern int G_h01_7A92;
-extern int G_h01_8A3C;
+extern int jg_full_redraw_countdown;
 extern struct ClusterRecord jg_platform_records[1];
 extern int jg_player_state;
 extern int jg_player_on_platform;
@@ -70,7 +70,7 @@ int index;
                    record->value2c, record->value2e);
     }
 
-    if (G_h01_8A3C) {
+    if (jg_full_redraw_countdown) {
         jg_set_platform_render_state(index, 0);
     } else if (update) {
         jg_set_platform_render_state(index, 3);

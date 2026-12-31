@@ -11,26 +11,26 @@ struct Source {
 
 extern int jg_player_x;
 extern int jg_player_y;
-extern struct Destination *G_h01_94DA;
-extern int G_h01_94DE;
-extern int G_h01_94E0;
-extern int G_h01_94E4;
-extern struct Source *G_h01_94E8;
+extern struct Destination *jg_player_sprite;
+extern int jg_player_step_index;
+extern int jg_player_step_last;
+extern int jg_player_step_duration;
+extern struct Source *jg_player_step;
 
 recovered()
 {
-    if (G_h01_94E4 > 0) {
-        G_h01_94E4--;
+    if (jg_player_step_duration > 0) {
+        jg_player_step_duration--;
     } else {
-        G_h01_94DE++;
-        if (G_h01_94DE < G_h01_94E0)
-            if (G_h01_94E8 != 0) {
-                G_h01_94E8++;
-                jg_player_x += G_h01_94E8->x;
-                jg_player_y += G_h01_94E8->y;
-                G_h01_94DA = G_h01_94E8->destination;
-                G_h01_94DA->value = G_h01_94E8->value;
-                G_h01_94E4 = G_h01_94E8->delay;
+        jg_player_step_index++;
+        if (jg_player_step_index < jg_player_step_last)
+            if (jg_player_step != 0) {
+                jg_player_step++;
+                jg_player_x += jg_player_step->x;
+                jg_player_y += jg_player_step->y;
+                jg_player_sprite = jg_player_step->destination;
+                jg_player_sprite->value = jg_player_step->value;
+                jg_player_step_duration = jg_player_step->delay;
             }
     }
 }

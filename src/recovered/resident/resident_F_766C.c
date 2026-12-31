@@ -15,7 +15,7 @@ extern char * G_h01_B3BC;
 extern struct WBStartup * G_h01_B3B0;
 extern struct _dev * G_h01_B3A6;
 extern short G_h01_2EB0;
-extern int F_h00_8534();
+extern int close_streams_and_exit();
 extern int run_game_session();
 recovered(alen, aptr)
 long alen;
@@ -38,7 +38,7 @@ char *aptr;
 		Alert(AG_NoMemory, 0L);
 #asm
 		move.l	_G_h01_B39E,sp		;get back original stack pointer
-		rts						;and F_h00_8534
+		rts						;and close_streams_and_exit
 #endasm
 	}
 
@@ -73,5 +73,5 @@ char *aptr;
 	if (G_h01_B3A6[1].fd = F_h00_86EE())
 		G_h01_B3A6[2].fd = F_h00_86E0("*", MODE_OLDFILE);
 	run_game_session(G_h01_B3B8, G_h01_B3B4);
-	F_h00_8534(0);
+	close_streams_and_exit(0);
 }

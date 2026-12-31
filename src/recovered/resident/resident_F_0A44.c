@@ -25,7 +25,7 @@ extern long screen_rast_port;
 extern long active_screen_bitmap;
 extern long arc_file;
 extern long main_arc_file_handle;
-extern char *G_h01_5370;
+extern char *screen_foreground_pen;
 
 recovered()
 {
@@ -47,17 +47,17 @@ recovered()
     BltBitMap(active_screen_bitmap, 32L, 80L, &G_h01_A7A4, 0L, 0L, 248L, 32L, 192L, 255L, 0L);
     draw_text(40, 88, "Do you wish to quit the game?", 15, 1);
     draw_text(40, 96, "     Type 'Y' or 'N'.        ", 15, 1);
-    *G_h01_5370 = 15;
-    SetAPen(screen_rast_port, (long)*G_h01_5370);
+    *screen_foreground_pen = 15;
+    SetAPen(screen_rast_port, (long)*screen_foreground_pen);
     Move(screen_rast_port, 39L, 87L);
     Draw(screen_rast_port, 272L, 87L);
-    SetAPen(screen_rast_port, (long)*G_h01_5370);
+    SetAPen(screen_rast_port, (long)*screen_foreground_pen);
     Move(screen_rast_port, 39L, 104L);
     Draw(screen_rast_port, 272L, 104L);
-    SetAPen(screen_rast_port, (long)*G_h01_5370);
+    SetAPen(screen_rast_port, (long)*screen_foreground_pen);
     Move(screen_rast_port, 39L, 87L);
     Draw(screen_rast_port, 39L, 104L);
-    SetAPen(screen_rast_port, (long)*G_h01_5370);
+    SetAPen(screen_rast_port, (long)*screen_foreground_pen);
     Move(screen_rast_port, 272L, 87L);
     Draw(screen_rast_port, 272L, 104L);
     switch_display_buffer();

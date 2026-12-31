@@ -17,30 +17,30 @@ extern float plane_speed;
 extern long screen_rast_port;
 extern long active_screen_bitmap;
 extern long plane_object_bitmaps[17];
-extern struct Entry G_h01_5E64[16];
-extern struct Obj14 G_h01_606C[16];
-extern struct Pos *G_h01_55A0;
-extern struct Pos *G_h01_5898;
-extern char G_h01_58D2;
-extern char G_h01_5B5A;
-extern int G_h01_5C32;
-extern int G_h01_5C68;
-extern int G_h01_5C6A;
-extern int G_h01_5CD4;
-extern int G_h01_5CD6;
-extern char G_h01_5D08;
-extern int G_h01_5D0A;
-extern int G_h01_5D0C;
-extern char G_h01_5D3E;
-extern int G_h01_5D76;
-extern int G_h01_5D78;
+extern struct Entry plane_course_segment_types[16];
+extern struct Obj14 plane_object_records[16];
+extern struct Pos *flight_mountain_bitmap;
+extern struct Pos *flight_radio_tower_bitmap;
+extern char flight_plane_in_beam_sprite;
+extern char flight_crashed_plane_sprite;
+extern int flight_water_splash_sprite;
+extern int flight_rival_plane_sprite;
+extern int flight_rival_plane_sprite_y;
+extern int flight_level_plane_sprite;
+extern int flight_level_plane_sprite_y;
+extern char flight_level_plane_sprite_frame;
+extern int flight_exhaust_puff_sprite;
+extern int flight_exhaust_puff_sprite_y;
+extern char flight_exhaust_puff_sprite_frame;
+extern int flight_airport_sign_sprite;
+extern int flight_airport_sign_sprite_y;
 extern char plane_races_rival;
-extern char G_h01_5E59;
+extern char plane_propeller_frame;
 extern int plane_heading;
 extern int plane_course_segments;
 extern int plane_scroll_offset;
 extern int plane_rival_segment;
-extern int G_h01_5E54;
+extern int plane_rival_segment_offset;
 extern float plane_screen_x;
 extern float plane_screen_y;
 extern int SetRast();
@@ -77,7 +77,7 @@ char *p;
         i = plane_first_visible_segment - 1;
     }
     j = i;
-    ent = &G_h01_5E64[i];
+    ent = &plane_course_segment_types[i];
     while (x < 320) {
         obj = plane_object_bitmaps[ent->f0];
         a = 0;
@@ -98,18 +98,18 @@ char *p;
                 BltBitMap(obj, (long)a, 0L, active_screen_bitmap, (long)c, 160L, (long)e, 16L, 192L, 255L, 0L);
         }
         if (ent->index != -1) {
-            q = &G_h01_606C[ent->index];
+            q = &plane_object_records[ent->index];
             while (q->id == i) {
                 q->x = x;
                 switch (q->b12) {
                 case 35:
                 case 36:
                     if (e > 0)
-                        BltBitMap(G_h01_55A0, (long)a, 0L, active_screen_bitmap, (long)c, (long)q->w4, (long)e, (long)q->w10, 192L, 255L, 0L);
+                        BltBitMap(flight_mountain_bitmap, (long)a, 0L, active_screen_bitmap, (long)c, (long)q->w4, (long)e, (long)q->w10, 192L, 255L, 0L);
                     break;
                 case 28:
                     if (e > 0)
-                        BltBitMap(G_h01_5898, (long)a, 0L, active_screen_bitmap, (long)c, (long)q->w4, (long)e, (long)q->w10, 192L, 255L, 0L);
+                        BltBitMap(flight_radio_tower_bitmap, (long)a, 0L, active_screen_bitmap, (long)c, (long)q->w4, (long)e, (long)q->w10, 192L, 255L, 0L);
                     break;
                 case 32:
                     q->x = q->x + 32;
@@ -125,14 +125,14 @@ char *p;
         }
         if (plane_races_rival) {
             if (plane_rival_segment == i) {
-                if (i >= plane_course_segments - 3 && G_h01_5C6A < 149)
-                    G_h01_5C6A += 5;
-                G_h01_5C68 = G_h01_5E54 + x;
-                draw_masked_sprite(&G_h01_5C68);
+                if (i >= plane_course_segments - 3 && flight_rival_plane_sprite_y < 149)
+                    flight_rival_plane_sprite_y += 5;
+                flight_rival_plane_sprite = plane_rival_segment_offset + x;
+                draw_masked_sprite(&flight_rival_plane_sprite);
             }
-            G_h01_5E54 += 2;
-            if (G_h01_5E54 > 79) {
-                G_h01_5E54 = 0;
+            plane_rival_segment_offset += 2;
+            if (plane_rival_segment_offset > 79) {
+                plane_rival_segment_offset = 0;
                 plane_rival_segment++;
             }
         }
@@ -152,49 +152,49 @@ char *p;
         plane_update_segment_actors(j);
         if (j == plane_current_segment) {
             if (plane_heading == 0) {
-                if (p != &G_h01_5B5A && p != &G_h01_58D2 && p != (char *)&G_h01_5C32) {
-                    G_h01_5CD4 = (int)plane_screen_x;
-                    G_h01_5CD6 = (int)(plane_screen_y + 9);
-                    G_h01_5D08 = G_h01_5E59;
-                    draw_masked_sprite(&G_h01_5CD4);
+                if (p != &flight_crashed_plane_sprite && p != &flight_plane_in_beam_sprite && p != (char *)&flight_water_splash_sprite) {
+                    flight_level_plane_sprite = (int)plane_screen_x;
+                    flight_level_plane_sprite_y = (int)(plane_screen_y + 9);
+                    flight_level_plane_sprite_frame = plane_propeller_frame;
+                    draw_masked_sprite(&flight_level_plane_sprite);
                     if (plane_speed > 3 && plane_speed < 7) {
-                        G_h01_5D3E = G_h01_5E59;
-                        G_h01_5D0A = (int)(plane_screen_x + -30);
-                        G_h01_5D0C = (int)(plane_screen_y + 12);
-                        draw_masked_sprite(&G_h01_5D0A);
+                        flight_exhaust_puff_sprite_frame = plane_propeller_frame;
+                        flight_exhaust_puff_sprite = (int)(plane_screen_x + -30);
+                        flight_exhaust_puff_sprite_y = (int)(plane_screen_y + 12);
+                        draw_masked_sprite(&flight_exhaust_puff_sprite);
                     }
-                    G_h01_5E59++;
-                    if (G_h01_5E59 > 3)
-                        G_h01_5E59 = 0;
+                    plane_propeller_frame++;
+                    if (plane_propeller_frame > 3)
+                        plane_propeller_frame = 0;
                 } else {
                     draw_masked_sprite(p);
                 }
             } else {
                 draw_masked_sprite(p);
                 if (plane_heading == 1) {
-                    G_h01_5D3E = G_h01_5E59;
-                    G_h01_5D0A = (int)(plane_screen_x + -28);
-                    G_h01_5D0C = (int)(plane_screen_y + 18);
-                    draw_masked_sprite(&G_h01_5D0A);
-                    G_h01_5E59++;
-                    if (G_h01_5E59 > 3)
-                        G_h01_5E59 = 0;
+                    flight_exhaust_puff_sprite_frame = plane_propeller_frame;
+                    flight_exhaust_puff_sprite = (int)(plane_screen_x + -28);
+                    flight_exhaust_puff_sprite_y = (int)(plane_screen_y + 18);
+                    draw_masked_sprite(&flight_exhaust_puff_sprite);
+                    plane_propeller_frame++;
+                    if (plane_propeller_frame > 3)
+                        plane_propeller_frame = 0;
                 } else if (plane_heading == 2) {
-                    G_h01_5D3E = G_h01_5E59;
-                    G_h01_5D0A = (int)(plane_screen_x + -28);
-                    G_h01_5D0C = (int)(plane_screen_y + 22);
-                    draw_masked_sprite(&G_h01_5D0A);
-                    G_h01_5E59++;
-                    if (G_h01_5E59 > 3)
-                        G_h01_5E59 = 0;
+                    flight_exhaust_puff_sprite_frame = plane_propeller_frame;
+                    flight_exhaust_puff_sprite = (int)(plane_screen_x + -28);
+                    flight_exhaust_puff_sprite_y = (int)(plane_screen_y + 22);
+                    draw_masked_sprite(&flight_exhaust_puff_sprite);
+                    plane_propeller_frame++;
+                    if (plane_propeller_frame > 3)
+                        plane_propeller_frame = 0;
                 }
             }
         }
         plane_draw_and_check_segment_objects(j);
         if (plane_course_segments - 2 == j++) {
-            G_h01_5D76 = k + 40;
-            G_h01_5D78 = 149;
-            draw_masked_sprite(&G_h01_5D76);
+            flight_airport_sign_sprite = k + 40;
+            flight_airport_sign_sprite_y = 149;
+            draw_masked_sprite(&flight_airport_sign_sprite);
         }
     }
 }

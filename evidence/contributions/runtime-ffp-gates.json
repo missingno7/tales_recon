@@ -1,0 +1,49 @@
+{
+  "commands": [
+    "Old2:bin/lb >x-fadd.log Old1:lib/m.lib -x fadd",
+    "Old2:bin/lb >x-fcmp.log Old1:lib/m.lib -x fcmp",
+    "Old2:bin/lb >x-fneg.log Old1:lib/m.lib -x fneg",
+    "Old2:bin/lb >x-ftst.log Old1:lib/m.lib -x ftst",
+    "Old2:bin/lb >x-ffix.log Old1:lib/m.lib -x ffix",
+    "Old2:bin/lb >x-fsub.log Old1:lib/m.lib -x fsub",
+    "Old2:bin/lb >x-fdiv.log Old1:lib/m.lib -x fdiv",
+    "Old2:bin/lb >x-fflt.log Old1:lib/m.lib -x fflt",
+    "Old2:bin/lb >x-fmul.log Old1:lib/m.lib -x fmul",
+    "Old2:bin/lb >x-ffp.log Old1:lib/m.lib -x ffp",
+    "Old1:bin/as >fadd-as.log -o fadd-source.o fadd.asm",
+    "Old1:bin/as >fcmp-as.log -o fcmp-source.o fcmp.asm",
+    "Old1:bin/as >fneg-as.log -o fneg-source.o fneg.asm",
+    "Old1:bin/as >ftst-as.log -o ftst-source.o ftst.asm",
+    "Old1:bin/as >ffix-as.log -o ffix-source.o ffix.asm",
+    "Old1:bin/as >fsub-as.log -o fsub-source.o fsub.asm",
+    "Old1:bin/as >fdiv-as.log -o fdiv-source.o fdiv.asm",
+    "Old1:bin/as >fflt-as.log -o fflt-source.o fflt.asm",
+    "Old1:bin/as >fmul-as.log -o fmul-source.o fmul.asm",
+    "Old1:bin/as >ffp-as.log -o ffp-source.o ffp.asm",
+    "Old1:bin/as >one-as.log -o one.o one.asm",
+    "Old1:bin/ln >one-lib-ln.log -m -t -o one-lib -f one-lib.lnk",
+    "Old1:bin/ln >one-source-ln.log -m -t -o one-source -f one-source.lnk",
+    "Old1:bin/as >two-as.log -o two.o two.asm",
+    "Old1:bin/ln >two-lib-ln.log -m -t -o two-lib -f two-lib.lnk",
+    "Old1:bin/ln >two-source-ln.log -m -t -o two-source -f two-source.lnk"
+  ],
+  "game_sha256": "00ad5a2860110701d5fe2acd6834d0a9c819d6659a8af9bdbc1a9e1a99aea481",
+  "job": "build/worker-jobs/ffp-gates-001",
+  "library": {
+    "path": "toolchain/installed/aztec-3.6a/SYS1/lib/m.lib",
+    "sha256": "545e585fe6f40422b6ba969922d15d0e0e426fa32f0ad2b2b8241b49f95309f2"
+  },
+  "receipt": {
+    "path": "build/worker-jobs/ffp-gates-001/result.json",
+    "sha256": "515cfaa4046c9c4e2d12b466e1a6f4e97dae331b7a29e5c820190fd41da1cbac"
+  },
+  "request": {
+    "path": "build/worker-jobs/ffp-gates-001/request.json",
+    "sha256": "2676b495186fa4dbc7564ccf5bc13f0ca3216662287b96f2a9c220baa8e10f4a"
+  },
+  "schema_version": 1,
+  "sources": {
+    "path": "toolchain/installed/aztec-3.6a/Library Source/ffp.arc",
+    "sha256": "9d676eac450df510f4f0283a58d78585223b28d5d7879dd973218a671c85f24e"
+  }
+}

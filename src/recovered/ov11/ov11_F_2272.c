@@ -2,19 +2,19 @@ extern int jg_camera_x;
 extern int jg_player_state;
 extern int jg_player_faces_right;
 extern int jg_player_on_event;
-extern int G_h01_94B8;
+extern int jg_ticks_since_bird;
 extern int jg_player_x;
 extern int jg_player_y;
 extern int jg_ridden_event_index;
-extern int G_h01_9F4C;
-extern int G_h01_9FAA;
-extern int G_h01_9FC0;
-extern int G_h01_9FC2;
-extern int G_h01_9FC4;
-extern int G_h01_9FC6;
-extern int G_h01_9FC8;
-extern int G_h01_9FCA;
-extern int G_h01_9FCC;
+extern int jg_bird_wait_ticks;
+extern int jg_bird_animation;
+extern int jg_bird_x;
+extern int jg_bird_y;
+extern int jg_bird_previous_x;
+extern int jg_bird_previous_y;
+extern int jg_bird_erase_x;
+extern int jg_bird_erase_y;
+extern int jg_bird_state;
 extern int rectangles_intersect();
 extern int jg_draw_approaching_object();
 extern int jg_finish_event_animation();
@@ -27,19 +27,19 @@ recovered()
     int x;
     int y;
 
-    switch (G_h01_9FCC) {
+    switch (jg_bird_state) {
     case 0:
-        if (G_h01_94B8 > G_h01_9F4C) {
-            G_h01_9FCC = 1;
-            G_h01_9FC0 = jg_camera_x + 318;
-            G_h01_9FC2 = jg_player_y + 12;
-            G_h01_9FC4 = G_h01_9FC0;
-            G_h01_9FC6 = G_h01_9FC2;
-            G_h01_9FC8 = G_h01_9FC4;
-            G_h01_9FCA = G_h01_9FC6;
+        if (jg_ticks_since_bird > jg_bird_wait_ticks) {
+            jg_bird_state = 1;
+            jg_bird_x = jg_camera_x + 318;
+            jg_bird_y = jg_player_y + 12;
+            jg_bird_previous_x = jg_bird_x;
+            jg_bird_previous_y = jg_bird_y;
+            jg_bird_erase_x = jg_bird_previous_x;
+            jg_bird_erase_y = jg_bird_previous_y;
             jg_draw_approaching_object(12);
-            jg_start_animation_sequence(33, &G_h01_9FAA, G_h01_9FCC,
-                G_h01_9FC0, G_h01_9FC2);
+            jg_start_animation_sequence(33, &jg_bird_animation, jg_bird_state,
+                jg_bird_x, jg_bird_y);
         }
         break;
 
@@ -57,8 +57,8 @@ recovered()
         }
 
         if (rectangles_intersect(x - 4, y - 6, x + 4, y + 6,
-                G_h01_9FC0 + 8, G_h01_9FC2 + 8,
-                G_h01_9FC0 + 18, G_h01_9FC2 + 20) &&
+                jg_bird_x + 8, jg_bird_y + 8,
+                jg_bird_x + 18, jg_bird_y + 20) &&
             jg_player_state != 2 && jg_player_state != 45) {
             if (jg_player_on_event) {
                 jg_finish_event_animation(jg_ridden_event_index);
@@ -68,12 +68,12 @@ recovered()
             jg_select_player_animation(2);
         }
 
-        if (G_h01_9FC0 + 32 < jg_camera_x) {
-            G_h01_9FCC = 0;
-            G_h01_94B8 = 0;
+        if (jg_bird_x + 32 < jg_camera_x) {
+            jg_bird_state = 0;
+            jg_ticks_since_bird = 0;
         } else {
-            G_h01_9FC0 -= 4;
-            jg_advance_animation_sequence(33, &G_h01_9FAA);
+            jg_bird_x -= 4;
+            jg_advance_animation_sequence(33, &jg_bird_animation);
         }
         jg_draw_approaching_object(12);
         break;

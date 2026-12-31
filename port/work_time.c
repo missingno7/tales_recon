@@ -13,10 +13,9 @@
    tried. Four routes that took no part in the fit come out 3 to 6 per cent fast
    (docs/sdl3-port.md, "Work time"). Loading is not charged: the drive of an emulator says
    nothing about the player's machine. */
-#include "amiga.h"
-#include "os.h"
+#include "run.h"
 
-uint32_t work_done[WORK_KINDS];
+void platform_work(int kind, uint32_t amount) { run->work_done[kind] += amount; }
 
 static const double frames_each[WORK_KINDS] = {
     [WORK_BLITS] = 0.0377,          /* a BltBitMap call */
@@ -33,11 +32,10 @@ static const double frames_each[WORK_KINDS] = {
    ends at a frame's end, and the next work starts there. */
 int platform_work_frames(void)
 {
-    static uint32_t charged[WORK_KINDS];
     double frames = 0;
     for (int i = 0; i < WORK_KINDS; i++) {
-        frames += frames_each[i] * (work_done[i] - charged[i]);
-        charged[i] = work_done[i];
+        frames += frames_each[i] * (run->work_done[i] - run->work_charged[i]);
+        run->work_charged[i] = run->work_done[i];
     }
     return (int)frames;
 }

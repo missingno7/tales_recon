@@ -13,10 +13,10 @@ struct Event {
     char rest[10];
 };
 
-extern int F_h00_463E();
+extern int next_random_number();
 extern int jg_set_event_draw_state();
 extern struct Event jg_event_records[1];
-extern int G_h01_8A3C;
+extern int jg_full_redraw_countdown;
 extern int jg_camera_x;
 extern int jg_camera_is_scrolling;
 extern int jg_player_y;
@@ -48,16 +48,16 @@ recovered()
             if (event->value4 && event->value1a + event->value8 > 1168) {
                 if (event->value12 < event->value14)
                     ++event->value12;
-            } else if (event->value4 == 1 && (unsigned)(F_h00_463E() & 15) < (unsigned)event->value18) {
+            } else if (event->value4 == 1 && (unsigned)(next_random_number() & 15) < (unsigned)event->value18) {
                 if (event->value16 == 2) {
                     if (event->value12 <= 0 &&
-                        (unsigned)(F_h00_463E() & 15) < (unsigned)G_h01_A150)
+                        (unsigned)(next_random_number() & 15) < (unsigned)G_h01_A150)
                         event->value16 = 3;
                     else if (event->value12 > 0)
                         --event->value12;
                 } else if (event->value16 == 3) {
                     if (event->value12 >= event->value14 &&
-                        (unsigned)(F_h00_463E() & 15) < (unsigned)G_h01_A150)
+                        (unsigned)(next_random_number() & 15) < (unsigned)G_h01_A150)
                         event->value16 = 2;
                     else if (event->value12 < event->value14)
                         ++event->value12;
@@ -67,7 +67,7 @@ recovered()
         }
         if ((jg_player_y + 16) >> 5 >= 3)
             jg_set_event_draw_state(index, 10);
-        else if (G_h01_8A3C)
+        else if (jg_full_redraw_countdown)
             jg_set_event_draw_state(index, 6);
     }
     if (G_h01_A15A == 0) {

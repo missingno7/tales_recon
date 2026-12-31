@@ -2,9 +2,9 @@ extern long grid_background_bitmap;
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern long grid_collision_map;
-extern int G_h01_349A;
-extern int G_h01_349C;
-extern char G_h01_34CE;
+extern int grid_ledge_tile_sprite;
+extern int grid_ledge_tile_sprite_y;
+extern char grid_ledge_tile_sprite_frame;
 extern int BltBitMap();
 extern int draw_masked_sprite();
 
@@ -22,16 +22,16 @@ int a;
             0L,0L,320L,40L,192L,255L,0L);
         if (a+block<25) {
             p=(char *)(grid_collision_map+(long)(a+block)*21);
-            G_h01_349A=0;
+            grid_ledge_tile_sprite=0;
             digit=0;
             do {
                 if (*p!='F') {
-                    G_h01_34CE=*p-'0';
-                    G_h01_349C=0;
-                    draw_masked_sprite(&G_h01_349A);
+                    grid_ledge_tile_sprite_frame=*p-'0';
+                    grid_ledge_tile_sprite_y=0;
+                    draw_masked_sprite(&grid_ledge_tile_sprite);
                 }
                 ++p;
-                G_h01_349A+=16;
+                grid_ledge_tile_sprite+=16;
             } while (++digit<20);
         }
         BltBitMap(active_screen_bitmap,0L,0L,archive_image_bitmap,

@@ -18,7 +18,7 @@ extern int jg_player_column;
 extern int jg_player_x;
 extern int jg_player_y;
 extern int jg_ridden_event_index;
-extern int G_h01_8A3C;
+extern int jg_full_redraw_countdown;
 extern int point_inside_rectangle();
 extern int jg_select_player_animation();
 extern int jg_start_animation_sequence();
@@ -59,7 +59,7 @@ int index;
             jg_start_animation_sequence(8, &item->value10, 45,
                        item->value34, item->value36);
             play_sound(98);
-            G_h01_8A3C = 3;
+            jg_full_redraw_countdown = 3;
             result = 1;
         } else if (item->value0 == jg_player_column &&
                    ((jg_player_y + 14) >> 5) == item->value2 &&

@@ -4,7 +4,7 @@ struct Table {
     char pad[2];
 };
 
-extern long F_h00_463E();
+extern long next_random_number();
 extern int play_sound();
 extern char timed_scene_event_spawn_chance_percent;
 extern int timed_scene_bonus_event_type;
@@ -26,13 +26,13 @@ char mode;
     register char *event;
 
     for (;;) {
-    if ((unsigned)F_h00_463E()%100 < timed_scene_event_spawn_chance_percent)
+    if ((unsigned)next_random_number()%100 < timed_scene_event_spawn_chance_percent)
         row=timed_scene_bonus_event_type;
     else
-        row=timed_scene_route_point_indices[(unsigned)F_h00_463E()%6];
+        row=timed_scene_route_point_indices[(unsigned)next_random_number()%6];
 
     if (!mode) {
-        value=(unsigned)F_h00_463E()%5;
+        value=(unsigned)next_random_number()%5;
         if (*((unsigned char *)timed_scene_event_spawn_masks+(long)(row-14)*6) & G_h01_0468[value]) {
             if (value==4)
                 value=13;
@@ -53,7 +53,7 @@ char mode;
         break;
     }
     if (mode==1) {
-        value=(int)F_h00_463E()&3;
+        value=(int)next_random_number()&3;
         if (*((unsigned char *)timed_scene_event_spawn_masks+(long)(row-14)*6) & G_h01_0468[value+5]) {
             event=&G_h01_433E;
             event[0]=value+5;
@@ -72,7 +72,7 @@ char mode;
         break;
     }
     if (mode==2) {
-        value=(unsigned)F_h00_463E()%5;
+        value=(unsigned)next_random_number()%5;
         if (*((unsigned char *)timed_scene_event_spawn_masks+(long)(row-14)*6) & G_h01_0468[value+9]) {
             event=&G_h01_434A;
             event[0]=value+9;

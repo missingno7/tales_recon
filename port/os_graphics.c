@@ -11,8 +11,7 @@
    list per screen bitmap and double-buffers by swapping View->LOFCprList
    (switch_display_buffer), so the platform takes the displayed palette and bitplanes from
    the loaded View's list, as the hardware would. */
-#include "amiga.h"
-#include "os.h"
+#include "run.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -133,11 +132,18 @@ int platform_planes(const struct View *view, const uint8_t *planes[5])
     return depth < 5 ? depth : 5;
 }
 
-int16_t LoadView(struct View *view) { platform_set_view(view); return 0; }
+int16_t LoadView(struct View *view) { run->view = view; return 0; }
 int16_t FreeVPortCopLists(struct ViewPort *vp) { (void)vp; return 0; }
 int16_t FreeCprList(void *list) { (void)list; return 0; }
 int16_t WaitBOVP(struct ViewPort *vp) { (void)vp; platform_wait_pass(); return 0; }
 int16_t FreeSprite(int32_t sprite) { (void)sprite; return 0; }
+
+/* The planes on screen, or NULL before the first View. */
+const uint8_t *shown_planes(int *depth, const uint8_t *planes[5])
+{
+    *depth = run->view ? platform_planes(run->view, planes) : 0;
+    return planes[0];
+}
 
 /* The palette the display shows: the copper list's colour MOVEs, else the ColorMap. */
 int platform_palette(const struct View *view, uint16_t colours[32])
@@ -157,7 +163,7 @@ int16_t Move(struct RastPort *rp, int32_t x, int32_t y) { rp->cp_x = (int16_t)x;
 
 int16_t Draw(struct RastPort *rp, int32_t x1, int32_t y1)
 {
-    work_done[WORK_LINES]++;
+    platform_work(WORK_LINES, 1);
     int x0 = rp->cp_x, y0 = rp->cp_y, dx = abs((int)x1 - x0), dy = -abs((int)y1 - y0);
     int sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
     for (;;) {
@@ -178,12 +184,12 @@ void RectFill(struct RastPort *rp, int32_t x0, int32_t y0, int32_t x1, int32_t y
             rp_plot(rp, x, y, (uint8_t)rp->FgPen);
 }
 
-int16_t WritePixel(struct RastPort *rp, int32_t x, int32_t y) { work_done[WORK_LINES]++; rp_plot(rp, (int)x, (int)y, (uint8_t)rp->FgPen); return 0; }
+int16_t WritePixel(struct RastPort *rp, int32_t x, int32_t y) { platform_work(WORK_LINES, 1); rp_plot(rp, (int)x, (int)y, (uint8_t)rp->FgPen); return 0; }
 
 int16_t SetRast(struct RastPort *rp, int32_t pen)
 {
     struct BitMap *bm = rp->BitMap;
-    work_done[WORK_CLEARS]++;
+    platform_work(WORK_CLEARS, 1);
     for (int p = 0; p < bm->Depth; p++)
         if (bm->Planes[p]) memset(bm->Planes[p], pen & (1 << p) ? 0xff : 0, (size_t)bm->BytesPerRow * bm->Rows);
     return 0;
@@ -207,11 +213,11 @@ int16_t BltBitMap(struct BitMap *src, int32_t sx, int32_t sy, struct BitMap *dst
                   int32_t w, int32_t h, int32_t minterm, int32_t mask, int32_t temp)
 {
     (void)temp;
-    work_done[WORK_BLITS]++;
+    platform_work(WORK_BLITS, 1);
     for (int p = 0; p < dst->Depth && p < 8; p++) {
         uint8_t *row;
         if (!(mask & (1 << p)) || !dst->Planes[p]) continue;
-        work_done[WORK_BLIT_WORDS] += (uint32_t)(((dx & 15) + w + 15) / 16 * h);
+        platform_work(WORK_BLIT_WORDS, (uint32_t)(((dx & 15) + w + 15) / 16 * h));
         row = malloc((size_t)w * (size_t)h);
         for (int y = 0; y < h; y++)                              /* read first: overlapping copies */
             for (int x = 0; x < w; x++) {
@@ -254,8 +260,8 @@ int16_t F_h00_4692(struct BitMap *src, int32_t sx, int32_t sy, struct RastPort *
     struct BitMap *dst = rp->BitMap;
     int mod = (int)(((src->BytesPerRow * 8) + 15) >> 4) << 1;     /* the mask is as wide as the source */
     dx += origin_x(rp); dy += origin_y(rp);
-    work_done[WORK_SPRITES]++;
-    work_done[WORK_SPRITE_WORDS] += (uint32_t)(((dx & 15) + w + 15) / 16 * h * dst->Depth);
+    platform_work(WORK_SPRITES, 1);
+    platform_work(WORK_SPRITE_WORDS, (uint32_t)(((dx & 15) + w + 15) / 16 * h * dst->Depth));
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
             int X = (int)sx + x, Y = (int)sy + y, DX = (int)dx + x, DY = (int)dy + y;
@@ -273,7 +279,6 @@ int16_t F_h00_4692(struct BitMap *src, int32_t sx, int32_t sy, struct RastPort *
 }
 
 /* ---- text: an 8x8 font, Topaz 8 metrics (baseline 6) ---- */
-extern const uint8_t platform_font8x8[256][8];
 static struct TextFont topaz8 = { .tf_YSize = 8, .tf_XSize = 8, .tf_Baseline = 6, .tf_LoChar = 32, .tf_HiChar = 255 };
 
 int32_t OpenFont(struct TextAttr *attr) { (void)attr; return (int32_t)(intptr_t)&topaz8; }
@@ -287,9 +292,9 @@ int16_t SetFont(struct RastPort *rp, struct TextFont *font)
 int16_t Text(struct RastPort *rp, const char *text, int32_t count)
 {
     int top = rp->cp_y - rp->TxBaseline;
-    work_done[WORK_CHARACTERS] += (uint32_t)count;
+    platform_work(WORK_CHARACTERS, (uint32_t)count);
     for (int i = 0; i < count; i++) {
-        const uint8_t *glyph = platform_font8x8[(uint8_t)text[i]];
+        const uint8_t *glyph = run->font[(uint8_t)text[i]];
         for (int y = 0; y < 8; y++)
             for (int x = 0; x < 8; x++) {
                 int on = (glyph[y] >> (7 - x)) & 1;

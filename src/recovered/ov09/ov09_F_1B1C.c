@@ -1,5 +1,5 @@
 /* ov09_F_1B1C v1: plain structured C, canonical declaration views where they exist. */
-extern long F_h00_463E();
+extern long next_random_number();
 extern int spawn_timed_scene_event();
 extern int place_timed_scene_event_sprite();
 extern int draw_timed_scene_event_art();
@@ -7,23 +7,23 @@ extern char timed_scene_active_events;
 extern char timed_scene_event_spawn_chance_percent;
 extern char difficulty_level;
 extern unsigned char timed_scene_elapsed_round_count;
-extern char G_h01_3D88;
-extern char G_h01_3DBE;
-extern char G_h01_3DF4;
-extern char G_h01_3E2A;
-extern char G_h01_3E60;
-extern char G_h01_3E96;
-extern char G_h01_3ECC;
-extern char G_h01_3F02;
-extern char G_h01_3F38;
-extern char G_h01_3F6E;
-extern char G_h01_3FA4;
-extern char G_h01_3FDA;
-extern char G_h01_4010;
-extern char G_h01_4046;
-extern char G_h01_407C;
-extern char G_h01_40B2;
-extern char G_h01_40E8;
+extern char photo_gorilla_sprite;
+extern char photo_bear_sprite;
+extern char photo_monkey_sprite;
+extern char photo_elephant_1_sprite;
+extern char photo_elephant_2_sprite;
+extern char photo_llama_sprite;
+extern char photo_lynx_1_sprite;
+extern char photo_lynx_2_sprite;
+extern char photo_rhinoceros_1_sprite;
+extern char photo_rhinoceros_2_sprite;
+extern char photo_tiger_1_sprite;
+extern char photo_tiger_2_sprite;
+extern char photo_zebra_1_sprite;
+extern char photo_zebra_2_sprite;
+extern char photo_moose_1_sprite;
+extern char photo_moose_2_sprite;
+extern char photo_bonus_animal_sprite;
 
 struct State {
     unsigned char kind;
@@ -86,11 +86,11 @@ recovered()
         }
     }
 
-    if (!f0 && (unsigned)F_h00_463E() % 100 < thr)
+    if (!f0 && (unsigned)next_random_number() % 100 < thr)
         spawn_timed_scene_event(0);
-    if (!f2 && (unsigned)F_h00_463E() % 100 < thr)
+    if (!f2 && (unsigned)next_random_number() % 100 < thr)
         spawn_timed_scene_event(2);
-    if (!f1 && (unsigned)F_h00_463E() % 100 < thr)
+    if (!f1 && (unsigned)next_random_number() % 100 < thr)
         spawn_timed_scene_event(1);
 
     p = (struct State *)&timed_scene_active_events;
@@ -101,9 +101,9 @@ recovered()
         case 14:
         case 30:
             if (p->type == 14)
-                place_timed_scene_event_sprite(p, &G_h01_3D88);
+                place_timed_scene_event_sprite(p, &photo_gorilla_sprite);
             else
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             draw_timed_scene_event_art(p->kind);
             switch (p->mode) {
             case 0:
@@ -146,9 +146,9 @@ recovered()
             break;
         case 15:
         case 31:
-            place_timed_scene_event_sprite(p, &G_h01_3DBE);
+            place_timed_scene_event_sprite(p, &photo_bear_sprite);
             if (p->type == 31)
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             draw_timed_scene_event_art(p->kind);
             switch (p->mode) {
             case 0:
@@ -180,9 +180,9 @@ recovered()
             break;
         case 16:
         case 32:
-            place_timed_scene_event_sprite(p, &G_h01_3DF4);
+            place_timed_scene_event_sprite(p, &photo_monkey_sprite);
             if (p->type == 32)
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             draw_timed_scene_event_art(p->kind);
             switch (p->mode) {
             case 0:
@@ -241,13 +241,13 @@ recovered()
         case 33:
         case 34:
             if (p->type == 18)
-                place_timed_scene_event_sprite(p, &G_h01_3E60);
+                place_timed_scene_event_sprite(p, &photo_elephant_2_sprite);
             else if (p->type == 34)
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             else if (p->type == 17)
-                place_timed_scene_event_sprite(p, &G_h01_3E2A);
+                place_timed_scene_event_sprite(p, &photo_elephant_1_sprite);
             else
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             draw_timed_scene_event_art(p->kind);
             switch (p->mode) {
             case 0:
@@ -287,9 +287,9 @@ recovered()
         case 19:
         case 35:
             if (p->type == 19)
-                place_timed_scene_event_sprite(p, &G_h01_3E96);
+                place_timed_scene_event_sprite(p, &photo_llama_sprite);
             else
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             draw_timed_scene_event_art(p->kind);
             switch (p->mode) {
             case 0:
@@ -333,13 +333,13 @@ recovered()
         case 36:
         case 37:
             if (p->type == 20 || p->type == 36) {
-                place_timed_scene_event_sprite(p, &G_h01_3ECC);
+                place_timed_scene_event_sprite(p, &photo_lynx_1_sprite);
                 if (p->type == 36)
-                    place_timed_scene_event_sprite(p, &G_h01_40E8);
+                    place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             } else {
-                place_timed_scene_event_sprite(p, &G_h01_3F02);
+                place_timed_scene_event_sprite(p, &photo_lynx_2_sprite);
                 if (p->type == 37)
-                    place_timed_scene_event_sprite(p, &G_h01_40E8);
+                    place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             }
             draw_timed_scene_event_art(p->kind);
             switch (p->mode) {
@@ -387,13 +387,13 @@ recovered()
         case 38:
         case 39:
             if (p->type == 22 || p->type == 38) {
-                place_timed_scene_event_sprite(p, &G_h01_3F38);
+                place_timed_scene_event_sprite(p, &photo_rhinoceros_1_sprite);
                 if (p->type == 38)
-                    place_timed_scene_event_sprite(p, &G_h01_40E8);
+                    place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             } else {
-                place_timed_scene_event_sprite(p, &G_h01_3F6E);
+                place_timed_scene_event_sprite(p, &photo_rhinoceros_2_sprite);
                 if (p->type == 39)
-                    place_timed_scene_event_sprite(p, &G_h01_40E8);
+                    place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             }
             draw_timed_scene_event_art(p->kind);
             switch (p->mode) {
@@ -444,21 +444,21 @@ recovered()
         case 44:
         case 45:
             if (p->type == 25)
-                place_timed_scene_event_sprite(p, &G_h01_3FDA);
+                place_timed_scene_event_sprite(p, &photo_tiger_2_sprite);
             else if (p->type == 41)
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             else if (p->type == 24)
-                place_timed_scene_event_sprite(p, &G_h01_3FA4);
+                place_timed_scene_event_sprite(p, &photo_tiger_1_sprite);
             else if (p->type == 40)
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             else if (p->type == 28)
-                place_timed_scene_event_sprite(p, &G_h01_407C);
+                place_timed_scene_event_sprite(p, &photo_moose_1_sprite);
             else if (p->type == 44)
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             else if (p->type == 29)
-                place_timed_scene_event_sprite(p, &G_h01_40B2);
+                place_timed_scene_event_sprite(p, &photo_moose_2_sprite);
             else
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             draw_timed_scene_event_art(p->kind);
             switch (p->mode) {
             case 0:
@@ -503,13 +503,13 @@ recovered()
         case 42:
         case 43:
             if (p->type == 27)
-                place_timed_scene_event_sprite(p, &G_h01_4046);
+                place_timed_scene_event_sprite(p, &photo_zebra_2_sprite);
             else if (p->type == 43)
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             else if (p->type == 26)
-                place_timed_scene_event_sprite(p, &G_h01_4010);
+                place_timed_scene_event_sprite(p, &photo_zebra_1_sprite);
             else
-                place_timed_scene_event_sprite(p, &G_h01_40E8);
+                place_timed_scene_event_sprite(p, &photo_bonus_animal_sprite);
             draw_timed_scene_event_art(p->kind);
             switch (p->mode) {
             case 0:

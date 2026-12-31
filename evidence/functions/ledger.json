@@ -19,9 +19,9 @@
   "analysis_identity": {
     "analysis_support.py": "5b701a2fa046fca1d2c0f33886fab25754a25db0d3dcfc119100987f718c9f0f",
     "audio_sequence_data.py": "a485ebb5f2683d634069c1a43957936db916db2d5a8dd4d4ca54530d776c34c0",
-    "curated_unreferenced_entries.py": "8d21be34217e4f9f835446cce5111e33d931607520d2287257c4d5dedd585938",
-    "dead_code_extents.py": "4dc5ddbffcae6208f06051a7030a9fa3c81b966f3ce42dc2278912ce917dc53f",
-    "function_census.py": "a88a36402e310a3c82d8be965b8d81445c24c4fe0eb4a1c1749741b174eb50bb",
+    "curated_unreferenced_entries.py": "139ebe1339567b4b3affd171f6a50e3c0593b6a689ff977f7e48f5bdde736547",
+    "dead_code_extents.py": "82049af39b33571dafe8152bcf80b1f5c15e9c2454f06e7a13f0eadf5a68417a",
+    "function_census.py": "35bf2e6cde47142e4dcaeebfdbf83a520b4790e257685befe5b46b55f1ea093f",
     "function_pointer_evidence.py": "7e3cbe203170b6bd9ae8093f406ec2096d6085ea58d5566e7972f8255c29a8b1"
   },
   "callback_reference_identity": {
@@ -56,6 +56,15 @@
       "justification": "Supervisor review required: independently bounded uncalled resident contribution in an anchored decoded chain; complete CFG, literal bounds, no gaps, overlaps or foreign references are rederived. No source or entry claim from an exact compile.",
       "kind": "CURATED_UNREFERENCED_ENTRY",
       "start": 4870
+    },
+    {
+      "hunk": 0,
+      "id": "resident_F_139A",
+      "input": "evidence/rules/unreferenced-entries/before-data.json",
+      "input_sha256": "82e852490155297738037cb77338f85e41e8a4b102a66964fd494b13f308f740",
+      "justification": "Uncalled resident LINK entry directly behind resident_F_134C; its decoded CFG closes without holes. The score table of the sound driver holds three relocated addresses of 13B8, the first score right behind its RTS. No source claim.",
+      "kind": "CURATED_UNREFERENCED_ENTRY",
+      "start": 5018
     },
     {
       "hunk": 0,
@@ -19075,6 +19084,188 @@
         }
       ],
       "start": 4940,
+      "tail_bytes_included": false,
+      "undecoded_gaps": []
+    },
+    {
+      "boundary_stops": [],
+      "branch_targets": [
+        5022,
+        5032,
+        5044
+      ],
+      "callers": [],
+      "cfg": [
+        {
+          "kind": "CONDITIONAL",
+          "source": 5030,
+          "target": 5044
+        },
+        {
+          "kind": "FALLTHROUGH",
+          "source": 5030,
+          "target": 5032
+        },
+        {
+          "kind": "UNCONDITIONAL",
+          "source": 5042,
+          "target": 5022
+        }
+      ],
+      "confidence": "HIGH",
+      "direct_callees": [
+        {
+          "basis": "A4_RELOCATED_JMP_STUB",
+          "hunk": 0,
+          "id": "resident_F_4376",
+          "offset": 17270,
+          "site": 5022
+        },
+        {
+          "basis": "A4_RELOCATED_JMP_STUB",
+          "hunk": 0,
+          "id": "resident_F_86A8",
+          "offset": 34472,
+          "site": 5036
+        }
+      ],
+      "end": 5048,
+      "entry_evidence": [
+        {
+          "input": "evidence/rules/unreferenced-entries/before-data.json",
+          "input_sha256": "82e852490155297738037cb77338f85e41e8a4b102a66964fd494b13f308f740",
+          "kind": "CURATED_UNREFERENCED_CANDIDATE"
+        },
+        {
+          "hunk": 0,
+          "id": "resident_F_139A",
+          "input": "evidence/rules/unreferenced-entries/before-data.json",
+          "input_sha256": "82e852490155297738037cb77338f85e41e8a4b102a66964fd494b13f308f740",
+          "justification": "Uncalled resident LINK entry directly behind resident_F_134C; its decoded CFG closes without holes. The score table of the sound driver holds three relocated addresses of 13B8, the first score right behind its RTS. No source claim.",
+          "kind": "CURATED_UNREFERENCED_ENTRY",
+          "start": 5018
+        }
+      ],
+      "extent_status": "CLOSED_CFG",
+      "hunk": 0,
+      "id": "resident_F_139A",
+      "indirect_control_flow": [],
+      "instructions": [
+        {
+          "mnemonic": "link.w",
+          "offset": 5018,
+          "operands": "a5, #$0",
+          "raw": "4e550000",
+          "size": 4
+        },
+        {
+          "mnemonic": "jsr",
+          "offset": 5022,
+          "operands": "-$7f5c(a4)",
+          "raw": "4eac80a4",
+          "size": 4
+        },
+        {
+          "mnemonic": "and.w",
+          "offset": 5026,
+          "operands": "#$c0, d0",
+          "raw": "c07c00c0",
+          "size": 4
+        },
+        {
+          "mnemonic": "bne.b",
+          "offset": 5030,
+          "operands": "$13b4",
+          "raw": "660c",
+          "size": 2
+        },
+        {
+          "mnemonic": "pea.l",
+          "offset": 5032,
+          "operands": "$a.w",
+          "raw": "4878000a",
+          "size": 4
+        },
+        {
+          "mnemonic": "jsr",
+          "offset": 5036,
+          "operands": "-$7ee4(a4)",
+          "raw": "4eac811c",
+          "size": 4
+        },
+        {
+          "mnemonic": "addq.w",
+          "offset": 5040,
+          "operands": "#$4, a7",
+          "raw": "584f",
+          "size": 2
+        },
+        {
+          "mnemonic": "bra.b",
+          "offset": 5042,
+          "operands": "$139e",
+          "raw": "60ea",
+          "size": 2
+        },
+        {
+          "mnemonic": "unlk",
+          "offset": 5044,
+          "operands": "a5",
+          "raw": "4e5d",
+          "size": 2
+        },
+        {
+          "mnemonic": "rts",
+          "offset": 5046,
+          "operands": "",
+          "raw": "4e75",
+          "size": 2
+        }
+      ],
+      "jump_tables": [],
+      "likely_argument_accesses": [],
+      "node": "resident",
+      "ownership": "UNKNOWN",
+      "raw_bytes": "4e5500004eac80a4c07c00c0660c4878000a4eac811c584f60ea4e5d4e75",
+      "reconstruction_state": "DISCOVERED",
+      "referenced_data": [
+        {
+          "hunk": 1,
+          "instruction_offset": 5022,
+          "kind": "A4_RELATIVE",
+          "offset": 162
+        },
+        {
+          "hunk": 1,
+          "instruction_offset": 5036,
+          "kind": "A4_RELATIVE",
+          "offset": 282
+        }
+      ],
+      "referenced_strings": [],
+      "register_save_restore": [
+        {
+          "mnemonic": "unlk",
+          "offset": 5044,
+          "operands": "a5",
+          "raw": "4e5d",
+          "size": 2
+        }
+      ],
+      "relocations": [],
+      "return_sites": [
+        5046
+      ],
+      "sha256": "e6609626e62feb0a03eac66568537ad4f69d501b487f0e3bead28f57967891d4",
+      "size": 30,
+      "stack_frames": [
+        {
+          "local_bytes": 0,
+          "offset": 5018,
+          "register": "a5"
+        }
+      ],
+      "start": 5018,
       "tail_bytes_included": false,
       "undecoded_gaps": []
     },
@@ -59677,6 +59868,12 @@
         },
         {
           "basis": "A4_RELOCATED_JMP_STUB",
+          "id": "resident_F_139A",
+          "reference_kind": "CALL",
+          "site": 5022
+        },
+        {
+          "basis": "A4_RELOCATED_JMP_STUB",
           "id": "ov03_F_001C",
           "reference_kind": "CALL",
           "site": 1330
@@ -60460,6 +60657,12 @@
           "caller": "resident_F_134C",
           "kind": "DIRECT_CALL",
           "site": 4958
+        },
+        {
+          "basis": "A4_RELOCATED_JMP_STUB",
+          "caller": "resident_F_139A",
+          "kind": "DIRECT_CALL",
+          "site": 5022
         },
         {
           "basis": "A4_RELOCATED_JMP_STUB",
@@ -123225,6 +123428,12 @@
         },
         {
           "basis": "A4_RELOCATED_JMP_STUB",
+          "id": "resident_F_139A",
+          "reference_kind": "CALL",
+          "site": 5036
+        },
+        {
+          "basis": "A4_RELOCATED_JMP_STUB",
           "id": "resident_F_31AA",
           "reference_kind": "CALL",
           "site": 13046
@@ -123833,6 +124042,12 @@
           "caller": "resident_F_134C",
           "kind": "DIRECT_CALL",
           "site": 4990
+        },
+        {
+          "basis": "A4_RELOCATED_JMP_STUB",
+          "caller": "resident_F_139A",
+          "kind": "DIRECT_CALL",
+          "site": 5036
         },
         {
           "basis": "A4_RELOCATED_JMP_STUB",
@@ -568128,7 +568343,7 @@
   "schema_version": 1,
   "summary": {
     "by_hunk": {
-      "0": 25848,
+      "0": 25878,
       "10": 13404,
       "11": 28870,
       "12": 2998,
@@ -568143,9 +568358,9 @@
       "8": 16234,
       "9": 10950
     },
-    "candidates": 644,
-    "closed_cfg": 301,
-    "decoded_bytes": 158960,
+    "candidates": 645,
+    "closed_cfg": 302,
+    "decoded_bytes": 158990,
     "reconstruction_claimed_by_census": false
   },
   "unreached_ranges": [
@@ -568285,7 +568500,7 @@
       "classification": "NOT_REACHED_BY_DESCENT",
       "end": 10262,
       "hunk": 0,
-      "start": 5018
+      "start": 5048
     },
     {
       "classification": "NOT_REACHED_BY_DESCENT",
@@ -569621,6 +569836,7 @@
     }
   ],
   "unreferenced_entry_identity": {
+    "evidence/rules/unreferenced-entries/before-data.json": "82e852490155297738037cb77338f85e41e8a4b102a66964fd494b13f308f740",
     "evidence/rules/unreferenced-entries/entries.json": "f05700644d48bdf8cafa9c40c9a85916ee52a1370732bac7c783d590d8ee14e8"
   },
   "verified_dead_code_objects": [

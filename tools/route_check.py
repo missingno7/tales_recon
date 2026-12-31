@@ -54,6 +54,26 @@ def record(route, every=5, pictures=10):
     return run
 
 
+def same_states(run, other, *options, apart=()):
+    """{what: ok}: the states and pictures of a port run against those of an original run. `apart`: DATA offsets
+    the caller compares by itself."""
+    text, result = io.StringIO(), {}
+    with contextlib.redirect_stdout(text):
+        compare.main([run, other, '--port', '--top', '10', *options])
+    report = json.loads((TRACE / ('compare-%s-%s.json' % (run, other))).read_text())
+    named = [row for row in report['differences'] if int(row['name'][6:], 16) not in apart]
+    wrong = len(named) + len(report['outside_typed_values']['differing'])
+    result['state'] = not wrong
+    print('  %d states of %s: %s' % (len(report['checkpoints']), run, 'no game state differs' if not wrong else '%d values differ' % wrong))
+    if 'pictures' in report:
+        bad = len(report['pictures']['differing']); total = report['pictures']['compared']
+        result['pictures'] = not bad
+        print('  %d pictures: %s' % (total, 'every plane and colour identical' if not bad else '%d differ' % bad))
+    if not all(result.values()):
+        print(text.getvalue())
+    return result
+
+
 def check(route, executable, run=None):
     """{what: ok} for one route."""
     named = re.search(r'(?m)^# original run: (\S+)', route.read_text(encoding='utf-8'))
@@ -75,20 +95,7 @@ def check(route, executable, run=None):
     print('%-16s %5s poll frames, %d sound commands%s' % (route.stem, lines(route, 'end')[-1].split()[0], len(got),
           '' if not want else ' identical' if want == got else ', the original %d: DIFFERENT' % len(want)))
     if state:
-        text = io.StringIO()
-        with contextlib.redirect_stdout(text):
-            compare.main([run, out.name, '--port', '--top', '10'])
-        report = json.loads((TRACE / ('compare-%s-%s.json' % (run, out.name))).read_text())
-        rest = report['outside_typed_values']
-        wrong = len(report['differences']) + len(rest['differing'])
-        result['state'] = not wrong
-        print('  %d states of %s: %s' % (len(report['checkpoints']), run, 'no game state differs' if not wrong else '%d values differ' % wrong))
-        if 'pictures' in report:
-            bad = len(report['pictures']['differing']); total = report['pictures']['compared']
-            result['pictures'] = not bad
-            print('  %d pictures: %s' % (total, 'every plane and colour identical' if not bad else '%d differ' % bad))
-        if wrong or result.get('pictures') is False:
-            print(text.getvalue())
+        result.update(same_states(run, out.name))
     return result
 
 

@@ -365,6 +365,7 @@ class RngPin:
 RNG = None
 POLLS = None
 PICTURES = 0    # --pictures N: also the picture on screen at every N-th poll frame
+PAULA = False   # --paula: log every write of the sound driver to the custom chips (paula.log)
 WARP = False    # --warp: the poll-driven part runs as fast as the host can
 REPLAY = None   # --replay LOG: inputs at poll frames instead of the frame-stamped --input script
 
@@ -373,6 +374,7 @@ SEED_OFFSET = 0x4676  # seed_random: the RNG state from VPOSR + game_frame_tick
 VBLANK_OFFSET = 0x615E  # vblank_server: runs at the start of every frame
 SOUND_OFFSET = 0x57D2   # play_sound: the game's sound commands (compared as events)
 WAIT_OFFSETS = (0x86A8, 0x8C04)   # the Delay and WaitBOVP glue: the game waits for time
+TICK_OFFSET = 0xB1EC    # game_frame_tick: the VBlank server counts it up first
 FRAME_CCK = 227 * 313  # colour clocks in a PAL frame
 POLL_TIMEOUT = 120     # seconds of emulation without any input poll before the run counts as stuck
 KEY_RING_OFFSET = 0xB28C  # input_key_ring: head and tail words, a flag, 128 codes (input_device_event_handler)
@@ -455,10 +457,73 @@ class PollFrames:
         self.end = None                                    # --replay: the log's last poll frame
 
 
+class PaulaLog:
+    """--paula: every write of the game's code to DMACON, ADKCON and the AUDx registers, in order,
+    into paula.log. INTENA and INTREQ are left out: exec writes them hundreds of times a frame, and the
+    driver writes them only next to the others. Four memory watches print the writes and the steps of
+    game_frame_tick without stopping the machine ("LN": log, no break). A breakpoint would make the
+    debugger stop at every logged write, so the entries the run stops at are watched too, as
+    instruction fetches: the machine stops there before the instruction runs. Lines:
+    "tick N" (the VBlank server counted frame N; low 16 bits), "REGISTER VALUE" (hex; " block" when a
+    Paula interrupt wrote it, not the VBlank update or the game) and what the run notes
+    at its stops: "poll N", "sound HEX"."""
+    LOGGED = 4
+    BLOCK_HANDLERS = 0x55D6, 0x5796                      # the four Paula interrupts, resident_frameless_55D6 ...
+    LINE = re.compile(r'Memwatch ([0-3]): break at ([0-9A-F]{8})\.([BWL])\s+W\s+([0-9A-F]{8}) PC=([0-9A-F]{8})')
+
+    def __init__(self, emu, path, code, code_size, tick):
+        self.code, self.tick, self.slots = (code, code + code_size), tick, {}
+        self.out = open(path, 'w', encoding='utf-8', newline='\n')
+        for slot, (start, size) in enumerate(((0xDFF096, 2), (0xDFF09E, 2), (0xDFF0A0, 64), (tick, 4))):
+            emu.cmd('w %d %X %X W LN' % (slot, start, size))
+
+    def arm(self, emu, addresses):
+        for address in sorted(set(self.slots) - set(addresses)):
+            emu.cmd('w %d' % self.slots.pop(address))
+        for address in sorted(set(addresses) - set(self.slots)):
+            slot = next(n for n in range(self.LOGGED, 10) if n not in self.slots.values())
+            emu.cmd('w %d %X 2 I' % (slot, address))
+            self.slots[address] = slot
+
+    def collect(self, emu):
+        """The console since the last `g`, as deep as it has to be read."""
+        rows = 60
+        while True:
+            text = emu.snap(rows)[1]
+            at = text.rfind('\n>g\n')
+            if at >= 0:
+                break
+            if rows > 9000:
+                raise RuntimeError('more Paula writes between two stops than the console holds')
+            rows *= 4
+        for watch, address, size, value, pc in self.LINE.findall(text[at:]):
+            address, value, pc = int(address, 16), int(value, 16) & 0xFFFF, int(pc, 16)
+            if size != 'W':
+                raise RuntimeError('a Paula or tick write that is not a word')
+            if watch == '3':
+                if address == self.tick + 2 and self.code[0] <= pc < self.code[1]:
+                    self.out.write('tick %d\n' % value)
+            elif self.code[0] <= pc < self.code[1]:
+                block = self.BLOCK_HANDLERS[0] <= pc - self.code[0] < self.BLOCK_HANDLERS[1]
+                self.out.write('%03X %04X%s\n' % (address - 0xDFF000, value, ' block' if block else ''))
+
+    def note(self, what):
+        self.out.write(what + '\n')
+        self.out.flush()
+
+
 def run_to(emu, armed, *addresses, timeout=POLL_TIMEOUT):
     """Run until the CPU enters one of `addresses`. `armed` is the set of breakpoints the
     debugger holds: they stay armed between calls and only the changes are sent (`f` toggles
-    one), which halves the console traffic of a long run."""
+    one), which halves the console traffic of a long run. With --paula it is the PaulaLog."""
+    if isinstance(armed, PaulaLog):
+        armed.arm(emu, addresses)
+        while True:
+            before = emu.snap(); emu.cmd('g', wait=False); emu.reconnect_console()
+            text = emu.wait_prompt(before=before, timeout=timeout)
+            armed.collect(emu)
+            if trace.cpu(text)['pc'] in addresses:       # else the end of the function before prefetched it
+                return text
     for address in sorted(armed ^ set(addresses)):
         emu.cmd('f %X' % address)
     armed.clear(); armed.update(addresses)
@@ -478,7 +543,8 @@ def poll_driven(emu, polls, start_cck, frames, pending, rng, dump, records):
     armed, WinUAE's frame steps run past their target line, and its memory watches do not
     fire during frame steps (measured 2026-10-18); debugger stops do not change the
     emulation (the same frames stepped two ways give identical memory)."""
-    after_poll, armed = False, set()
+    after_poll = False
+    armed = PaulaLog(emu, RUN / 'paula.log', _DUMP['code'], 40000, _DUMP['base'] + TICK_OFFSET) if PAULA else set()
     while True:
         watched = [polls.vblank if after_poll else polls.address] + ([polls.seed] if rng is not None else []) + \
             ([polls.sound] if polls.sound else []) + list(polls.waits)
@@ -507,6 +573,8 @@ def poll_driven(emu, polls, start_cck, frames, pending, rng, dump, records):
             line = [l for l in emu.cmd('m %X 1' % (state['regs']['A7'] + 4)).splitlines()
                     if re.match(r'\s*[0-9A-Fa-f]{8} [0-9A-Fa-f]{4}', l)][-1]
             polls.sounds.append((polls.count, int(line.split()[1], 16)))
+            if PAULA:
+                armed.note('sound %04x' % polls.sounds[-1][1])
             records.append(dict(frame=frame, sound=polls.sounds[-1][1], after_poll=polls.count))
             continue
         if state['pc'] != polls.address:
@@ -528,6 +596,8 @@ def poll_driven(emu, polls, start_cck, frames, pending, rng, dump, records):
             if not event['event'].startswith('KEY_RAW_'):        # arrived_keys logs those
                 polls.injected.append((polls.count + 1, event))
         polls.count += 1
+        if PAULA:
+            armed.note('poll %d' % polls.count)
         if polls.every and polls.count % polls.every == 0:
             dump(frame, polls.count)
         records.append(dict(frame=frame, poll=polls.count, pc=state['pc'], pc_hex=hex(state['pc']),
@@ -821,13 +891,15 @@ if __name__ == '__main__':
                              'N-th poll frame (a multiple of --poll-dumps)')
     parser.add_argument('--warp', action='store_true',
                         help='run the poll-driven part at host speed (same emulated run, about ten times faster)')
+    parser.add_argument('--paula', action='store_true',
+                        help='with --original --replay: log every write of the game to Paula, by frame (paula.log)')
     parser.add_argument('--rng-record', action='store_true',
                         help='log every reseed of the game RNG (rng-reseeds.json); needs state dumps')
     parser.add_argument('--rng-pin', metavar='RUN',
                         help='write the seeds recorded by RUN at the same reseeds (needs state dumps)')
     args = parser.parse_args()
     INPUT = args.input; INPUT_OFFSET = args.input_offset; DUMP_FROM = args.dump_from; DUMP_EVERY = args.dump_every
-    WARP = args.warp; PICTURES = args.pictures
+    WARP = args.warp; PICTURES = args.pictures; PAULA = args.paula
     GAME_DIR = args.game_dir.resolve(); RUN = ROOT / 'build' / 'trace' / args.run_name; FRAMES = args.frames
     ORIGINAL = args.original; FLOPPY_SPEED = 0 if args.turbo_floppy else 100
     SHOT_FROM = args.screenshot_from; SHOT_EVERY = args.screenshot_every

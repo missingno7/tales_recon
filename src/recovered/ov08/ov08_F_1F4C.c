@@ -3,14 +3,14 @@ struct Slot { int x; int y; int t; char pad[46]; char st; char tail; };
 extern struct Entry *grid_entity_state_table;
 extern struct Entry G_h01_12B4;
 extern struct Entry G_h01_12BA;
-extern struct Slot G_h01_6F76[10];
-extern char G_h01_6EEE[54];
+extern struct Slot grid_entity_sprites[10];
+extern char grid_player_wide_sprite[54];
 extern char *grid_collision_map;
-extern char *G_h01_6EB4;
+extern char *grid_player_current_sprite;
 extern int G_h01_34E2;
 extern int G_h01_34E4;
 extern int grid_player_screen_x;
-extern int G_h01_6F28;
+extern int grid_player_frame;
 extern int grid_player_map_row;
 extern int grid_player_map_column;
 extern int grid_player_action_state;
@@ -26,7 +26,7 @@ extern char difficulty_level;
 extern long total_money;
 extern int play_sound();
 extern int draw_masked_sprite();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int draw_grid_status_panel();
 
 recovered(P, Q)
@@ -49,10 +49,10 @@ int Q;
             e = grid_entity_state_table + i;
             switch (e->kind) {
             case 4:
-                sl = &G_h01_6F76[3];
+                sl = &grid_entity_sprites[3];
                 sl->y = 160 - (i - P) * 40 + Q - 20;
-                G_h01_6F76[4].y = 160 - (i - P) * 40 + Q - 16;
-                G_h01_6F76[4].st = 0;
+                grid_entity_sprites[4].y = 160 - (i - P) * 40 + Q - 16;
+                grid_entity_sprites[4].st = 0;
                 switch (e->active) {
                 case 0:
                     x = e->pos;
@@ -64,7 +64,7 @@ int Q;
                 case 1:
                     if (--e->t <= 0) {
                         e->active = 2;
-                        G_h01_6F76[4].x = e->pos + 16;
+                        grid_entity_sprites[4].x = e->pos + 16;
                     }
                     sl->st = 0;
                     break;
@@ -72,7 +72,7 @@ int Q;
                     if (--e->t <= 0) {
                         e->active = 3;
                         sl->st = 2;
-                        G_h01_6F76[4].x = e->pos + 16;
+                        grid_entity_sprites[4].x = e->pos + 16;
                         play_sound(21);
                     } else {
                         sl->st = 1;
@@ -80,10 +80,10 @@ int Q;
                     break;
                 case 3:
                     sl->st = 0;
-                    G_h01_6F76[4].x -= 16;
-                    if (G_h01_6F76[4].x < 0) {
+                    grid_entity_sprites[4].x -= 16;
+                    if (grid_entity_sprites[4].x < 0) {
                         e->active = 0;
-                    } else if (i == grid_player_map_row && (G_h01_6F76[4].x >> 4) == grid_player_map_column && G_h01_6F28 != 22 && G_h01_6F28 != 28 && grid_player_action_state != 10) {
+                    } else if (i == grid_player_map_row && (grid_entity_sprites[4].x >> 4) == grid_player_map_column && grid_player_frame != 22 && grid_player_frame != 28 && grid_player_action_state != 10) {
                         grid_full_screen_restore_countdown = 2;
                         e->active = 0;
                         G_h01_6F36 = 0;
@@ -91,20 +91,20 @@ int Q;
                         play_sound(24);
                         play_sound(15);
                     } else {
-                        draw_masked_sprite(&G_h01_6F76[4]);
+                        draw_masked_sprite(&grid_entity_sprites[4]);
                     }
                     break;
                 }
                 draw_masked_sprite(sl);
                 break;
             case 2:
-                sl = &G_h01_6F76[0];
+                sl = &grid_entity_sprites[0];
                 sl->y = 160 - (i - P) * 40 + Q - 32;
                 x = e->pos;
                 sl->x = x;
                 sl->st = e->active < 10 ? 0 : 1;
                 draw_masked_sprite(sl);
-                sl = &G_h01_6F76[1];
+                sl = &grid_entity_sprites[1];
                 sl->y = 160 - (i - P) * 40 + Q - 30;
                 x = e->active < 10 ? e->pos + 14 : e->pos - 20;
                 sl->x = x;
@@ -140,7 +140,7 @@ int Q;
                         if (i == grid_player_map_row) {
                             x = x >> 4;
                             if (grid_player_map_column >= x && grid_player_map_column <= x + 3) {
-                                G_h01_6F28 = 10;
+                                grid_player_frame = 10;
                                 grid_player_action_state = 9;
                                 grid_full_screen_restore_countdown = 2;
                                 grid_player_screen_x += 32;
@@ -212,9 +212,9 @@ int Q;
                         if (i == grid_player_map_row) {
                             x = x >> 4;
                             if (grid_player_map_column > x - 1 && grid_player_map_column < x + 3) {
-                                G_h01_6F28 = 4;
+                                grid_player_frame = 4;
                                 grid_player_action_state = 9;
-                                G_h01_6EB4 = G_h01_6EEE;
+                                grid_player_current_sprite = grid_player_wide_sprite;
                                 grid_player_screen_x -= 32;
                                 grid_full_screen_restore_countdown = 2;
                             }
@@ -258,7 +258,7 @@ int Q;
                 draw_masked_sprite(sl);
                 break;
             case 3:
-                sl = &G_h01_6F76[2];
+                sl = &grid_entity_sprites[2];
                 sl->y = 160 - (i - P) * 40 + Q - 36;
                 x = e->pos;
                 sl->x = x;
@@ -288,8 +288,8 @@ int Q;
                         e->active = 3;
                         grid_player_screen_x += 32;
                         grid_player_action_state = 9;
-                        G_h01_6F28 = 10;
-                        G_h01_6EB4 = G_h01_6EEE;
+                        grid_player_frame = 10;
+                        grid_player_current_sprite = grid_player_wide_sprite;
                         grid_full_screen_restore_countdown = 2;
                     } else {
                         sl->st = 1;
@@ -307,13 +307,13 @@ int Q;
                 draw_masked_sprite(sl);
                 break;
             case 6:
-                sl = &G_h01_6F76[0];
+                sl = &grid_entity_sprites[0];
                 sl->y = 160 - (i - P) * 40 + Q - 30;
                 x = e->pos;
                 sl->x = x;
                 sl->st = 0;
                 draw_masked_sprite(sl);
-                sl = &G_h01_6F76[5];
+                sl = &grid_entity_sprites[5];
                 sl->y = 160 - (i - P) * 40 + Q - 36;
                 switch (e->active) {
                 case 0:
@@ -329,10 +329,10 @@ int Q;
                     e->active = 2;
                     sl->st = 0;
                     draw_masked_sprite(sl);
-                    G_h01_6F28 = 10;
+                    grid_player_frame = 10;
                     grid_player_action_state = 9;
                     grid_full_screen_restore_countdown = 2;
-                    G_h01_6EB4 = G_h01_6EEE;
+                    grid_player_current_sprite = grid_player_wide_sprite;
                     if (--e->t <= 0) {
                         e->active = 3;
                     }
@@ -341,10 +341,10 @@ int Q;
                     e->active = 1;
                     sl->st = 1;
                     draw_masked_sprite(sl);
-                    G_h01_6F28 = 11;
+                    grid_player_frame = 11;
                     grid_player_action_state = 9;
                     grid_full_screen_restore_countdown = 2;
-                    G_h01_6EB4 = G_h01_6EEE;
+                    grid_player_current_sprite = grid_player_wide_sprite;
                     if (--e->t <= 0) {
                         e->active = 3;
                     }
@@ -352,8 +352,8 @@ int Q;
                 case 3:
                     e->t = 0;
                     e->active = 0;
-                    G_h01_6F28 = 10;
-                    G_h01_6EB4 = G_h01_6EEE;
+                    grid_player_frame = 10;
+                    grid_player_current_sprite = grid_player_wide_sprite;
                     grid_player_action_state = 9;
                     grid_full_screen_restore_countdown = 2;
                     grid_player_action_countdown = 0;
@@ -362,7 +362,7 @@ int Q;
                 }
                 break;
             case 1:
-                sl = &G_h01_6F76[0];
+                sl = &grid_entity_sprites[0];
                 sl->y = 160 - (i - P) * 40 + Q - 30;
                 x = e->pos;
                 sl->x = x;
@@ -393,7 +393,7 @@ int Q;
                 }
                 break;
             case 8:
-                sl = &G_h01_6F76[7];
+                sl = &grid_entity_sprites[7];
                 sl->y = 160 - (i - P) * 40 + Q - 29;
                 x = e->pos;
                 sl->x = x;
@@ -401,7 +401,7 @@ int Q;
                 draw_masked_sprite(sl);
                 break;
             case 9:
-                sl = &G_h01_6F76[8];
+                sl = &grid_entity_sprites[8];
                 sl->y = 160 - (i - P) * 40 + Q - 12;
                 x = e->pos;
                 sl->x = x;
@@ -426,7 +426,7 @@ int Q;
     }
 
     e = &G_h01_12B4;
-    sl = &G_h01_6F76[6];
+    sl = &grid_entity_sprites[6];
     switch (e->active) {
     case 0:
         if ((unsigned char)grid_stationary_hazard_counter > 100 - (20 << difficulty_level)) {
@@ -503,7 +503,7 @@ int Q;
         else
             sl->st = 3;
         draw_masked_sprite(sl);
-        sl = &G_h01_6F76[4];
+        sl = &grid_entity_sprites[4];
         sl->st = 1;
         sl->x = e->pos + 18;
         sl->y = 40;
@@ -521,7 +521,7 @@ int Q;
         else
             sl->st = 3;
         draw_masked_sprite(sl);
-        sl = &G_h01_6F76[4];
+        sl = &grid_entity_sprites[4];
         sl->st = 1;
         sl->x = e->pos + 18;
         sl->y = e->t++ << 3;
@@ -533,9 +533,9 @@ int Q;
         draw_masked_sprite(sl);
         if ((160 - sl->y) / 40 + P == grid_player_map_row) {
             x = sl->x >> 4;
-            if ((grid_player_map_column == x && grid_player_action_state != 10) || (G_h01_6F28 == 22 && grid_player_map_column + 1 == x) || (G_h01_6F28 == 28 && grid_player_map_column - 1 == x)) {
-                G_h01_6EB4 = G_h01_6EEE;
-                G_h01_6F28 = grid_player_facing_direction == 0 ? 5 : 11;
+            if ((grid_player_map_column == x && grid_player_action_state != 10) || (grid_player_frame == 22 && grid_player_map_column + 1 == x) || (grid_player_frame == 28 && grid_player_map_column - 1 == x)) {
+                grid_player_current_sprite = grid_player_wide_sprite;
+                grid_player_frame = grid_player_facing_direction == 0 ? 5 : 11;
                 grid_player_action_state = 8;
                 grid_full_screen_restore_countdown = 2;
                 play_sound(56);
@@ -548,7 +548,7 @@ int Q;
     }
 
     e = &G_h01_12BA;
-    sl = &G_h01_6F76[9];
+    sl = &grid_entity_sprites[9];
     x = e->pos;
     switch (e->active) {
     case 0:
@@ -556,7 +556,7 @@ int Q;
             G_h01_34E2 = 24;
             G_h01_34E4 = 40;
             sl->st = 0;
-            e->pos = F_h00_463E() % 320 & 0xfff0;
+            e->pos = next_random_number() % 320 & 0xfff0;
             e->active = 1;
             if ((G_h01_34E2 - grid_player_map_row < 0 ? -(G_h01_34E2 - grid_player_map_row) : G_h01_34E2 - grid_player_map_row) < 4) {
                 play_sound(11);
@@ -612,8 +612,8 @@ int Q;
             }
         } else if (grid_player_map_row == G_h01_34E2) {
             if (((grid_player_map_column << 4) - x < 0 ? -((grid_player_map_column << 4) - x) : (grid_player_map_column << 4) - x) < 8 && grid_player_action_state != 2 && grid_player_action_state != 3) {
-                G_h01_6EB4 = G_h01_6EEE;
-                G_h01_6F28 = grid_player_facing_direction == 0 ? 5 : 11;
+                grid_player_current_sprite = grid_player_wide_sprite;
+                grid_player_frame = grid_player_facing_direction == 0 ? 5 : 11;
                 grid_player_action_state = 8;
                 grid_full_screen_restore_countdown = 2;
                 play_sound(56);
@@ -649,8 +649,8 @@ int Q;
             }
         } else if (grid_player_map_row == G_h01_34E2) {
             if (((grid_player_map_column << 4) - x < 0 ? -((grid_player_map_column << 4) - x) : (grid_player_map_column << 4) - x) < 8 && grid_player_action_state != 2 && grid_player_action_state != 3) {
-                G_h01_6EB4 = G_h01_6EEE;
-                G_h01_6F28 = grid_player_facing_direction == 0 ? 5 : 11;
+                grid_player_current_sprite = grid_player_wide_sprite;
+                grid_player_frame = grid_player_facing_direction == 0 ? 5 : 11;
                 grid_player_action_state = 8;
                 grid_full_screen_restore_countdown = 2;
                 play_sound(56);

@@ -15,7 +15,7 @@ struct Record {
     char pad2[2];
 };
 extern struct Record jg_moving_object_records[16];
-extern char *G_h01_5370;
+extern char *screen_foreground_pen;
 extern long screen_rast_port;
 extern int jg_camera_x;
 extern int SetAPen();
@@ -28,8 +28,8 @@ int index;
     struct Record *record;
 
     record = &jg_moving_object_records[index];
-    *G_h01_5370 = record->state;
-    SetAPen(screen_rast_port, (long)*G_h01_5370);
+    *screen_foreground_pen = record->state;
+    SetAPen(screen_rast_port, (long)*screen_foreground_pen);
     Move(screen_rast_port, (long)(record->x - jg_camera_x), (long)record->y);
     Draw(screen_rast_port, (long)(record->x2 - jg_camera_x), (long)record->y2);
     record->first_old = record->first;

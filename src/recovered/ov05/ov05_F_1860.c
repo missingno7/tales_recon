@@ -5,38 +5,38 @@ struct Blob {
     char f4[48];
     char b52;
 };
-extern struct Blob G_h01_5B5A;
-extern struct Blob G_h01_544E;
+extern struct Blob flight_crashed_plane_sprite;
+extern struct Blob flight_player_plane_sprite;
 extern float plane_heading_vectors[32];
-extern float G_h01_5DAC[32];
+extern float plane_side_slip_vectors[32];
 extern char plane_heading_left_collision_offsets[16];
 extern char plane_heading_top_collision_offsets[16];
 extern char plane_heading_right_collision_offsets[16];
 extern char plane_heading_bottom_collision_offsets[16];
 extern float plane_speed;
-extern char G_h01_0A89;
+extern char plane_ground_bounces;
 extern int plane_first_visible_segment;
 extern int plane_current_segment;
-extern int G_h01_2F10;
-extern int G_h01_2F12;
-extern int G_h01_2F14;
-extern int G_h01_2F16;
-extern int G_h01_5C32;
-extern int G_h01_5C34;
-extern int G_h01_5C38;
+extern int plane_collision_top;
+extern int plane_collision_bottom;
+extern int plane_collision_left;
+extern int plane_collision_right;
+extern int flight_water_splash_sprite;
+extern int flight_water_splash_sprite_y;
+extern int flight_water_splash_sprite_frame_rows;
 extern float plane_screen_x;
 extern float plane_screen_y;
-extern int G_h01_5E3C;
-extern int G_h01_5E3E;
+extern int plane_steer_down_pressed;
+extern int plane_steer_up_pressed;
 extern int plane_heading;
-extern char G_h01_5E41;
+extern char plane_heading_low_byte;
 extern int plane_course_segments;
 extern int plane_scroll_offset;
-extern int G_h01_5E64[1][2];
+extern int plane_course_segment_types[1][2];
 extern int switch_display_buffer();
 extern int play_sound();
 extern int plane_draw_scrolling_frame();
-extern int F_h05_3A9E();
+extern int plane_heading_nose_down();
 
 struct Blob *recovered()
 {
@@ -53,37 +53,37 @@ struct Blob *recovered()
         plane_screen_y -= plane_heading_vectors[plane_heading * 2 + 1] * plane_speed;
     }
     if (plane_heading > 8 && plane_heading < 16) {
-        plane_screen_x += G_h01_5DAC[plane_heading * 2];
-        plane_screen_y -= G_h01_5DAC[plane_heading * 2 + 1];
+        plane_screen_x += plane_side_slip_vectors[plane_heading * 2];
+        plane_screen_y -= plane_side_slip_vectors[plane_heading * 2 + 1];
         if (plane_heading == 12)
             plane_speed = plane_speed + 0.6;
         else
             plane_speed = plane_speed + 0.4;
     }
     if (plane_heading > 0 && plane_heading < 8) {
-        plane_screen_x -= G_h01_5DAC[plane_heading * 2];
-        plane_screen_y += G_h01_5DAC[plane_heading * 2 + 1];
+        plane_screen_x -= plane_side_slip_vectors[plane_heading * 2];
+        plane_screen_y += plane_side_slip_vectors[plane_heading * 2 + 1];
         if (plane_heading == 4)
             plane_speed = plane_speed + -0.4;
         else
             plane_speed = plane_speed + -0.17;
     }
     if (plane_heading >= 4 && plane_heading <= 12) {
-        if (G_h01_5E3C > 0 && plane_speed > 0) {
+        if (plane_steer_down_pressed > 0 && plane_speed > 0) {
             plane_heading++;
             if (plane_heading > 15)
                 plane_heading = 0;
-        } else if (G_h01_5E3E > 0 && plane_speed > 2) {
+        } else if (plane_steer_up_pressed > 0 && plane_speed > 2) {
             plane_heading--;
             if (plane_heading < 0)
                 plane_heading += 16;
         }
     } else {
-        if (G_h01_5E3C > 0 && plane_speed > 2) {
+        if (plane_steer_down_pressed > 0 && plane_speed > 2) {
             plane_heading++;
             if (plane_heading > 15)
                 plane_heading = 0;
-        } else if (G_h01_5E3E > 0 && plane_speed > 0) {
+        } else if (plane_steer_up_pressed > 0 && plane_speed > 0) {
             plane_heading--;
             if (plane_heading < 0)
                 plane_heading += 16;
@@ -131,28 +131,28 @@ struct Blob *recovered()
         plane_scroll_offset = 0;
 
     if (plane_speed < 3 && plane_screen_y < (float)t)
-        plane_heading = F_h05_3A9E(plane_heading);
+        plane_heading = plane_heading_nose_down(plane_heading);
     if (plane_screen_y < 0.0) {
-        plane_heading = F_h05_3A9E(plane_heading);
+        plane_heading = plane_heading_nose_down(plane_heading);
         plane_screen_y = 0.0;
     } else if (plane_screen_y > (float)t) {
         if (plane_current_segment >= plane_course_segments - 1 && (plane_heading > 12 || plane_heading == 0)) {
             plane_heading = 0;
             plane_screen_y = (float)t;
-        } else if (G_h01_0A89 > 1) {
+        } else if (plane_ground_bounces > 1) {
             plane_speed = 0.0;
             plane_heading = 0;
             plane_screen_y = (float)t;
-            p = &G_h01_5B5A;
+            p = &flight_crashed_plane_sprite;
             p->b52 = 0;
             p->w0 = (int)(plane_screen_x + 8);
             p->w2 = (int)(plane_screen_y + -14);
-            if (G_h01_5E64[plane_current_segment][0] == 12) {
+            if (plane_course_segment_types[plane_current_segment][0] == 12) {
                 play_sound(0x3a);
-                G_h01_5C32 = (int)(plane_screen_x + -24);
-                G_h01_5C34 = 0xb0 - G_h01_5C38 - 8;
+                flight_water_splash_sprite = (int)(plane_screen_x + -24);
+                flight_water_splash_sprite_y = 0xb0 - flight_water_splash_sprite_frame_rows - 8;
                 for (i = 1; i < 4; i++) {
-                    plane_draw_scrolling_frame(&G_h01_5C32);
+                    plane_draw_scrolling_frame(&flight_water_splash_sprite);
                     switch_display_buffer();
                 }
                 return p;
@@ -161,7 +161,7 @@ struct Blob *recovered()
                 return p;
             }
         } else {
-            G_h01_0A89++;
+            plane_ground_bounces++;
             plane_screen_y = (float)(t - 4);
             if (plane_heading > 11) {
                 plane_heading = 1;
@@ -179,15 +179,15 @@ struct Blob *recovered()
         }
     }
 
-    p = &G_h01_544E;
-    p->b52 = G_h01_5E41;
+    p = &flight_player_plane_sprite;
+    p->b52 = plane_heading_low_byte;
     p->w0 = (int)plane_screen_x;
     p->w2 = (int)plane_screen_y;
-    G_h01_2F10 = (int)((float)plane_heading_top_collision_offsets[plane_heading] + plane_screen_y);
-    G_h01_2F12 = (int)((float)plane_heading_bottom_collision_offsets[plane_heading] + plane_screen_y);
-    G_h01_2F14 = (int)((float)plane_heading_left_collision_offsets[plane_heading] + plane_screen_x);
-    G_h01_2F16 = (int)((float)plane_heading_right_collision_offsets[plane_heading] + plane_screen_x);
-    G_h01_5E3E = 0;
-    G_h01_5E3C = 0;
+    plane_collision_top = (int)((float)plane_heading_top_collision_offsets[plane_heading] + plane_screen_y);
+    plane_collision_bottom = (int)((float)plane_heading_bottom_collision_offsets[plane_heading] + plane_screen_y);
+    plane_collision_left = (int)((float)plane_heading_left_collision_offsets[plane_heading] + plane_screen_x);
+    plane_collision_right = (int)((float)plane_heading_right_collision_offsets[plane_heading] + plane_screen_x);
+    plane_steer_up_pressed = 0;
+    plane_steer_down_pressed = 0;
     return p;
 }

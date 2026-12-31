@@ -47,19 +47,6 @@ int16_t aztec_sscanf(const char *string, const char *format, ...)
 /* index(string, c): BSD strchr. */
 int32_t index(const char *string, int32_t c) { return (int32_t)(intptr_t)strchr(string, (char)c); }
 
-/* Runtime globals: arguments as the startup stored them, the device table, errno. The
-   game refers to some under the runtime's internal names (_argc, _devtab ...); those are
-   DATA cells, which the DATA hunk owns (port_gen RUNTIME_CELLS). */
-int16_t argc;
-char **argv;
-int16_t arg_len;
-char *arg_lin;
-uint8_t devtab[16 * 6];
-int16_t aztec_errno;
-extern int16_t _argc, _arg_len;
-extern char **_argv, *_arg_lin;
-extern int32_t MathBase;   /* mathffp.library: host floating point needs no library */
-
 /* The runtime's internal DOS and exec glue (_Open, _AllocMem ...): the same calls. */
 int32_t Open(int32_t name, int32_t mode);
 int16_t Close(int32_t fh);

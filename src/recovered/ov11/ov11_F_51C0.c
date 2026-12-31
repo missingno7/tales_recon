@@ -16,23 +16,23 @@ struct ScreenRecord {
 extern struct ScreenRecord jg_scenery_object_records[1];
 extern int G_h01_00A8;
 extern int G_h01_00CC;
-extern int G_h01_371C;
-extern int G_h01_371E;
-extern int G_h01_3720;
-extern int G_h01_3722;
+extern int jg_twig_first_chance;
+extern int jg_twig_second_chance;
+extern int jg_twig_period;
+extern int jg_twig_countdown;
 extern int jg_camera_x;
 extern int G_h01_8A6A[1];
-extern int G_h01_8A3C;
+extern int jg_full_redraw_countdown;
 extern int jg_player_state;
 extern int jg_player_faces_right;
 extern int G_h01_94B2;
-extern int G_h01_94B8;
-extern int G_h01_94C2;
+extern int jg_ticks_since_bird;
+extern int jg_player_erase_x;
 extern int jg_player_on_event;
 extern int jg_player_column;
 extern int jg_player_x;
 extern int jg_player_y;
-extern int G_h01_9F5E[1];
+extern int jg_foliage_sprite[1];
 extern int jg_set_p_section_object_state();
 extern int point_inside_rectangle();
 extern int jg_select_player_animation();
@@ -40,7 +40,7 @@ extern int jg_animation_is_at_last_step();
 extern int jg_advance_animation_sequence();
 extern long squared_distance_long();
 extern int jg_start_animation_sequence();
-extern int F_h00_463E();
+extern int next_random_number();
 extern int play_sound();
 
 recovered(index)
@@ -52,11 +52,11 @@ int index;
     record=&jg_scenery_object_records[index];
     changed=0;
     step=0;
-    if (G_h01_8A3C) G_h01_3722=G_h01_3720;
-    else G_h01_3722--;
+    if (jg_full_redraw_countdown) jg_twig_countdown=jg_twig_period;
+    else jg_twig_countdown--;
     switch (record->mode) {
     case 14:
-        if (G_h01_3722==0) {
+        if (jg_twig_countdown==0) {
             record->mode=18;
             changed=1;
             step=1;
@@ -69,14 +69,14 @@ int index;
             jg_player_state=14;
             jg_select_player_animation(14);
         }
-        if (G_h01_3722!=0) goto shared_tail;
+        if (jg_twig_countdown!=0) goto shared_tail;
         {
-                if ((F_h00_463E()%100)<G_h01_371C) {
+                if ((next_random_number()%100)<jg_twig_first_chance) {
                     record->mode=14;
-                    G_h01_3722=G_h01_3720*3;
+                    jg_twig_countdown=jg_twig_period*3;
                     changed=1;
                     step=1;
-                } else if ((F_h00_463E()%100)<G_h01_371E) {
+                } else if ((next_random_number()%100)<jg_twig_second_chance) {
                     if (point_inside_rectangle(record->x+6,record->y+12,
                         jg_player_x+(8>>jg_player_faces_right),jg_player_y+16,
                         record->x+58,record->y+64) && jg_player_state!=8) {
@@ -110,7 +110,7 @@ int index;
         break;
     }
 shared_tail:
-    if (G_h01_8A3C) {
+    if (jg_full_redraw_countdown) {
         jg_set_p_section_object_state(index,0);
     } else {
         if (changed || squared_distance_long(record->x+32,record->y+24,
@@ -125,6 +125,6 @@ shared_tail:
     }
     if (step)
         jg_start_animation_sequence(11,record,record->mode,record->x,record->y);
-    if (G_h01_3722<=0)
-        G_h01_3722=G_h01_3720;
+    if (jg_twig_countdown<=0)
+        jg_twig_countdown=jg_twig_period;
 }

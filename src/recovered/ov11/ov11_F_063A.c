@@ -23,7 +23,7 @@ extern int jg_player_state;
 extern int jg_player_faces_right;
 extern int jg_player_on_platform;
 extern int jg_player_on_event;
-extern int G_h01_94B8;
+extern int jg_ticks_since_bird;
 extern int jg_player_column;
 extern int jg_player_row;
 extern int jg_player_x;
@@ -31,7 +31,7 @@ extern int jg_player_y;
 extern int jg_ridden_platform_index;
 extern int jg_held_vine_index;
 extern int G_h01_7A90;
-extern int G_h01_34D8[16];
+extern int grid_shown_player_frame[16];
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
 extern int jg_select_player_animation();
@@ -60,8 +60,8 @@ void recovered()
 
     if (key & 0x80)
         key |= 0x80;
-    if (G_h01_34D8[7] > 0) {
-        --G_h01_34D8[7];
+    if (grid_shown_player_frame[7] > 0) {
+        --grid_shown_player_frame[7];
         return;
     }
 
@@ -161,11 +161,11 @@ void recovered()
             break;
 
         default:
-            ++G_h01_94B8;
+            ++jg_ticks_since_bird;
             break;
         }
     } else if (jg_player_state == 8) {
-        G_h01_34D8[7] = 2;
+        grid_shown_player_frame[7] = 2;
         switch (key) {
         case 5:
             ++jg_player_row;
@@ -212,7 +212,7 @@ void recovered()
             break;
 
         default:
-            G_h01_34D8[7] = 0;
+            grid_shown_player_frame[7] = 0;
             break;
         }
     }

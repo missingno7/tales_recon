@@ -3,7 +3,7 @@ extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern int copy_palette_to_copper_lists();
 extern int draw_masked_sprite();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int BltBitMap();
 extern int BltBitMapRastPort();
 extern int draw_cave_actors();
@@ -14,25 +14,25 @@ extern short G_h01_0646[1];
 extern short G_h01_0656[1];
 extern char cave_cell_words[1];
 extern char *screen_palette_words;
-extern short G_h01_726C;
-extern short G_h01_726E;
-extern short G_h01_72A2;
-extern short G_h01_72A4;
-extern char G_h01_72D6;
-extern short G_h01_72D8;
-extern short G_h01_72DA;
-extern char G_h01_730C;
-extern char G_h01_741C[1];
-extern char G_h01_7452[1];
-extern char G_h01_74F4[1];
+extern short cave_long_torch_sprite;
+extern short cave_long_torch_sprite_y;
+extern short cave_half_torch_sprite;
+extern short cave_half_torch_sprite_y;
+extern char cave_half_torch_sprite_frame;
+extern short cave_short_torch_sprite;
+extern short cave_short_torch_sprite_y;
+extern char cave_short_torch_sprite_frame;
+extern char cave_large_stalagmite_sprite[1];
+extern char cave_small_stalagmite_sprite[1];
+extern char cave_front_crack_sprite[1];
 extern long cave_record_47_bitmap;
-extern char G_h01_79A2;
-extern char G_h01_79A3;
+extern char cave_torch_frame;
+extern char cave_previous_torch_frame;
 extern char cave_elapsed_time_ticks;
-extern char G_h01_79A6;
-extern char G_h01_72A0;
+extern char cave_ending;
+extern char cave_long_torch_sprite_frame;
 extern short cave_time_limit;
-extern short G_h01_79B0;
+extern short cave_last_torch_ticks;
 extern short cave_movement_animation_pending;
 
 void recovered(obj, kind, frame)
@@ -45,7 +45,7 @@ int kind, frame;
     if (kind == 17) {
         obj[0] = 0x52;
         obj[1] = 0x26;
-        if (G_h01_79A6 == 2) {
+        if (cave_ending == 2) {
             obj[0] = 0x53;
             obj[1] = 0x2f;
         }
@@ -103,7 +103,7 @@ int kind, frame;
                0x90L, 0x87L, 0xeeL);
 
     if (cave_movement_animation_pending == 0) {
-        switch (G_h01_79A2) {
+        switch (cave_torch_frame) {
         case 0:
             ((short *)(screen_palette_words + 0x36))[0] = 0x832;
             ((short *)(screen_palette_words + 0x3c))[0] = 0xb20;
@@ -128,48 +128,48 @@ int kind, frame;
         draw_masked_sprite(obj);
 
     if (cave_elapsed_time_ticks < (cave_time_limit >> 1)) {
-        G_h01_72A0 = G_h01_79A2;
-        G_h01_726C = shape[frame_index * 2] + obj[0] - 0x0f;
-        G_h01_726E = shape[frame_index * 2 + 1] + obj[1] - 0x40;
-        if (G_h01_79A6 == 2) {
-            G_h01_726C = shape[frame_index * 2] + 0x43;
-            G_h01_726E = shape[frame_index * 2 + 1] - 0x1a;
+        cave_long_torch_sprite_frame = cave_torch_frame;
+        cave_long_torch_sprite = shape[frame_index * 2] + obj[0] - 0x0f;
+        cave_long_torch_sprite_y = shape[frame_index * 2 + 1] + obj[1] - 0x40;
+        if (cave_ending == 2) {
+            cave_long_torch_sprite = shape[frame_index * 2] + 0x43;
+            cave_long_torch_sprite_y = shape[frame_index * 2 + 1] - 0x1a;
         }
-        draw_masked_sprite(&G_h01_726C);
-    } else if (cave_elapsed_time_ticks < cave_time_limit - G_h01_79B0) {
-        G_h01_72D6 = G_h01_79A2;
-        G_h01_72A2 = shape[frame_index * 2] + obj[0] - 0x0b;
-        G_h01_72A4 = shape[frame_index * 2 + 1] + obj[1] - 0x33;
-        if (G_h01_79A6 == 2) {
-            G_h01_72A2 = shape[frame_index * 2] + 0x47;
-            G_h01_72A4 = shape[frame_index * 2 + 1] - 0x0d;
+        draw_masked_sprite(&cave_long_torch_sprite);
+    } else if (cave_elapsed_time_ticks < cave_time_limit - cave_last_torch_ticks) {
+        cave_half_torch_sprite_frame = cave_torch_frame;
+        cave_half_torch_sprite = shape[frame_index * 2] + obj[0] - 0x0b;
+        cave_half_torch_sprite_y = shape[frame_index * 2 + 1] + obj[1] - 0x33;
+        if (cave_ending == 2) {
+            cave_half_torch_sprite = shape[frame_index * 2] + 0x47;
+            cave_half_torch_sprite_y = shape[frame_index * 2 + 1] - 0x0d;
         }
-        draw_masked_sprite(&G_h01_72A2);
+        draw_masked_sprite(&cave_half_torch_sprite);
     } else {
-        G_h01_730C = G_h01_79A2;
-        G_h01_72D8 = shape[frame_index * 2] + obj[0] - 6;
-        G_h01_72DA = shape[frame_index * 2 + 1] + obj[1] - 0x2a;
-        if (G_h01_79A6 == 2) {
-            G_h01_72D8 = shape[frame_index * 2] + 0x4c;
-            G_h01_72DA = shape[frame_index * 2 + 1] - 4;
+        cave_short_torch_sprite_frame = cave_torch_frame;
+        cave_short_torch_sprite = shape[frame_index * 2] + obj[0] - 6;
+        cave_short_torch_sprite_y = shape[frame_index * 2 + 1] + obj[1] - 0x2a;
+        if (cave_ending == 2) {
+            cave_short_torch_sprite = shape[frame_index * 2] + 0x4c;
+            cave_short_torch_sprite_y = shape[frame_index * 2 + 1] - 4;
         }
-        draw_masked_sprite(&G_h01_72D8);
+        draw_masked_sprite(&cave_short_torch_sprite);
     }
 
     if (kind != 11 && (kind != 17 || (kind == 17 && (frame_index == 5 || frame_index == 6))))
         draw_masked_sprite(obj);
-    draw_masked_sprite(G_h01_74F4);
-    draw_masked_sprite(G_h01_7452);
-    draw_masked_sprite(G_h01_741C);
+    draw_masked_sprite(cave_front_crack_sprite);
+    draw_masked_sprite(cave_small_stalagmite_sprite);
+    draw_masked_sprite(cave_large_stalagmite_sprite);
 
-    if (kind == 17 && G_h01_79A6 == 0)
+    if (kind == 17 && cave_ending == 0)
         draw_cave_actors(cave_cell_words);
 
-    G_h01_79A2 = F_h00_463E() & 3;
-    if (G_h01_79A3 == G_h01_79A2) {
-        G_h01_79A2++;
-        if (G_h01_79A2 > 3)
-            G_h01_79A2 = 0;
+    cave_torch_frame = next_random_number() & 3;
+    if (cave_previous_torch_frame == cave_torch_frame) {
+        cave_torch_frame++;
+        if (cave_torch_frame > 3)
+            cave_torch_frame = 0;
     }
-    G_h01_79A3 = G_h01_79A2;
+    cave_previous_torch_frame = cave_torch_frame;
 }

@@ -3,13 +3,13 @@ struct Cell {
     unsigned char bits;
 };
 extern char difficulty_level;
-extern char *G_h01_5370;
+extern char *screen_foreground_pen;
 extern long active_screen_bitmap;
-extern int G_h01_7746;
-extern int G_h01_7748;
-extern int G_h01_774A;
-extern int G_h01_774C;
-extern char G_h01_774E;
+extern int cave_map_cursor_sprite;
+extern int cave_map_cursor_sprite_y;
+extern int cave_map_cursor_sprite_frame_bytes_per_row;
+extern int cave_map_cursor_sprite_frame_rows;
+extern char cave_map_cursor_sprite_bitmap_bytes_per_row;
 extern int draw_cave_cell_connections();
 extern int BltBitMap();
 
@@ -33,15 +33,15 @@ struct Cell *p;
                 i>7 && (p->bits&8) ||
                 (((unsigned short *)(p+8))[0]&64)==64 &&
                 i<56 && (p->bits&4))
-                *G_h01_5370=12;
+                *screen_foreground_pen=12;
             else
-                *G_h01_5370=3;
+                *screen_foreground_pen=3;
             draw_cave_cell_connections(x*4+115,y*4+139,p,1);
         }
         ++i;
         ++p;
     } while (i<64);
-    BltBitMap(active_screen_bitmap,(long)G_h01_7746,(long)G_h01_7748,
-        &G_h01_774E,0L,0L,(long)(G_h01_774A<<shift),(long)G_h01_774C,
+    BltBitMap(active_screen_bitmap,(long)cave_map_cursor_sprite,(long)cave_map_cursor_sprite_y,
+        &cave_map_cursor_sprite_bitmap_bytes_per_row,0L,0L,(long)(cave_map_cursor_sprite_frame_bytes_per_row<<shift),(long)cave_map_cursor_sprite_frame_rows,
         192L,255L,0L);
 }

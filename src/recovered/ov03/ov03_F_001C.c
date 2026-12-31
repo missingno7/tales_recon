@@ -37,7 +37,7 @@ extern char bombastium_location_index;
 extern int FreeSprite();
 extern int run_location_overlay();
 extern int draw_decimal_value();
-extern int F_h04_0000();
+extern int start_location_treasure_tables();
 extern int invest_load_market_data();
 extern int play_game_startup_sequence();
 extern int ui_choose_difficulty();
@@ -54,7 +54,7 @@ extern int fade_palette_to_black();
 extern int draw_text();
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int load_scene_sample_set();
 extern int free_scene_sample_set();
 extern int play_sound();
@@ -120,7 +120,7 @@ recovered()
     rival_banked_cash = 0;
     rival_day_counter = 1;
     invest_load_market_data();
-    F_h04_0000();
+    start_location_treasure_tables();
     FreeSeg(play_game_startup_sequence);
     current_location = 0x23;
     st = 0x23;
@@ -260,7 +260,7 @@ recovered()
         idx = (char)calculate_travel_days(current_location, st);
         if (idx != 0) {
             if (matter_transmitter_selected != 0) {
-        mod = F_h00_463E() % 100;
+        mod = next_random_number() % 100;
         if ((unsigned int)mod > (unsigned int)((difficulty_level + 1) << 3)) {
             game_day += calculate_travel_days(current_location, st);
             play_sound(0);
@@ -306,7 +306,7 @@ recovered()
                 play_sound(0);
                 free_scene_sample_set();
                 request_disk(1);
-                idx = F_h00_463E() % 3;
+                idx = next_random_number() % 3;
                 switch (idx) {
                 case 0:
                     load_scene_sample_set(3);
@@ -348,7 +348,7 @@ recovered()
                     idx = 75;
                     break;
                 }
-                mod = F_h00_463E() % 100;
+                mod = next_random_number() % 100;
                 f1f = 0;
                 if ((unsigned int)mod < (unsigned int)idx) {
                     if (rival_treasure_collected[st].value == 0) {
@@ -376,7 +376,7 @@ recovered()
                         play_sound(0x24);
                     fade_palette_to_black();
                     if (total_money > 0) {
-                        mod = F_h00_463E();
+                        mod = next_random_number();
                         mod = mod % 10;
                         switch (mod) {
                         case 0:
@@ -442,7 +442,7 @@ recovered()
                 arc_read_index(arc_file);
             } else {
                 free_scene_sample_set();
-                tmp = F_h00_463E() % 3;
+                tmp = next_random_number() % 3;
                 request_disk(2);
                 switch (tmp) {
                 case 0:

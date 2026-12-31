@@ -1,19 +1,18 @@
-/* main.c - the SDL3 side of the port: window, presentation, input, the game's clock (one
-   tick per PAL frame), record/replay, the game thread and the OS state the emulation keeps
-   (interrupt servers, Forbid).
+/* main.c - the SDL3 program around a run: window, keys, sound, and the tools that check a run
+   (include/duck_run.h, duck_proof.h).
 
    ducktales [--data DIR] [--log] [--wav FILE] [--headless] [--strict] [--ticks N]
              [--record FILE] [--replay FILE] [--dump DIR:FROM:EVERY] [--shot FILE.bmp:TICK ...]
-             [--pictures N] [--font FILE] [--timing FILE] [--control]
+             [--pictures N] [--font FILE] [--timing FILE] [--control] [--paula FILE] [--pace FILE]
+             [--hardware FILE]
    Exit status 3: a verification fault (platform_fault) happened; --strict stops at the first.
    DIR holds the two original disk images (any *.adf; mounted under their volume names,
    DT1 and DT2). docs/sdl3-port.md describes the design. */
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
-#include "amiga.h"
-#include "os.h"
-#include "m68k.h"
+#include "duck_run.h"
+#include "duck_proof.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -21,121 +20,247 @@
 #include <fcntl.h>
 #include <io.h>
 #endif
-#include <setjmp.h>
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define WIDTH 320
-#define HEIGHT 200
-#define FRAME_NS 20031800u                          /* a PAL frame: 71051 / 3546895 Hz */
+enum { NO_KEY = 255 };
 
-static FILE *log_file;
-static volatile int forbidden, quitting, game_done;
-static const struct View *current_view;
-static void *servers[8][4];                         /* AddIntServer chains, per number */
-static void *vectors[16];                           /* SetIntVector */
-static void *input_handler;
-static uint16_t joy1dat;                            /* what the game reads, per tick */
-static int fire_down;
-static jmp_buf game_exit;
-static struct { char path[512]; uint32_t tick; } shots[32];
-static int shot_count, headless, strict, failed;
-static uint32_t tick, end_tick;                     /* frames since start; 0: no end */
-/* Poll frames: the steps of the game's input reading. A poll starts a new one when the game
-   has waited for time (Delay, WaitBOVP) since the current one began, or when it polled in the
-   frame just before (a loop polling every frame while it waits for a sound). Work that spans
-   frames on the 68000 - drawing, decompressing, loading - takes the port no frames, and on
-   neither machine does it start a poll frame, so inputs, dumps and the end of a replay timed
-   in poll frames mean the same game step on the original and on the port (docs/sdl3-port.md;
-   tools/game_boot.py counts them the same way). */
-static uint32_t poll_frames, polled_tick = UINT32_MAX;
-static int waited;                                  /* a Delay or WaitBOVP since the last poll frame */
-static uint32_t replay_end;                         /* poll frame at which a replay ends */
-static Uint64 start_ns;
+/* ---- a played run: its inputs in a log, its state in dumps ---- */
+/* A replay log is timed in input steps (poll frames): "POLL joy|fire|key HEX" (the joystick word, fire
+   0 or 1, a raw key with bit 7 on release; there when that step reads its input), "POLL busy HEX" (a raw
+   key a later poll of the same step took), "POLL late HEX" (one that came while the game
+   waited behind that step), "POLL seed HEX" (taken in order), "POLL end"; '#' starts a comment
+   line. "POLL sound HEX" is what the game played, for comparison. --record writes the same. */
+struct input { uint32_t step; char kind; uint16_t value; };             /* kind j f k b l */
+struct replay {
+    struct input *inputs;
+    size_t count, next, seed_count;
+    uint16_t *seeds;
+    uint32_t end;                                   /* 0: no replay */
+};
 
-/* Live input, written by the main thread and taken by the game thread once per tick. */
-static SDL_Mutex *input_lock;
-static uint16_t live_joy;
-static int live_fire;
-static uint8_t key_queue[64];
-static int key_head, key_tail;
+struct session {
+    struct duck_run *run;
+    struct duck_frame now;
+    struct replay replay;
+    uint16_t joystick, fire;                        /* as the logs count them */
+    FILE *record;
+    char dump_dir[520];
+    uint32_t dump_from, dump_every, pictures_every;
+    int layout_written;
+    int controlled, finished, failed;
+};
 
-/* Record/replay: every external input the game receives, in order (docs/sdl3-port.md). */
-static FILE *record_file;
-static struct input { uint32_t tick; char kind; uint16_t value; } *replay;   /* kind j f k b l */
-static size_t replay_count, replay_next;
-static uint16_t *seeds;
-static size_t seed_count, seed_next;
-static int replaying, controlled;
-static uint32_t control_chain[12];                  /* --control: the code that polls, callers outwards */
-
-static FILE *timing_file;                           /* --timing FILE: "TICK POLL what value" for polls, waits, sounds */
-
-/* State dumps: the DATA/BSS hunk (host order, original offsets) at the first poll of every
-   EVERY-th poll frame from FROM. */
-static char dump_dir[512];
-static uint32_t dump_from, dump_every;
-extern char amiga_data_hunk[];
-extern const uint32_t amiga_data_hunk_size;
-static int own_font;                                /* --font: the glyphs were given */
-static uint32_t pictures_every;                     /* --pictures N: the shown planes into dump_dir */
-
-uint8_t platform_font8x8[256][8];
-
-void platform_log(const char *format, ...)
+static void add_input(struct replay *replay, struct input input)
 {
-    va_list args;
-    va_start(args, format);
-    if (log_file) { vfprintf(log_file, format, args); fputc('\n', log_file); fflush(log_file); }
-    va_end(args);
+    if (replay->count % 1024 == 0) replay->inputs = realloc(replay->inputs, (replay->count + 1024) * sizeof *replay->inputs);
+    replay->inputs[replay->count++] = input;
 }
 
-void platform_unimplemented(const char *name)
+static int load_replay(struct replay *replay, const char *path)
 {
-    static const char *seen[256];
-    for (int i = 0; i < 256; i++) {
-        if (seen[i] == name) return;
-        if (!seen[i]) { seen[i] = name; platform_log("not implemented yet: %s", name); return; }
+    FILE *f = fopen(path, "r");
+    char line[128], word[16];
+    if (!f) return 0;
+    while (fgets(line, sizeof line, f)) {
+        unsigned at, value;
+        if (line[0] == '#') continue;
+        if (sscanf(line, "%u %15s %x", &at, word, &value) == 3) {
+            if (!strcmp(word, "seed")) {
+                if (replay->seed_count % 64 == 0) replay->seeds = realloc(replay->seeds, (replay->seed_count + 64) * sizeof *replay->seeds);
+                replay->seeds[replay->seed_count++] = (uint16_t)value;
+            } else if (!strcmp(word, "joy") || !strcmp(word, "fire") || !strcmp(word, "key") || !strcmp(word, "busy") || !strcmp(word, "late"))
+                add_input(replay, (struct input){ at, word[0], (uint16_t)value });
+        } else if (sscanf(line, "%u %15s", &at, word) == 2 && !strcmp(word, "end"))
+            replay->end = at;
+    }
+    fclose(f);
+    return replay->end != 0;
+}
+
+/* One input of a log to the game, at once. A joystick word holds four directions: two bits are
+   left and right, the other two are those xor up and down. */
+static void give(struct session *s, struct input input)
+{
+    static const char *const names[] = { ['j'] = "joy", ['f'] = "fire", ['k'] = "key", ['b'] = "busy", ['l'] = "late" };
+    uint16_t v = input.value;
+    if ((input.kind == 'j' && v == s->joystick) || (input.kind == 'f' && v == s->fire)) return;
+    if (s->record) fprintf(s->record, "%u %s %04x\n", s->now.input, names[(int)input.kind], v);
+    if (input.kind == 'j') {
+        int right = v >> 1 & 1, left = v >> 9 & 1, down = (v & 1) ^ right, up = (v >> 8 & 1) ^ left;
+        duck_run_act(s->run, (struct duck_action){ DUCK_RIGHT, right, 0 });
+        duck_run_act(s->run, (struct duck_action){ DUCK_LEFT, left, 0 });
+        duck_run_act(s->run, (struct duck_action){ DUCK_DOWN, down, 0 });
+        duck_run_act(s->run, (struct duck_action){ DUCK_UP, up, 0 });
+        s->joystick = v;
+    } else if (input.kind == 'f') {
+        duck_run_act(s->run, (struct duck_action){ DUCK_FIRE, v != 0, 0 });
+        s->fire = v;
+    } else
+        duck_run_act(s->run, (struct duck_action){ DUCK_KEY, !(v & 128), v & 127 });
+}
+
+static const struct input *due(const struct replay *replay, uint32_t step)
+{
+    return replay->next < replay->count && replay->inputs[replay->next].step <= step ? &replay->inputs[replay->next] : NULL;
+}
+
+static void give_kind(struct session *s, char kind)
+{
+    const struct input *next;
+    while ((next = due(&s->replay, s->now.input)) && next->kind == kind) { s->replay.next++; give(s, *next); }
+}
+
+static void picture_row(const struct duck_frame *frame, int y, uint32_t *pixels)
+{
+    for (int x = 0; x < DUCK_WIDTH; x++) {
+        uint32_t c = frame->palette[frame->indices[y * DUCK_WIDTH + x]];
+        pixels[x] = 0xff000000u | ((c >> 8) & 15) * 0x110000u | ((c >> 4) & 15) * 0x1100u | (c & 15) * 0x11u;
     }
 }
 
-const struct View *platform_view(void) { return current_view; }
-void platform_set_view(const struct View *view) { current_view = view; }
-void platform_forbid(int on) { forbidden = on; }
-
-void platform_add_server(int number, void *interrupt)
+static void save_shot(const struct duck_frame *frame, const char *path)
 {
-    for (int i = 0; i < 4; i++) if (!servers[number & 7][i]) { servers[number & 7][i] = interrupt; break; }
-    platform_log("AddIntServer %d", number);
-}
-void platform_remove_server(int number, void *interrupt)
-{
-    for (int i = 0; i < 4; i++) if (servers[number & 7][i] == interrupt) servers[number & 7][i] = NULL;
-}
-void *platform_set_vector(int number, void *interrupt)
-{
-    void *previous = vectors[number & 15];
-    vectors[number & 15] = interrupt;
-    return previous;
-}
-void *platform_vector(int number) { return vectors[number & 15]; }
-void platform_input_handler(void *interrupt) { input_handler = interrupt; }
-
-/* Call an interrupt's code: translated 68000 code (a code key, m68k.h) with a1 = is_Data,
-   or a C function of the port. Returns d0. */
-static uint32_t call_interrupt(const struct Interrupt *is, uint32_t a0)
-{
-    uint32_t code = (uint32_t)(uintptr_t)is->is_Code;
-    if (m68k_is_code(code)) return m68k_interrupt(code, (uint32_t)(uintptr_t)is->is_Data, a0);
-    return (uint32_t)((int32_t (*)(void))is->is_Code)();
+    static uint32_t pixels[DUCK_WIDTH * DUCK_HEIGHT];
+    SDL_Surface *picture;
+    for (int y = 0; y < DUCK_HEIGHT; y++) picture_row(frame, y, pixels + y * DUCK_WIDTH);
+    picture = SDL_CreateSurfaceFrom(DUCK_WIDTH, DUCK_HEIGHT, SDL_PIXELFORMAT_ARGB8888, pixels, DUCK_WIDTH * 4);
+    SDL_SaveBMP(picture, path);
+    SDL_DestroySurface(picture);
 }
 
-/* Keys to the game's input handler (input.device, IND_ADDHANDLER): one InputEvent per key,
-   class IECLASS_RAWKEY, the Amiga raw key code (bit 7 set on release) in ie_Code. The game
-   reads ie_Code's low byte at offset 7 - the 68000's byte order - so the event is laid out
-   in that view: next pointer, class, subclass, then the code's high and low byte. */
+static FILE *dump_file(const struct session *s, const char *name)
+{
+    char path[600];
+    snprintf(path, sizeof path, "%s/%s", s->dump_dir, name);
+    return fopen(path, "ab");
+}
+
+/* The game's state at an input step, for tools/game_compare.py. */
+static void dump_state(struct session *s)
+{
+    size_t size;
+    const void *state = duck_run_state(s->run, &size);
+    FILE *data = dump_file(s, "state.bin"), *index = dump_file(s, "state-index.jsonl");
+    if (!s->layout_written) {
+        FILE *layout = dump_file(s, "state-layout.json");
+        if (layout) { duck_run_layout(s->run, layout); fclose(layout); }
+        s->layout_written = 1;
+    }
+    if (data && index) {
+        fseek(data, 0, SEEK_END);
+        fprintf(index, "{\"poll\": %u, \"frame\": %u, \"offset\": %ld, \"size\": %u}\n", s->now.input, s->now.frame, ftell(data), (unsigned)size);
+        fwrite(state, 1, size, data);
+    }
+    if (data) fclose(data);
+    if (index) fclose(index);
+}
+
+static void dump_picture(struct session *s)
+{
+    FILE *data = dump_file(s, "pictures.bin"), *index = dump_file(s, "pictures-index.jsonl");
+    if (data && index) {
+        fseek(data, 0, SEEK_END);
+        fprintf(index, "{\"poll\": %u, \"offset\": %ld}\n", s->now.input, ftell(data));
+        duck_run_planes(s->run, data);
+    }
+    if (data) fclose(data);
+    if (index) fclose(index);
+}
+
+/* --control: a program at the other end of stdin/stdout plays (tools/route_pilot.py). At every
+   input step, after the replayed prefix if there is one, it gets "poll N tick T" and the return
+   addresses of the code that polls, then sends lines: "data" (its size, then the DATA/BSS hunk) and
+   "peek ADDRESS SIZE" are answered with the bytes, "shot FILE" saves the picture, "joy HEX",
+   "fire 0|1" and "key HEX" are this step's inputs, "go" runs on, "quit" ends the run.
+   The inputs go into the --record log like any other, so the run replays without its pilot. */
+static void take_orders(struct session *s)
+{
+    char line[600], text[512];
+    unsigned a, b;
+    printf("poll %u tick %u", s->now.input, s->now.frame);
+    for (const uint32_t *caller = duck_run_callers(s->run); *caller; caller++) printf(" %x", *caller);
+    putchar('\n');
+    for (fflush(stdout); fgets(line, sizeof line, stdin); fflush(stdout)) {
+        if (!strncmp(line, "go", 2)) return;
+        if (!strncmp(line, "quit", 4)) break;
+        if (!strncmp(line, "data", 4)) {
+            size_t size;
+            const void *state = duck_run_state(s->run, &size);
+            printf("data %u\n", (unsigned)size);
+            fwrite(state, 1, size, stdout);
+        }
+        else if (sscanf(line, "peek %x %u", &a, &b) == 2) {
+            char *bytes = calloc(1, b);
+            duck_run_peek(s->run, a, bytes, b);
+            fwrite(bytes, 1, b, stdout);
+            free(bytes);
+        }
+        else if (sscanf(line, "shot %511[^\r\n]", text) == 1) save_shot(&s->now, text);
+        else if (sscanf(line, "joy %x", &a) == 1) give(s, (struct input){ 0, 'j', (uint16_t)a });
+        else if (sscanf(line, "fire %x", &a) == 1) give(s, (struct input){ 0, 'f', (uint16_t)a });
+        else if (sscanf(line, "key %x", &a) == 1) give(s, (struct input){ 0, 'k', (uint16_t)a });
+    }
+    s->finished = 1;
+}
+
+/* An input step of a replayed or controlled run, before the game reads it. */
+static void at_input(struct session *s)
+{
+    uint32_t step = s->now.input;
+    const struct input *next;
+    if (s->replay.end && step > s->replay.end && !s->controlled) { s->finished = 1; return; }
+    if (s->controlled && step > s->replay.end) take_orders(s);
+    else if (s->replay.end)
+        while ((next = due(&s->replay, step)) && !((next->kind == 'l' || next->kind == 'b') && next->step == step)) {
+            s->replay.next++;
+            give(s, *next);
+        }
+    if (s->dump_every && step >= s->dump_from && (step - s->dump_from) % s->dump_every == 0) dump_state(s);
+    if (s->pictures_every && step % s->pictures_every == 0) dump_picture(s);
+    give_kind(s, 'b');                              /* taken by a later poll of the same step */
+}
+
+/* What the run tells goes into the --record log. */
+static void note_events(struct session *s)
+{
+    for (size_t i = 0; s->record && i < s->now.event_count; i++) {
+        const struct duck_event *event = &s->now.events[i];
+        const struct duck_action *action = &event->value.action;
+        if (event->kind == DUCK_CUE) fprintf(s->record, "%u sound %04x\n", event->input, event->value.sound);
+        if (event->kind == DUCK_SEED) fprintf(s->record, "%u seed %04x\n", event->input, event->value.seed);
+        if (event->kind != DUCK_ACTION) continue;
+        if (action->kind == DUCK_KEY) fprintf(s->record, "%u key %04x\n", event->input, action->key | (action->pressed ? 0 : 128));
+        else if (action->kind == DUCK_FIRE) fprintf(s->record, "%u fire %04x\n", event->input, action->pressed);
+        else {
+            static const uint16_t bits[] = { [DUCK_UP] = 0x100, [DUCK_DOWN] = 0x001, [DUCK_LEFT] = 0x300, [DUCK_RIGHT] = 0x003 };
+            s->joystick ^= bits[action->kind];
+            fprintf(s->record, "%u joy %04x\n", event->input, s->joystick);
+        }
+    }
+}
+
+/* Let `frames` frames pass, or less at the end of the run. */
+static void pass(struct session *s, uint32_t frames, const struct duck_action *actions, size_t count)
+{
+    uint32_t until = s->now.frame + frames;
+    while (!s->finished) {
+        uint32_t step = until - s->now.frame;
+        const struct input *next = due(&s->replay, s->now.input);
+        if (!s->now.at_input) give_kind(s, 'l');  /* while the game waits, before it empties the ring */
+        else if (next && next->kind == 'l') step = 0;           /* come back at the first wait behind this step */
+        duck_run_advance(s->run, step, actions, count, &s->now);
+        count = 0;
+        note_events(s);
+        if (s->now.status != DUCK_WAITING) s->finished = 1;
+        else if (s->now.at_input) at_input(s);
+        else if (s->now.frame == until) return;
+    }
+}
+
+/* ---- the player's side ---- */
+/* The position of a key on the Amiga's keyboard, as the game's table counts them. */
 static uint8_t amiga_key(SDL_Scancode s)
 {
     static const struct { SDL_Scancode s; uint8_t code; } map[] = {
@@ -162,455 +287,33 @@ static uint8_t amiga_key(SDL_Scancode s)
         const char *at = strchr(rows[r], (int)key);
         if (key && key < 128 && at) return (uint8_t)(row_start[r] + (at - rows[r]));
     }
-    return 0xFF;
+    return NO_KEY;
 }
 
-/* Raw key code to the game's input handler: one InputEvent of class IECLASS_RAWKEY. */
-static void deliver_key(uint8_t code)
+
+static uint8_t live_actions(struct duck_action *actions, const SDL_KeyboardEvent *key)
 {
-    static uint8_t event[22];                          /* struct InputEvent, guest memory */
-    static int registered;
-    if (!input_handler) return;
-    if (!registered) { registered = 1; m68k_memory(event, sizeof event, 0); }
-    memset(event, 0, sizeof event);
-    event[4] = 1;                                      /* ie_Class = IECLASS_RAWKEY */
-    event[7] = code;                                   /* ie_Code, low byte (bit 7: release) */
-    call_interrupt((const struct Interrupt *)input_handler, (uint32_t)(uintptr_t)event);
-}
-
-uint16_t platform_joystick(void) { return joy1dat; }
-int platform_fire(void) { return fire_down; }
-
-/* VPOSR, read only by seed_random (resident_F_4676), which stores VPOSR + game_frame_tick as
-   the RNG state: bit 15 LOF (set: PAL non-interlaced frames are long frames), bit 0 V8 (the
-   beam is on line 256-312), the OCS Agnus ID bits 0. The seed is therefore 0x8000 +
-   game_frame_tick, plus one bit of beam position; the original's recorded seeds fit this
-   (docs/sdl3-port.md). It is the one input that depends on the machine's timing, so the log
-   holds the seed itself: replay returns the seed minus the game clock, record writes the sum.
-   Live: V8 from where a PAL frame would be on the host clock. */
-#define GAME_FRAME_TICK (*(uint32_t *)(amiga_data_hunk + 0xB1EC))   /* G_h01_B1EC */
-
-uint16_t platform_vposr(void)
-{
-    uint16_t vposr = (uint16_t)(0x8000 | (SDL_GetTicksNS() % FRAME_NS * 313u / FRAME_NS >= 256));
-    if (replaying) {
-        if (seed_next < seed_count) vposr = (uint16_t)(seeds[seed_next++] - GAME_FRAME_TICK);
-        else {
-            seed_next = seed_count + 1;
-            platform_log("replay: no seed left at poll frame %u", poll_frames);
-        }
+    /* The arrow keys and the fire keys are the joystick, as a player's joystick is on the Amiga: they
+       do not also reach the game as keys (it reads both, so a press would arrive twice). */
+    uint8_t code = amiga_key(key->scancode);
+    if (key->repeat) return 0;
+    actions->pressed = key->down;
+    actions->key = 0;
+    switch (key->key) {
+    case SDLK_UP: actions->kind = DUCK_UP; return 1;
+    case SDLK_DOWN: actions->kind = DUCK_DOWN; return 1;
+    case SDLK_LEFT: actions->kind = DUCK_LEFT; return 1;
+    case SDLK_RIGHT: actions->kind = DUCK_RIGHT; return 1;
+    case SDLK_SPACE: case SDLK_LCTRL: case SDLK_RETURN: actions->kind = DUCK_FIRE; return 1;
+    default:
+        actions->kind = DUCK_KEY;
+        actions->key = code;
+        return code != NO_KEY;
     }
-    if (controlled && (!replaying || seed_next > seed_count)) vposr = 0x8000;   /* no host clock in a controlled run */
-    if (record_file) fprintf(record_file, "%u seed %04x\n", poll_frames, (uint16_t)(vposr + GAME_FRAME_TICK));
-    return vposr;
-}
-
-/* A verification failure (an access outside guest memory ...): logged always; with --strict
-   the run ends and the program exits with status 3, so a replay test cannot pass over it. */
-void platform_fault(const char *what)
-{
-    platform_log("FAULT at tick %u, poll frame %u: %s", tick, poll_frames, what);
-    failed = 1;
-    if (strict) longjmp(game_exit, 1);
-}
-
-/* Game events worth comparing with the original - the sound commands the game issues - go
-   into the record log as "POLL sound HEX" lines; replay ignores them. */
-void platform_event(const char *what, uint32_t value)
-{
-    if (timing_file) fprintf(timing_file, "%u %u %s %04x\n", tick, poll_frames, what, value);
-    if (record_file) fprintf(record_file, "%u %s %04x\n", poll_frames, what, value);
-}
-
-void platform_exit(int code)
-{
-    platform_log("game exit %d", code);
-    longjmp(game_exit, 1);
-}
-
-static void apply_input(char kind, uint16_t value)
-{
-    if (kind == 'j' && value == joy1dat) return;
-    if (kind == 'f' && (int)value == fire_down) return;
-    if (record_file)
-        fprintf(record_file, "%u %s %04x\n", poll_frames,
-                kind == 'j' ? "joy" : kind == 'f' ? "fire" : kind == 'l' ? "late" : kind == 'b' ? "busy" : "key", value);
-    if (kind == 'j') joy1dat = value;
-    else if (kind == 'f') fire_down = value;
-    else deliver_key((uint8_t)value);
-}
-
-/* The inputs of this poll frame: the replay log, or what the main thread collected. */
-static void sample_inputs(void)
-{
-    uint8_t keys[64];
-    int count = 0;
-    uint16_t joy;
-    int fire;
-    if (replaying) {
-        while (replay_next < replay_count && replay[replay_next].tick <= poll_frames &&
-               !((replay[replay_next].kind == 'l' || replay[replay_next].kind == 'b') && replay[replay_next].tick == poll_frames)) {
-            apply_input(replay[replay_next].kind, replay[replay_next].value);
-            replay_next++;
-        }
-        return;
-    }
-    SDL_LockMutex(input_lock);
-    joy = live_joy; fire = live_fire;
-    while (key_tail != key_head) { keys[count++] = key_queue[key_tail]; key_tail = (key_tail + 1) & 63; }
-    SDL_UnlockMutex(input_lock);
-    apply_input('j', joy);
-    apply_input('f', (uint16_t)fire);
-    for (int i = 0; i < count; i++) apply_input('k', keys[i]);
-}
-
-/* Replayed keys that came after their poll frame began: into the ring, to be read next. */
-static void keys_within(char kind)
-{
-    while (replay_next < replay_count && replay[replay_next].kind == kind && replay[replay_next].tick <= poll_frames)
-        apply_input(kind, replay[replay_next++].value);
-}
-
-static void render(uint32_t *pixels);
-
-static void save_shot(const char *path)
-{
-    static uint32_t pixels[WIDTH * HEIGHT];
-    SDL_Surface *picture;
-    render(pixels);
-    picture = SDL_CreateSurfaceFrom(WIDTH, HEIGHT, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * 4);
-    SDL_SaveBMP(picture, path);
-    SDL_DestroySurface(picture);
-}
-
-static void dump_state(void)
-{
-    static int layout_written;
-    if (!layout_written) {
-        /* Where the guest memory lies, so pointers in the dumps can be compared through what
-           they point at (an offset in the DATA hunk) instead of their host addresses. */
-        char path[600];
-        uint32_t arena_size;
-        const void *arena = amiga_arena(&arena_size);
-        FILE *layout;
-        snprintf(path, sizeof path, "%s/state-layout.json", dump_dir);
-        if ((layout = fopen(path, "w"))) {
-            uint32_t start, size;
-            fprintf(layout, "{\"data_base\": %u, \"data_size\": %u, \"arena_base\": %u, \"arena_size\": %u, \"regions\": [",
-                    (uint32_t)(uintptr_t)amiga_data_hunk, amiga_data_hunk_size,
-                    (uint32_t)(uintptr_t)arena, arena_size);
-            for (int i = 0; m68k_region_info(i, &start, &size); i++)
-                fprintf(layout, "%s[%u, %u]", i ? ", " : "", start, size);
-            fputs("]", layout);
-#ifdef _WIN32
-            {   /* the program itself: where the game's literals and code addresses lie */
-                const uint8_t *image = (const uint8_t *)GetModuleHandleA(NULL);
-                const IMAGE_NT_HEADERS *pe = (const IMAGE_NT_HEADERS *)(image + ((const IMAGE_DOS_HEADER *)image)->e_lfanew);
-                fprintf(layout, ", \"image\": [%u, %u]", (uint32_t)(uintptr_t)image, (uint32_t)pe->OptionalHeader.SizeOfImage);
-            }
-#endif
-            fputs("}\n", layout);
-            fclose(layout);
-        }
-        layout_written = 1;
-    }
-    {
-        char path[600];
-        FILE *data, *index;
-        snprintf(path, sizeof path, "%s/state.bin", dump_dir);
-        data = fopen(path, "ab");
-        snprintf(path, sizeof path, "%s/state-index.jsonl", dump_dir);
-        index = fopen(path, "ab");
-        if (data && index) {
-            long offset;
-            fseek(data, 0, SEEK_END);
-            offset = ftell(data);
-            fwrite(amiga_data_hunk, 1, amiga_data_hunk_size, data);
-            fprintf(index, "{\"poll\": %u, \"frame\": %u, \"offset\": %ld, \"size\": %u}\n",
-                    poll_frames, tick, offset, amiga_data_hunk_size);
-        }
-        if (data) fclose(data);
-        if (index) fclose(index);
-    }
-}
-
-/* The picture on screen as tools/game_boot.py --pictures takes it from the original: the 32
-   colour words the game last set (big-endian here) and the five planes of the bitmap
-   switch_display_buffer showed last. */
-static void dump_picture(void)
-{
-    enum { BITMAPS = 0x2EC0, BITMAP_SIZE = 0x28, INDEX = 0x5390, PALETTE = 0x5392, PLANE_BYTES = 320 / 8 * 200 };
-    const char *shown = amiga_data_hunk + BITMAPS + ((amiga_data_hunk[INDEX] ^ 1) & 1) * BITMAP_SIZE;
-    const uint16_t *colours = *(const uint16_t **)(amiga_data_hunk + PALETTE);
-    char path[600];
-    FILE *data, *index;
-    snprintf(path, sizeof path, "%s/pictures.bin", dump_dir);
-    data = fopen(path, "ab");
-    snprintf(path, sizeof path, "%s/pictures-index.jsonl", dump_dir);
-    index = fopen(path, "ab");
-    if (data && index) {
-        fseek(data, 0, SEEK_END);
-        fprintf(index, "{\"poll\": %u, \"offset\": %ld}\n", poll_frames, ftell(data));
-        for (int i = 0; i < 32; i++) { fputc(colours[i] >> 8, data); fputc(colours[i] & 255, data); }
-        for (int plane = 0; plane < 5; plane++)
-            fwrite(*(const uint8_t **)(shown + 8 + 4 * plane), 1, PLANE_BYTES, data);
-    }
-    if (data) fclose(data);
-    if (index) fclose(index);
-}
-
-/* --control: a program at the other end of stdin/stdout plays (tools/route_pilot.py). At every
-   poll frame, after the replayed prefix if there is one, it gets "poll N tick T" and the return
-   addresses of the code that polls, then sends lines: "data" (its size, then the DATA/BSS hunk) and
-   "peek ADDRESS SIZE" are answered with the bytes, "shot FILE" saves the picture, "joy HEX",
-   "fire 0|1" and "key HEX" are this poll frame's inputs, "go" runs on, "quit" ends the run.
-   The inputs go into the --record log like any other, so the run replays without its pilot. */
-static void take_orders(void)
-{
-    char line[600], text[512];
-    unsigned a, b;
-    printf("poll %u tick %u", poll_frames, tick);
-    for (int i = 0; i < 12 && control_chain[i]; i++) printf(" %x", control_chain[i]);
-    putchar('\n');
-    for (fflush(stdout); fgets(line, sizeof line, stdin); fflush(stdout)) {
-        if (!strncmp(line, "go", 2)) return;
-        if (!strncmp(line, "quit", 4)) break;
-        if (!strncmp(line, "data", 4)) {
-            printf("data %u\n", amiga_data_hunk_size);
-            fwrite(amiga_data_hunk, 1, amiga_data_hunk_size, stdout);
-        }
-        else if (sscanf(line, "peek %x %u", &a, &b) == 2) {
-            uint32_t start, size, i = 0;
-            while (m68k_region_info((int)i, &start, &size) && !(a >= start && a - start + b <= size)) i++;
-            if (m68k_region_info((int)i, &start, &size)) fwrite((const void *)(uintptr_t)a, 1, b, stdout);
-            else while (b--) putchar(0);
-        }
-        else if (sscanf(line, "shot %511[^\r\n]", text) == 1) save_shot(text);
-        else if (sscanf(line, "joy %x", &a) == 1) apply_input('j', (uint16_t)a);
-        else if (sscanf(line, "fire %x", &a) == 1) apply_input('f', (uint16_t)a);
-        else if (sscanf(line, "key %x", &a) == 1) apply_input('k', (uint16_t)a);
-    }
-    longjmp(game_exit, 1);
-}
-
-/* The return addresses of the game code that polls: its functions keep frame pointers (-O0). */
-static void note_callers(const uint32_t *frame)
-{
-#ifdef _WIN32
-    const uint32_t *top = ((NT_TIB *)NtCurrentTeb())->StackBase;
-    int n = 0;
-    while (n < 11 && frame + 1 < top && frame[1]) {
-        control_chain[n++] = frame[1];
-        if ((const uint32_t *)(uintptr_t)frame[0] <= frame) break;
-        frame = (const uint32_t *)(uintptr_t)frame[0];
-    }
-    control_chain[n] = 0;
-#endif
-}
-
-/* Called by the game's input poll before it reads the
-   joystick: the first poll of a frame starts a poll frame, which takes that frame's inputs and
-   is a checkpoint - the state as the game is about to read its input. */
-static void frame(void);
-
-void platform_poll(void)
-{
-    int fresh;
-    if (polled_tick == tick) return;
-    fresh = waited || polled_tick + 1 == tick || poll_frames == 0;
-    polled_tick = tick;
-    if (!fresh) return;                             /* the same poll frame continues */
-    waited = 0;
-    if (replay_end && poll_frames >= replay_end && !controlled) longjmp(game_exit, 1);
-    poll_frames++;
-    if (timing_file) {
-        fprintf(timing_file, "%u %u poll", tick, poll_frames);
-        for (int i = 0; i < WORK_KINDS; i++) fprintf(timing_file, " %u", work_done[i]);
-        fputc('\n', timing_file);
-    }
-    if (controlled && poll_frames > replay_end) take_orders();
-    else sample_inputs();
-    if (dump_every && poll_frames >= dump_from && (poll_frames - dump_from) % dump_every == 0) dump_state();
-    if (pictures_every && poll_frames % pictures_every == 0) dump_picture();
-    if (replaying) keys_within('b');                /* taken by a later poll of the same poll frame */
-}
-
-/* Every call of the game's input poll passes here first (port_gen: POLL_PASS, one `site` per
-   call in the source). When a site polls again and no frame has passed since its last poll,
-   the code around it is a loop whose pass did not wait for time (Delay, WaitBOVP):
-   it busy-waits for input (confirm_quit_game until Y or N, pause_game until P, ov07's wait
-   for the fire button's release, the investment menu and trade screen while idle). On the
-   A500 frames pass while such a loop spins and the input handler delivers keys between them;
-   here time passes only when the game waits, so that pass waits one frame. A pass that
-   waited (Delay, WaitBOVP) is unaffected. */
-void platform_input_pass(uint32_t *site)
-{
-    if (controlled) note_callers(__builtin_frame_address(0));
-    if (*site == tick + 1) frame();
-    *site = tick + 1;
-}
-
-/* Screenshots and the end of the run, at tick boundaries. */
-static void checkpoint(void)
-{
-    for (int i = 0; i < shot_count; i++)
-        if (shots[i].tick == tick) save_shot(shots[i].path);
-    if (end_tick && tick >= end_tick) quitting = 1;
-}
-
-/* ---- the game's clock: one tick per PAL frame (313 lines of 227 colour clocks), run on
-   the game thread whenever the game waits for time (Delay, WaitBOVP). A tick runs, in
-   order, what the Amiga did around a frame: Paula plays one frame of sound (its block
-   interrupts run the audio driver), the VBlank servers run (game_frame_tick, colour
-   cycling, the driver's channel update), and the inputs of the new frame are taken. One
-   thread does all of it, so a run is a function of its recorded inputs. ---- */
-/* The picture of a frame, as the beam shows it: taken on the game's clock right after the
-   VBlank servers (the palette as colour cycling left it), while the game waits. The window
-   shows only these; drawing it from the live bitmap at any moment showed half-drawn states -
-   sprites erased before their redraw, a new palette over the old picture. */
-static SDL_Mutex *picture_lock;
-static uint32_t picture[WIDTH * HEIGHT];
-
-static void take_picture(void)
-{
-    static uint32_t pixels[WIDTH * HEIGHT];
-    render(pixels);
-    SDL_LockMutex(picture_lock);
-    memcpy(picture, pixels, sizeof picture);
-    SDL_UnlockMutex(picture_lock);
-}
-
-static void frame(void)
-{
-    if (quitting) longjmp(game_exit, 1);
-    if (replaying) keys_within('l');                /* taken while the game waits, before it empties the ring */
-    paula_frame();
-    if (!forbidden)
-        for (int i = 0; i < 4; i++) {
-            struct Interrupt *server = servers[5][i];
-            if (server && server->is_Code) call_interrupt(server, 0);
-        }
-    if (!headless) take_picture();
-    tick++;
-    checkpoint();
-    if (!headless) {
-        Uint64 due = start_ns + (Uint64)tick * FRAME_NS, now = SDL_GetTicksNS();
-        if (due > now) SDL_DelayPrecise(due - now);
-    }
-}
-
-/* The frames the A500 drew in since its last wait (work_time.c). */
-static void work(void)
-{
-    int frames = platform_work_frames();
-    if (timing_file && frames) fprintf(timing_file, "%u %u work %x\n", tick, poll_frames, frames);
-    while (frames--) frame();
-}
-
-/* Delay(ticks) and WaitBOVP: wait for ticks (at least one) frames. */
-void platform_wait_ticks(int ticks)
-{
-    work();
-    if (timing_file) fprintf(timing_file, "%u %u wait %x\n", tick, poll_frames, ticks);
-    for (int n = ticks > 0 ? ticks : 1; n > 0; n--) frame();
-    waited = 1;
-}
-
-/* WaitBOVP: the end of a loop pass, at the first frame boundary after the pass's drawing. */
-void platform_wait_pass(void)
-{
-    work();
-    if (timing_file) fprintf(timing_file, "%u %u pass 1\n", tick, poll_frames);
-    frame();
-    waited = 1;
-}
-
-/* One pass of a busy-wait on interrupt state (port_gen spin_waits): a frame passes, but the
-   game did not wait for time itself. */
-void platform_spin_frame(void) { work(); frame(); }
-
-/* ---- the game thread ---- */
-extern int16_t _main(int32_t alen, char *aptr);
-
-static int SDLCALL game_thread(void *user)
-{
-    (void)user;
-    start_ns = SDL_GetTicksNS();
-    if (!setjmp(game_exit))
-        _main(0, "");
-    game_done = 1;
-    return 0;
-}
-
-/* A replay log, timed in poll frames: "POLL joy|fire|key HEX" (JOY1DAT, fire 0/1, raw key
-   with bit 7 on release; taken at the first poll of that poll frame), "POLL busy HEX" (a raw
-   key a later poll of the same poll frame took), "POLL late HEX" (one that came while the game
-   waited behind that poll), "POLL seed HEX" (RNG
-   seeds, taken in order), "POLL end"; '#' starts a comment line. --record writes the same. */
-static int load_replay(const char *path)
-{
-    FILE *f = fopen(path, "r");
-    char line[128], word[16];
-    size_t capacity = 0, seed_capacity = 0;
-    if (!f) return -1;
-    while (fgets(line, sizeof line, f)) {
-        unsigned at, value;
-        if (line[0] == '#') continue;
-        if (sscanf(line, "%u %15s %x", &at, word, &value) == 3) {
-            if (!strcmp(word, "seed")) {
-                if (seed_count == seed_capacity) seeds = realloc(seeds, (seed_capacity = seed_capacity * 2 + 16) * sizeof *seeds);
-                seeds[seed_count++] = (uint16_t)value;
-                continue;
-            }
-            if (replay_count == capacity) replay = realloc(replay, (capacity = capacity * 2 + 64) * sizeof *replay);
-            if (strcmp(word, "joy") && strcmp(word, "fire") && strcmp(word, "key") &&
-                strcmp(word, "busy") && strcmp(word, "late")) continue;   /* events */
-            replay[replay_count++] = (struct input){ at, word[0], (uint16_t)value };
-        } else if (sscanf(line, "%u %15s", &at, word) == 2 && !strcmp(word, "end"))
-            replay_end = at;
-    }
-    fclose(f);
-    replaying = 1;
-    return 0;
-}
-
-/* ---- presentation: the bitplanes and colours the loaded View's copper list points at ---- */
-int platform_palette(const struct View *view, uint16_t colours[32]);
-int platform_planes(const struct View *view, const uint8_t *planes[5]);
-
-static void render(uint32_t *pixels)
-{
-    const struct View *view = current_view;
-    const struct BitMap *bm;
-    const uint8_t *planes[5] = { 0 };
-    uint16_t colours[32];
-    uint32_t rgb[32];
-    int depth;
-    if (!view || !view->ViewPort || !view->ViewPort->RasInfo || !(bm = view->ViewPort->RasInfo->BitMap)) {
-        memset(pixels, 0, WIDTH * HEIGHT * 4);
-        return;
-    }
-    /* The game double-buffers by swapping the View's copper list (switch_display_buffer):
-       the list, not the ViewPort's RasInfo, says which bitplanes are on screen. The geometry
-       is the same for both buffers. */
-    depth = platform_planes(view, planes);
-    platform_palette(view, colours);
-    for (int i = 0; i < 32; i++) {
-        uint16_t c = colours[i];
-        rgb[i] = 0xff000000u | (uint32_t)((c >> 8) & 15) * 0x110000u | (uint32_t)((c >> 4) & 15) * 0x1100u | (uint32_t)(c & 15) * 0x11u;
-    }
-    for (int y = 0; y < HEIGHT && y < bm->Rows; y++)
-        for (int x = 0; x < WIDTH && x < bm->BytesPerRow * 8; x++) {
-            int value = 0;
-            for (int p = 0; p < depth; p++)
-                if (planes[p] && (planes[p][y * bm->BytesPerRow + (x >> 3)] & (0x80 >> (x & 7))))
-                    value |= 1 << p;
-            pixels[y * WIDTH + x] = rgb[value];
-        }
 }
 
 /* The 8x8 glyphs: SDL's built-in debug font, rendered once and read back. */
-static void build_font(SDL_Renderer *renderer)
+static void draw_font(SDL_Renderer *renderer, uint8_t glyphs[256][8])
 {
     SDL_Texture *target = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, 8 * 96, 8);
     SDL_Surface *surface;
@@ -632,7 +335,7 @@ static void build_font(SDL_Renderer *renderer)
                     const uint8_t *px = (const uint8_t *)rgba->pixels + y * rgba->pitch + ((c - 32) * 8 + x) * 4;
                     if (px[0] > 127) bits |= (uint8_t)(0x80 >> x);
                 }
-                platform_font8x8[c][y] = bits;
+                glyphs[c][y] = bits;
             }
         SDL_DestroySurface(rgba);
         SDL_DestroySurface(surface);
@@ -641,184 +344,219 @@ static void build_font(SDL_Renderer *renderer)
     SDL_DestroyTexture(target);
 }
 
-/* Keys to the joystick on port 2: arrows move, Space/Ctrl/Enter fire. JOY1DAT encodes
-   right in bit 1, left in bit 9, down as bit 0 ^ bit 1, up as bit 8 ^ bit 9. */
-static int key_up, key_down, key_left, key_right;
-static void update_joystick(void)
+
+/* --wav FILE: the sound is also written to a 48 kHz stereo float WAV file. */
+static SDL_IOStream *wav;
+static Uint32 wav_bytes;
+
+static void wav_header(void)
 {
-    uint16_t v = 0;
-    if (key_right) v |= 0x0002;
-    if (key_left) v |= 0x0200;
-    if (key_down ^ key_right) v |= 0x0001;
-    if (key_up ^ key_left) v |= 0x0100;
-    live_joy = v;
+    Uint8 h[44] = { 'R','I','F','F', 0,0,0,0, 'W','A','V','E', 'f','m','t',' ', 16,0,0,0, 3,0, 2,0,
+                    0,0,0,0, 0,0,0,0, 8,0, 32,0, 'd','a','t','a', 0,0,0,0 };
+    Uint32 riff = 36 + wav_bytes, rate = DUCK_SAMPLE_RATE, bps = rate * 8;
+    memcpy(h + 4, &riff, 4); memcpy(h + 24, &rate, 4); memcpy(h + 28, &bps, 4); memcpy(h + 40, &wav_bytes, 4);
+    SDL_SeekIO(wav, 0, SDL_IO_SEEK_SET);
+    SDL_WriteIO(wav, h, sizeof h);
+    SDL_SeekIO(wav, 0, SDL_IO_SEEK_END);
 }
 
-static int mount_disks(const char *dir)
+static void put_wav(const struct duck_frame *frame)
 {
-    int mounted = 0;
-    int count = 0;
-    char **names = SDL_GlobDirectory(dir, "*.adf", SDL_GLOB_CASEINSENSITIVE, &count);
-    for (int i = 0; names && i < count; i++) {
-        char path[1024];
-        snprintf(path, sizeof path, "%s/%s", dir, names[i]);
-        if (adf_mount(NULL, path) == 0) mounted++;
-    }
-    SDL_free(names);
-    return mounted;
+    if (!wav) return;
+    SDL_WriteIO(wav, frame->samples, frame->sample_count * 8);
+    wav_bytes += (Uint32)frame->sample_count * 8;
 }
 
-/* A key event from SDL, taken by the game thread at its next poll. The arrow keys and the fire
-   keys are the joystick, as a player's joystick is on the Amiga: they do not also reach the
-   game as Amiga keys (it reads both, so a press would arrive twice). Every other key does. */
-static void live_key(const SDL_KeyboardEvent *key, int down)
+/* The game in a window, a frame every 20.03 ms. */
+static void play(struct session *s)
 {
-    uint8_t code = amiga_key(key->scancode);
-    int joystick = 1;
-    SDL_LockMutex(input_lock);
-    switch (key->key) {
-    case SDLK_UP: key_up = down; break;
-    case SDLK_DOWN: key_down = down; break;
-    case SDLK_LEFT: key_left = down; break;
-    case SDLK_RIGHT: key_right = down; break;
-    case SDLK_SPACE: case SDLK_LCTRL: case SDLK_RETURN: live_fire = down; break;
-    default: joystick = 0; break;
+    SDL_AudioSpec spec = { SDL_AUDIO_F32, 2, DUCK_SAMPLE_RATE };
+    SDL_Window *window = SDL_CreateWindow("DuckTales: The Quest for Gold", DUCK_WIDTH * 3, DUCK_HEIGHT * 3 * 6 / 5, SDL_WINDOW_RESIZABLE);
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, NULL);
+    SDL_Texture *screen = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, DUCK_WIDTH, DUCK_HEIGHT);
+    SDL_AudioStream *audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
+    const Uint64 start = SDL_GetTicksNS();
+    const SDL_FRect whole = { 0, 0, DUCK_WIDTH, DUCK_HEIGHT * 6 / 5 };
+    bool quit = false;
+    SDL_SetRenderLogicalPresentation(renderer, DUCK_WIDTH, DUCK_HEIGHT * 6 / 5, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    SDL_SetTextureScaleMode(screen, SDL_SCALEMODE_NEAREST);
+    if (audio) SDL_ResumeAudioStreamDevice(audio);
+    else SDL_Log("audio: %s", SDL_GetError());
+    while (!quit && !s->finished) {
+        struct duck_action actions[32];
+        size_t count = 0;
+        SDL_Event event;
+        void *pixels;
+        int pitch;
+        Uint64 due, now;
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) quit = true;
+            if ((event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) && count < SDL_arraysize(actions))
+                count += live_actions(&actions[count], &event.key);
+        }
+        pass(s, 1, s->replay.end ? NULL : actions, s->replay.end ? 0 : count);
+        if (audio) SDL_PutAudioStreamData(audio, s->now.samples, (int)s->now.sample_count * 8);
+        put_wav(&s->now);
+        if (SDL_LockTexture(screen, NULL, &pixels, &pitch)) {
+            for (int y = 0; y < DUCK_HEIGHT; y++) picture_row(&s->now, y, (uint32_t *)((char *)pixels + y * pitch));
+            SDL_UnlockTexture(screen);
+        }
+        SDL_RenderClear(renderer);
+        SDL_RenderTexture(renderer, screen, NULL, &whole);
+        SDL_RenderPresent(renderer);
+        due = start + (Uint64)(s->now.frame * DUCK_FRAME_SECONDS * 1e9);
+        now = SDL_GetTicksNS();
+        if (due > now) SDL_DelayPrecise(due - now);
     }
-    update_joystick();
-    if (!joystick && !key->repeat && code != 0xFF && ((key_head + 1) & 63) != key_tail) {
-        key_queue[key_head] = (uint8_t)(code | (down ? 0 : 0x80));
-        key_head = (key_head + 1) & 63;
-    }
-    SDL_UnlockMutex(input_lock);
+    if (audio) SDL_DestroyAudioStream(audio);
+    SDL_DestroyTexture(screen);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
 }
+
+static struct session session;
 
 #ifdef _WIN32
 /* A crash of the port: logged with where it happened, and the record log closed with a
    "crash" line, so the session that led to it can be replayed. */
 static LONG WINAPI crashed(EXCEPTION_POINTERS *info)
 {
-    platform_log("CRASH: exception %08lX at %p (tick %u, poll frame %u)",
-                 (unsigned long)info->ExceptionRecord->ExceptionCode, info->ExceptionRecord->ExceptionAddress,
-                 tick, poll_frames);
-    if (record_file) { fprintf(record_file, "%u crash\n", poll_frames); fclose(record_file); record_file = NULL; }
-    paula_stop();
+    struct session *s = &session;
+    if (platform_log_file)
+        fprintf(platform_log_file, "CRASH: exception %08lX at %p (tick %u, poll frame %u)\n",
+                (unsigned long)info->ExceptionRecord->ExceptionCode, info->ExceptionRecord->ExceptionAddress, s->now.frame, s->now.input);
+    if (s->record) { fprintf(s->record, "%u crash\n", s->now.input); fclose(s->record); s->record = NULL; }
+    if (wav) wav_header();
     return EXCEPTION_EXECUTE_HANDLER;
 }
 #endif
 
+static int open_record(struct session *s, const char *path)
+{
+    s->record = fopen(path, "w");
+    if (!s->record) return 0;
+    setvbuf(s->record, NULL, _IONBF, 0);            /* every line on disk at once: a crash keeps it */
+    fputs("# ducktales replay log (poll frames): POLL joy|fire|key|seed HEX, POLL end\n", s->record);
+    return 1;
+}
+
+static int open_dump(struct session *s, char *spec)     /* DIR:FROM:EVERY, input steps */
+{
+    char *every = strrchr(spec, ':'), *from;
+    if (every) *every++ = 0;
+    from = every ? strrchr(spec, ':') : NULL;
+    if (!from) return 0;
+    *from++ = 0;
+    snprintf(s->dump_dir, sizeof s->dump_dir, "%s", spec);
+    s->dump_from = (uint32_t)strtoul(from, NULL, 10);
+    s->dump_every = (uint32_t)strtoul(every, NULL, 10);
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
-    const char *data = ".", *wav_path = NULL;
-    SDL_Window *window = NULL;
-    SDL_Renderer *renderer = NULL;
-    SDL_Texture *screen = NULL;
-    SDL_Thread *game;
-    static uint32_t pixels[WIDTH * HEIGHT];
-    for (int i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
-        else if (!strcmp(argv[i], "--log")) log_file = stderr;
-        else if (!strcmp(argv[i], "--wav") && i + 1 < argc) wav_path = argv[++i];
-        else if (!strcmp(argv[i], "--headless")) headless = 1;
-        else if (!strcmp(argv[i], "--control")) controlled = headless = 1;
-        else if (!strcmp(argv[i], "--strict")) strict = 1;
-        else if (!strcmp(argv[i], "--ticks") && i + 1 < argc) end_tick = (uint32_t)strtoul(argv[++i], NULL, 10);
-        else if (!strcmp(argv[i], "--record") && i + 1 < argc) {
-            record_file = fopen(argv[++i], "w");
-            if (record_file) {
-                setvbuf(record_file, NULL, _IONBF, 0);   /* every line on disk at once: a crash keeps it */
-                fputs("# ducktales replay log (poll frames): POLL joy|fire|key|seed HEX, POLL end\n", record_file);
+    struct session *s = &session;
+    struct duck_proof proof = { 0 };
+    struct duck_config config = { 0 };
+    static uint8_t glyphs[256][8];
+    struct { char path[512]; uint32_t tick; } shots[32];
+    int shot_count = 0, headless = 0, own_font = 0, log = 0, disks = 0;
+    uint32_t end_tick = 0;
+    const char *data = ".", *wrong = NULL;
+    char **images, *paths[8];
+    for (int i = 1; i < argc && !wrong; i++) {
+        const char *option = argv[i];
+        char *value = i + 1 < argc ? argv[i + 1] : NULL;
+        if (!strcmp(option, "--log")) log = 1;
+        else if (!strcmp(option, "--headless")) headless = 1;
+        else if (!strcmp(option, "--control")) s->controlled = headless = 1;
+        else if (!strcmp(option, "--strict")) proof.strict = true;
+        else if (!value) wrong = option;
+        else {
+            i++;
+            if (!strcmp(option, "--data")) data = value;
+            else if (!strcmp(option, "--wav")) wrong = (wav = SDL_IOFromFile(value, "wb")) ? NULL : value;
+            else if (!strcmp(option, "--ticks")) end_tick = (uint32_t)strtoul(value, NULL, 10);
+            else if (!strcmp(option, "--record")) wrong = open_record(s, value) ? NULL : value;
+            else if (!strcmp(option, "--replay")) wrong = load_replay(&s->replay, value) ? NULL : value;
+            else if (!strcmp(option, "--dump")) wrong = open_dump(s, value) ? NULL : "--dump DIR:FROM:EVERY";
+            else if (!strcmp(option, "--pictures")) s->pictures_every = (uint32_t)strtoul(value, NULL, 10);
+            else if (!strcmp(option, "--timing")) wrong = (proof.timing = fopen(value, "w")) ? NULL : value;
+            else if (!strcmp(option, "--paula")) wrong = (proof.paula = fopen(value, "wb")) ? NULL : value;
+            else if (!strcmp(option, "--pace")) proof.pace = value;
+            else if (!strcmp(option, "--hardware")) proof.hardware = value;
+            else if (!strcmp(option, "--font")) {
+                /* 256 8x8 glyphs, one byte a row: the reference machine's topaz (tools/topaz_font.py) */
+                FILE *file = fopen(value, "rb");
+                own_font = file && fread(glyphs, 1, sizeof glyphs, file) == sizeof glyphs;
+                if (file) fclose(file);
+                if (!own_font) wrong = value;
             }
-        } else if (!strcmp(argv[i], "--replay") && i + 1 < argc) {
-            if (load_replay(argv[++i])) { fprintf(stderr, "cannot read %s\n", argv[i]); return 1; }
-        } else if (!strcmp(argv[i], "--dump") && i + 1 < argc) {
-            /* --dump DIR:FROM:EVERY appends state.bin and state-index.jsonl in DIR (poll frames) */
-            char *spec = argv[++i], *every = strrchr(spec, ':'), *from;
-            if (every) { *every++ = 0; from = strrchr(spec, ':'); }
-            if (!every || !from) { fprintf(stderr, "--dump DIR:FROM:EVERY\n"); return 1; }
-            *from++ = 0;
-            snprintf(dump_dir, sizeof dump_dir, "%s", spec);
-            dump_from = (uint32_t)strtoul(from, NULL, 10);
-            dump_every = (uint32_t)strtoul(every, NULL, 10);
-        } else if (!strcmp(argv[i], "--timing") && i + 1 < argc) {
-            timing_file = fopen(argv[++i], "w");
-        } else if (!strcmp(argv[i], "--pictures") && i + 1 < argc) {
-            pictures_every = (uint32_t)strtoul(argv[++i], NULL, 10);     /* with --dump: into its DIR */
-        } else if (!strcmp(argv[i], "--font") && i + 1 < argc) {
-            /* 256 8x8 glyphs, one byte a row: the reference machine's topaz (tools/topaz_font.py) */
-            FILE *file = fopen(argv[++i], "rb");
-            if (!file || fread(platform_font8x8, 1, sizeof platform_font8x8, file) != sizeof platform_font8x8) {
-                fprintf(stderr, "cannot read %s\n", argv[i]); return 1;
-            }
-            fclose(file);
-            own_font = 1;
-        } else if (!strcmp(argv[i], "--shot") && i + 1 < argc && shot_count < 32) {
-            /* --shot FILE.bmp:TICK saves the exact 320x200 picture at that tick */
-            const char *colon = strrchr(argv[++i], ':');
-            if (colon) {
-                snprintf(shots[shot_count].path, sizeof shots[0].path, "%.*s", (int)(colon - argv[i]), argv[i]);
+            else if (!strcmp(option, "--shot") && shot_count < 32 && strrchr(value, ':')) {
+                /* --shot FILE.bmp:TICK saves the exact 320x200 picture at that tick, in rising order */
+                const char *colon = strrchr(value, ':');
+                snprintf(shots[shot_count].path, sizeof shots[0].path, "%.*s", (int)(colon - value), value);
                 shots[shot_count++].tick = (uint32_t)strtoul(colon + 1, NULL, 10);
             }
+            else wrong = option;
         }
     }
-    if (!log_file) log_file = fopen("ducktales.log", "w");
+    if (wrong) { fprintf(stderr, "cannot use %s\n", wrong); return 1; }
+    platform_log_file = log ? stderr : fopen("ducktales.log", "w");
 #ifdef _WIN32
-    if (controlled) { _setmode(_fileno(stdin), _O_BINARY); _setmode(_fileno(stdout), _O_BINARY); }
+    if (s->controlled) { _setmode(_fileno(stdin), _O_BINARY); _setmode(_fileno(stdout), _O_BINARY); }
     SetUnhandledExceptionFilter(crashed);
 #endif
-    if (!SDL_Init(headless ? 0 : SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_AUDIO)) { platform_log("SDL_Init: %s", SDL_GetError()); return 1; }
-    m68k_memory(amiga_data_hunk, amiga_data_hunk_size, 0);
-    asm_tables_init();
-    if (wav_path) paula_record(wav_path);
-    paula_start(!headless);
-    if (mount_disks(data) < 2) {
+    if (!SDL_Init(headless ? 0 : SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_AUDIO)) { fprintf(stderr, "SDL_Init: %s\n", SDL_GetError()); return 1; }
+    if (!own_font) {
+        /* the glyphs come from a software renderer: identical with and without a window */
+        SDL_Surface *canvas = SDL_CreateSurface(8 * 96, 8, SDL_PIXELFORMAT_RGBA32);
+        SDL_Renderer *software = SDL_CreateSoftwareRenderer(canvas);
+        draw_font(software, glyphs);
+        SDL_DestroyRenderer(software);
+        SDL_DestroySurface(canvas);
+    }
+    images = SDL_GlobDirectory(data, "*.adf", SDL_GLOB_CASEINSENSITIVE, &disks);
+    if (disks > 8) disks = 8;
+    for (int i = 0; i < disks; i++) SDL_asprintf(&paths[i], "%s/%s", data, images[i]);
+    SDL_free(images);
+
+    config.disks = (const char *const *)paths;
+    config.disk_count = (size_t)disks;
+    config.font = glyphs;
+    config.chance = (uint16_t)(s->controlled ? 0 : SDL_GetTicksNS() >> 10);
+    config.picture = !headless || shot_count || s->controlled;
+    config.sound = !headless || wav;
+    if (wav) wav_header();
+    config.stop_at_input = s->replay.end || s->controlled || s->dump_every;
+    s->run = duck_run_create(&config);
+    if (!s->run) {
         if (headless) fprintf(stderr, "no disk images in %s\n", data);
         else SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "DuckTales",
             "Put the two DuckTales disk images (*.adf) next to the program, or use --data DIR.", NULL);
         return 1;
     }
-    dos_init();
-    if (!own_font) {
-        /* the glyphs come from a software renderer: identical with and without a window */
-        SDL_Surface *canvas = SDL_CreateSurface(8 * 96, 8, SDL_PIXELFORMAT_RGBA32);
-        SDL_Renderer *software = SDL_CreateSoftwareRenderer(canvas);
-        build_font(software);
-        SDL_DestroyRenderer(software);
-        SDL_DestroySurface(canvas);
+    proof.seeds = s->replay.seeds;
+    proof.seed_count = s->replay.seed_count;
+    proof.callers = s->controlled;
+    if ((proof.strict || proof.seed_count || proof.callers || proof.paula || proof.timing || proof.pace)
+            && !duck_run_prove(s->run, &proof)) {
+        fprintf(stderr, "cannot read %s\n", proof.hardware ? proof.hardware : proof.pace); return 1;
     }
-    input_lock = SDL_CreateMutex();
-    picture_lock = SDL_CreateMutex();
-    if (!headless) {
-        window = SDL_CreateWindow("DuckTales: The Quest for Gold", WIDTH * 3, HEIGHT * 3 * 6 / 5, SDL_WINDOW_RESIZABLE);
-        renderer = SDL_CreateRenderer(window, NULL);
-        SDL_SetRenderLogicalPresentation(renderer, WIDTH, HEIGHT * 6 / 5, SDL_LOGICAL_PRESENTATION_LETTERBOX);
-        screen = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
-        SDL_SetTextureScaleMode(screen, SDL_SCALEMODE_NEAREST);
-    }
-    game = SDL_CreateThread(game_thread, "game", NULL);
-
-    while (!headless && !game_done) {
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) quitting = 1;
-            if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP)
-                live_key(&event.key, event.type == SDL_EVENT_KEY_DOWN);
+    if (!headless)
+        play(s);
+    else
+        for (int shot = 0; !s->finished && !(end_tick && s->now.frame >= end_tick); put_wav(&s->now)) {
+            uint32_t frames = wav ? 1 : end_tick ? end_tick - s->now.frame : 1u << 20;
+            while (shot < shot_count && shots[shot].tick <= s->now.frame) shot++;
+            if (shot < shot_count && shots[shot].tick - s->now.frame < frames) frames = shots[shot].tick - s->now.frame;
+            pass(s, frames, NULL, 0);
+            if (shot < shot_count && shots[shot].tick == s->now.frame) save_shot(&s->now, shots[shot].path);
         }
-        SDL_LockMutex(picture_lock);
-        memcpy(pixels, picture, sizeof pixels);
-        SDL_UnlockMutex(picture_lock);
-        SDL_UpdateTexture(screen, NULL, pixels, WIDTH * 4);
-        SDL_RenderClear(renderer);
-        {
-            SDL_FRect dst = { 0, 0, WIDTH, HEIGHT * 6 / 5 };
-            SDL_RenderTexture(renderer, screen, NULL, &dst);
-        }
-        SDL_RenderPresent(renderer);
-        SDL_Delay(16);
-    }
-    SDL_WaitThread(game, NULL);
-    if (record_file) { fprintf(record_file, "%u end\n", poll_frames); fclose(record_file); }
-    if (timing_file) fclose(timing_file);
-    paula_stop();
+    if (s->now.status == DUCK_FAILED) s->failed = 1;
+    if (s->record) { fprintf(s->record, "%u end\n", s->replay.end && s->now.input > s->replay.end ? s->replay.end : s->now.input); fclose(s->record); }
+    duck_run_destroy(s->run);
+    if (wav) { wav_header(); SDL_CloseIO(wav); }
     SDL_Quit();
-    return failed ? 3 : 0;
+    return s->failed ? 3 : 0;
 }

@@ -1,10 +1,10 @@
 /* ov09_F_28A0 (fleet v3; two locals without references occupy the original frame). */
 extern int draw_masked_sprite();
-extern int G_h01_3ACA; extern int G_h01_3B00; extern int G_h01_3B36;
-extern int G_h01_3B6C; extern int G_h01_3BA2; extern int G_h01_3BD8;
-extern int G_h01_3C0E; extern int G_h01_3C44; extern int G_h01_3C7A;
-extern int G_h01_3CB0; extern int G_h01_3CE6; extern int G_h01_3D1C;
-extern int G_h01_3D52;
+extern int photo_foreground_1_sprite; extern int photo_foreground_2_sprite; extern int photo_foreground_3_sprite;
+extern int photo_foreground_4_sprite; extern int photo_foreground_5_sprite; extern int photo_foreground_6_sprite;
+extern int photo_foreground_7_sprite; extern int photo_foreground_8_sprite; extern int photo_foreground_9_sprite;
+extern int photo_foreground_10_sprite; extern int photo_foreground_11_sprite; extern int photo_foreground_12_sprite;
+extern int photo_foreground_13_sprite;
 
 recovered(a) char a;
 {
@@ -12,41 +12,41 @@ recovered(a) char a;
     long lb;
     switch (a) {
     case 1:
-        draw_masked_sprite(&G_h01_3ACA);
+        draw_masked_sprite(&photo_foreground_1_sprite);
         break;
     case 2:
-        draw_masked_sprite(&G_h01_3B00);
+        draw_masked_sprite(&photo_foreground_2_sprite);
         break;
     case 4:
-        draw_masked_sprite(&G_h01_3B6C);
+        draw_masked_sprite(&photo_foreground_4_sprite);
     case 3:
-        draw_masked_sprite(&G_h01_3B36);
+        draw_masked_sprite(&photo_foreground_3_sprite);
         break;
     case 5:
-        draw_masked_sprite(&G_h01_3BA2);
+        draw_masked_sprite(&photo_foreground_5_sprite);
     case 7:
-        draw_masked_sprite(&G_h01_3C0E);
+        draw_masked_sprite(&photo_foreground_7_sprite);
         break;
     case 6:
-        draw_masked_sprite(&G_h01_3BD8);
+        draw_masked_sprite(&photo_foreground_6_sprite);
         break;
     case 8:
-        draw_masked_sprite(&G_h01_3C44);
-        draw_masked_sprite(&G_h01_3C0E);
+        draw_masked_sprite(&photo_foreground_8_sprite);
+        draw_masked_sprite(&photo_foreground_7_sprite);
         break;
     case 9:
-        draw_masked_sprite(&G_h01_3C7A);
+        draw_masked_sprite(&photo_foreground_9_sprite);
     case 11:
-        draw_masked_sprite(&G_h01_3CE6);
+        draw_masked_sprite(&photo_foreground_11_sprite);
         break;
     case 10:
-        draw_masked_sprite(&G_h01_3CB0);
+        draw_masked_sprite(&photo_foreground_10_sprite);
         break;
     case 12:
-        draw_masked_sprite(&G_h01_3D1C);
+        draw_masked_sprite(&photo_foreground_12_sprite);
         break;
     case 13:
-        draw_masked_sprite(&G_h01_3D52);
+        draw_masked_sprite(&photo_foreground_13_sprite);
         break;
     default:
         break;

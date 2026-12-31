@@ -58,6 +58,18 @@ class CuratedEntryTests(unittest.TestCase):
    else:
     c=self.fixture(R+lit,(0,));row=dict(id='ov03_F_0008',hunk=3,start=8,end=22,contribution_end=24,predecessor='ov03_F_0000',next_entry=None,justification='Own contiguous referenced terminal literal tail.')
    self.write(c,[row]);self.assertEqual(len(entries.validate(c,self.root)),1)
+ def test_data_behind_the_routine_needs_a_relocated_address(self):
+  table=bytes.fromhex('8502')*6
+  def case(relocations):
+   c=self.fixture(R*2+table,(0,));c.model['relocations']=relocations
+   rows=self.rows();rows[0]['next_entry']='DATA';self.write(c,rows)
+   (self.root/entries.INPUT).replace(self.root/entries.BEFORE_DATA);return c
+  site=lambda at,target:dict(source_hunk=3,source_offset=at,target_hunk=3,addend_raw=target)
+  self.assertEqual(len(entries.validate(case([site(20,16)]),self.root)),1)
+  c=case([site(20,16)]);(self.root/entries.BEFORE_DATA).replace(self.root/entries.INPUT)     # the wrong file
+  with self.assertRaises(FormatError):entries.validate(c,self.root)
+  for relocations in ([],[site(20,18)],[site(4,16)]):      # none, another place, an address inside a routine
+   with self.subTest(relocations=relocations),self.assertRaises(FormatError):entries.validate(case(relocations),self.root)
  def test_identity_and_changed_game(self):
   c=self.fixture();rows=self.rows();self.write(c,rows);a=entries.identity(self.root);rows[0]['justification']+=' Review.';self.write(c,rows);self.assertNotEqual(a,entries.identity(self.root));c.blob+=b'x'
   with self.assertRaises(FormatError):entries.validate(c,self.root)

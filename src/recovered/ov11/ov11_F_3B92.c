@@ -22,8 +22,8 @@ extern int point_inside_rectangle();
 extern int jg_set_event_draw_state();
 extern void draw_masked_sprite();
 extern struct Event jg_event_records[1];
-extern struct Sprite *G_h01_9F66;
-extern struct Sprite *G_h01_9F8A;
+extern struct Sprite *jg_hippo_sprite;
+extern struct Sprite *jg_water_effect_sprite;
 extern int G_h01_7A92;
 extern int jg_camera_x;
 extern int G_h01_A152;
@@ -55,18 +55,18 @@ recovered()
         if (event->count1c > 0 && event->value12 < event->value14) {
             switch (event->kind) {
             case 18:
-                G_h01_9F66->value34 = ((unsigned char *)&event->value12)[1] + 0;
-                G_h01_9F66->x = screen_x - jg_camera_x;
-                G_h01_9F66->y = screen_y;
-                if (G_h01_9F66->x < 320)
-                    draw_masked_sprite(G_h01_9F66);
+                jg_hippo_sprite->value34 = ((unsigned char *)&event->value12)[1] + 0;
+                jg_hippo_sprite->x = screen_x - jg_camera_x;
+                jg_hippo_sprite->y = screen_y;
+                if (jg_hippo_sprite->x < 320)
+                    draw_masked_sprite(jg_hippo_sprite);
                 break;
             case 17:
-                G_h01_9F8A->value34 = ((unsigned char *)&event->value12)[1] + 0;
-                G_h01_9F8A->x = screen_x - jg_camera_x;
-                G_h01_9F8A->y = screen_y;
-                if (G_h01_9F8A->x < 320)
-                    draw_masked_sprite(G_h01_9F8A);
+                jg_water_effect_sprite->value34 = ((unsigned char *)&event->value12)[1] + 0;
+                jg_water_effect_sprite->x = screen_x - jg_camera_x;
+                jg_water_effect_sprite->y = screen_y;
+                if (jg_water_effect_sprite->x < 320)
+                    draw_masked_sprite(jg_water_effect_sprite);
                 break;
             }
             --event->count1c;

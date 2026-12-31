@@ -1,24 +1,24 @@
 /* Direct reconstruction candidate for ov11_F_23F4. */
-extern int G_h01_9FCC;
-extern int G_h01_9FAA;
-extern int G_h01_9FAC;
-extern int G_h01_9FC0;
-extern int G_h01_9FC2;
-extern int G_h01_9FC4;
-extern int G_h01_9FC6;
-extern int G_h01_9FC8;
-extern int G_h01_9FCA;
+extern int jg_bird_state;
+extern int jg_bird_animation;
+extern int jg_bird_animation_y;
+extern int jg_bird_x;
+extern int jg_bird_y;
+extern int jg_bird_previous_x;
+extern int jg_bird_previous_y;
+extern int jg_bird_erase_x;
+extern int jg_bird_erase_y;
 extern int jg_advance_scheduled_sprite_motion();
 
 recovered()
 {
-    if (G_h01_9FCC) {
-        G_h01_9FAA = G_h01_9FC0;
-        G_h01_9FAC = G_h01_9FC2;
-        jg_advance_scheduled_sprite_motion(&G_h01_9FAA);
+    if (jg_bird_state) {
+        jg_bird_animation = jg_bird_x;
+        jg_bird_animation_y = jg_bird_y;
+        jg_advance_scheduled_sprite_motion(&jg_bird_animation);
     }
-    G_h01_9FC8 = G_h01_9FC4;
-    G_h01_9FCA = G_h01_9FC6;
-    G_h01_9FC4 = G_h01_9FC0;
-    G_h01_9FC6 = G_h01_9FC2;
+    jg_bird_erase_x = jg_bird_previous_x;
+    jg_bird_erase_y = jg_bird_previous_y;
+    jg_bird_previous_x = jg_bird_x;
+    jg_bird_previous_y = jg_bird_y;
 }

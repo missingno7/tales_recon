@@ -50,13 +50,19 @@ frame that read or issued them, written by `tools/game_boot.py` from the origina
 ```powershell
 python tools/route_check.py                     # the port on every route: sounds, and state and pictures where the dumps are
 python tools/route_check.py --record NAME       # the original first: dumps into build/trace/original-NAME
+python tools/paula_check.py                     # every write to the sound hardware in every frame, at the original's pace
 python tools/route_timing.py                    # frames of the original and the port, pass by pass
 python tools/route_coverage.py --missing        # which functions and blocks the routes run
 ```
 
+`NAME.hardware` next to a route holds the chance events its sound comparison needs
+([Paula](sdl3-port.md#paula-every-write-in-every-frame)). The register logs of the original are in
+`build/trace/paula-NAME/paula.log`; `tools/game_boot.py run --original --replay NAME.poll --paula` makes one.
+
 `--record` repeats joystick and fire exactly. Keys it cannot: the log holds what arrived in the
-game's ring, after the serial line and the repeat of input.device, so `office-keys` stays a
-recording to compare with, not one to record again.
+game's ring, after the serial line and the repeat of input.device, so `office-keys` and
+`quit-by-keys` stay recordings to compare with. For `office-keys` an input that gives the same log again
+was found by hand; for `quit-by-keys` six inputs were tried on 2026-12-31 and each lost a key's release, so it has no register log.
 
 `--warp` lets WinUAE run a route about three times faster. It changes nothing in the emulated
 machine: 30,000 frames gave the same dumps, events and logs with and without it. `--pictures N`

@@ -1,10 +1,24 @@
 # Current state and next work — 2026-12-31
 
-The deliverable is readable game source with trustworthy behavior. Exact
-matching is the preferred verification technique. Keep matched source in
-`src/` and platform changes in `port/` and `tools/port_gen.py`. The Amiga
-verification build and [SDL3 compatibility port](../port/README.md) both run.
-The port still uses the Amiga data model and simulated devices.
+**Done.** On 21 recorded routes the port has the original's state, pictures and sound commands, and
+on 20 of them its writes to the sound hardware are equal *given 232 chance events that were fitted to the
+original's own log*, but for three writes of 1,350,602: 41 of the events are of kinds a measurement
+supports (31 late, 8 start, 2 kept), 191 are not (177 lost, 12 sound, 2 half). So the sound proves less
+than the rest: [how the events were found and what was measured](sdl3-port.md#paula-every-write-in-every-frame).
+The routes contain a won and a lost contest, both endings and every location game. The matched source
+is in `src/`, the platform in `port/`.
+
+**Open.** 1,299 bytes of the executable's code and 2,299 of its data are not explained by source
+([list](#what-is-not-recovered)). None of them is read on any route. Many names, constants and
+files in `src/` still show addresses. 12 per cent of the code's blocks have not run on a route.
+
+**Check it.** `python tools/route_check.py` compares the port with the original on every route,
+`python tools/paula_check.py` compares the sound hardware, and the [validation](#worker-loop)
+commands prove the source against the executable.
+
+**Order of work** (owner's decision, 2026-12-31): finish and clean this reconstruction first. The
+native game is not built here. It gets its own repository, `tales_definitive`, when the work on it
+begins, and [native-ready.md](native-ready.md) is what it starts from.
 
 ## Target and references
 
@@ -23,63 +37,71 @@ separates the following CODE hunk categories.
 
 | Proof or classification | Bytes |
 |---|---:|
-| Exact C | 149,934 |
+| Exact C | 149,964 |
 | Recovered ASM | 48 |
 | Reconstructed ASM | 2,794 |
 | Behavioral C, byte-return limitation at 411E and ov14 0412/04A8/0540 | 602 |
 | Typed CODE data | 9,327 |
 | Compiler-owned data and classified padding | 4,800 |
-| Pinned runtime | 5,444 |
-| Unresolved | 1,419 |
+| Pinned runtime | 5,534 |
+| Unresolved | 1,299 |
 
-Of the unresolved bytes, 1,409 are resident and ten are terminal gaps in
-ov06, ov10, ov11, ov13 and ov14. DATA accounts for 9,069 typed, 588 runtime
-and 2,299 raw bytes. The two unresolved amounts total 3,718 initialized bytes.
-Structural file debt (6,680 bytes) and the 34,092-byte zero-fill tail are
-separate. Raw bytes are accounting only. Never copy them into the build.
+DATA accounts for 9,069 typed, 588 runtime and 2,299 raw bytes. Structural file debt (6,680 bytes)
+and the 34,092-byte zero-fill tail are separate. Raw bytes are accounting only. Never copy them
+into the build.
 
-* **RNG.** `resident_F_463E` is the remaining closed-CFG candidate.
-  Its 56 bytes remain unresolved by decision. The [candidate](../evidence/blockers/resident_F_463E.c)
-  still differs in one XOR operand orientation. All 65,536 input states gave
-  the same low D0 word and stored next state in the original and host C.
-  See [execution limits](game/audio-and-input.md). Reopen exact work only
-  with a new code-generation hypothesis.
-* **Audio.** The four channel IRQs, 57D2 and 701A/702E have reconstructed
-  assembly proofs. 5FC8, 6000 and 60BC have typed providers. 6A8E remains
-  unrooted. Find a real consumer before attempting that span. Keep the four
-  byte-return routines behavioral until an independent compiler or ABI lead
-  changes the experiment. [Blockers](blockers.json) retain the failed trials.
-* **Readability.** The [name registry](../recovery/names.json) contains 379
-  functions including OS/runtime entries and 265 globals. The pass of
-  2026-12-31 added 21 functions and 25 globals along the played routes.
-  Use `tools/rename.py` with a one-line local use per name. The data model
-  has 160 whole sprite records and several game tables in place of 574
-  cells inside them; the 15 entries left unknown are views into a larger
-  record or tables without a proven length. Keep unproven fields mechanical. Many
-  per-function files still define `recovered()`. Consolidate only with
-  positive object evidence, following [the map module](../src/map/map.c).
+### What is not recovered
+
+| Bytes | Where | What it is, and why it stays |
+|---:|---|---|
+| 884 | 806C-83E0 | Stream and heap members of the Aztec library: `aputc`, `putc`, `fclose`, `flsh_`, `newstream`, `getbuff`, `malloc`. Library, not game. `aputc`, `getbuff` and `malloc` equal the 3.6a library but for their operands, and `malloc` calls a private `Free` nothing else proves. `putc.o` differs in one pointer subtraction for every option of the 3.6a compiler. The game used the library of another Manx release |
+| 56 | 463E | `next_random_number`. The candidate differs in the operand order of one XOR; its results agree for all 65,536 states |
+| 67 | 6FD7-701A | Data in front of the last driver routine that nothing addresses |
+| 82 | 19F7, 6536, 6589, 6A86 | Pieces of scores no path through any score reaches |
+| 28 | 558A, 57C0 | Two routines of the driver nobody calls: enable the sound interrupts, and a shorter VBlank server |
+| 26 | 5CC2, 5D74, 5D80 | Ends of driver commands no command value selects |
+| 18 | 703C-704E | An assembly routine nobody calls |
+| 24 | 0000-0018 | The start header the Manx linker writes |
+| 114 | 52 gaps of 1 to 15 bytes | Zeros between tables, scores and at the end of ov06, ov10, ov11, ov13 and ov14: padding or silent data, and nothing tells which |
+
+The raw DATA has its own list, [unrecovered_data.json](../recovery/unrecovered_data.json), with a
+reason for each of its 119 spans (`python tools/unrecovered_data.py`). The port has zero in them,
+its build stops when the list and the source disagree, and a run stops at a read of one. No route
+reads any.
+
+* **RNG.** Reopen exact work on `next_random_number` only with a new code-generation hypothesis.
+  The [candidate](../evidence/blockers/resident_F_463E.c) and its [limits](game/audio-and-input.md)
+  are recorded.
+* **Byte returns.** Keep the four routines behavioral until an independent compiler or ABI lead
+  changes the experiment. The stream library points the same way: a Manx release between 3.6a and
+  5.0 that is not among the references. [Blockers](blockers.json) retain the failed trials.
+* **Readability.** The [name registry](../recovery/names.json) contains 386 functions including
+  OS and runtime entries and 1,295 globals. Every sprite record is named after its picture in the
+  game's archives. 399 globals used outside the data files still have addresses for names, about a
+  hundred of them in the start and exit code. Use `tools/rename.py` with a one-line local use per
+  name. Keep unproven fields mechanical. Many per-function files still define `recovered()`.
+  Consolidate only with positive object evidence, following [the map module](../src/map/map.c).
 
 ## Verification and priorities
 
 [A — behavior, B — recovery support, C — historical reproduction](VISION.md)
-are independent. Keep category C off the critical path. The current [route
-results](sdl3-port.md#replay-checkpoint-2026-12-31) use WinUAE recordings of
-the locked game, among them a won and a lost contest, both endings and every
-location game. State, pictures and sound commands agree. Run
-`python tools/route_check.py` after every change of the port or the generator.
+are independent. Keep category C off the critical path. The [route
+results](sdl3-port.md#replay-checkpoint-2026-12-31) use WinUAE recordings of the locked game. Run
+`python tools/route_check.py` after every change of the port or the generator, and
+`python tools/paula_check.py` after a change of the sound.
 
-1. **Sound (A).** The sound commands and the length of every sound the game
-   waits for agree ([channel 0](sdl3-port.md#work-time-loops-paced-by-the-a500s-speed)).
-   The mixed output has not been compared. Record Paula's register writes of
-   the original next to the port's, one frame at a time.
+1. <a name="paula"></a>**Sound (A).** [Paula's registers](sdl3-port.md#paula-every-write-in-every-frame)
+   are equal given the fitted events, but for three writes that come one to four frames later in the
+   original. Why is open. `paula_check.py` reports them as differences, so it fails for
+   `contest-lost` and `contest-won`. `quit-by-keys` has no register log, and an Amiga's audible output
+   has not been compared. No more work is planned here.
 2. **The rest of the code (A).** `python tools/route_coverage.py --missing`
    lists the functions and blocks no route has run. Extend the routes there,
    with `tools/route_pilot.py` to find the inputs. 258 of 288 functions and
    88 per cent of the blocks have run. The rest of the game proper is rare
    cases of the jungle's actors, the photographs and the mountains, and the
    untouched opening.
-3. **Native preparation (A).** [native-ready.md](native-ready.md) sorts each
-   module into rule and hardware. The computation of the 68000 is not in the
+3. **Speed (A).** The computation of the 68000 is not in the
    [work time](sdl3-port.md#work-time-loops-paced-by-the-a500s-speed); the port
    runs 1 to 8 per cent fast. Loading is not modelled on purpose.
 4. **Build history (B/C).** Keep the known layout constraints in the build

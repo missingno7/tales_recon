@@ -46,8 +46,7 @@ def test_units_needing_a_port_version_are_reported():
 def test_materialization_carries_only_the_symbol_aliases(tmp_path):
     (tmp_path / 'LINK_MATERIALIZATION').mkdir()
     (tmp_path / 'LINK_MATERIALIZATION/data_aliases.asm').write_text('\tpublic __cln\n__cln equ _G_h01_0012\n')
-    out = port_gen.translate_materialization(tmp_path)
-    assert '\t.set __cln, _G_h01_0012' in out and '.space' not in out
+    assert port_gen.materialization_aliases(tmp_path) == [('_cln', 'G_h01_0012')]
 
 
 def test_data_hunk_places_providers_and_reservations_at_their_offsets(tmp_path):
@@ -68,10 +67,11 @@ def test_data_hunk_places_providers_and_reservations_at_their_offsets(tmp_path):
         'struct T G_h01_0010 = {7};\nshort *G_h01_0012 = &G_h01_0020;\n')
     (guest / 'LINK_ONLY_STUBS/measured_reservations.asm').write_text('\tpublic _G_h01_0020\n\tbss _G_h01_0020,4\n')
     plan = [dict(kind='c', object='obj_data_resident_data_0010.o', source='tu/data_resident_data_0010.c')]
-    out = port_gen.generate_data_hunk(plan, guest, root)
+    out, cells = port_gen.generate_data_hunk(plan, guest, root)
     assert 'gap_0000[16]' in out and 'gap_0016[10]' in out and 'uint8_t m_0020[4];' in out
     assert 'struct T_resident_data_0010 v;' in out and '.m_0012 = { .v = HUNK(0x0020) }' in out
-    assert '.set _G_h01_0012, _amiga_data_hunk+0x12' in out
+    assert cells == {'G_h01_0010': 0x10, 'G_h01_0012': 0x12, 'G_h01_0020': 0x20}
+    assert 'void data_hunk_init(void *hunk)' in out          # a function: every run fills its own memory
     assert '_Static_assert(offsetof(struct amiga_data_hunk, m_0012) == 0x12' in out
 
 
@@ -167,8 +167,9 @@ def test_every_input_poll_call_passes_the_busy_wait_hook_and_declarations_stay()
     out, count = port_gen.input_polls(text)
     assert count == 3
     assert out.startswith('extern int F_h00_4376();\nint\nF_h00_4376()\n{')
-    assert 'key = POLL_PASS(F_h00_4376());' in out and '    POLL_PASS(F_h00_4376());' in out
-    assert 'while ((POLL_PASS(F_h00_4376()) & 0x80) == 0x80) ;' in out
+    assert 'key = POLL_PASS(0, F_h00_4376());' in out and '    POLL_PASS(1, F_h00_4376());' in out
+    assert 'while ((POLL_PASS(2, F_h00_4376()) & 0x80) == 0x80) ;' in out
+    assert port_gen.input_polls('f()\n{\n    F_h00_4376();\n}\n', 7)[0].count('POLL_PASS(7, ') == 1
 
 
 def test_staged_view_is_scoped_to_its_source_and_requires_one_code_use():

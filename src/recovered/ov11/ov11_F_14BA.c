@@ -12,10 +12,10 @@ extern int jg_player_column;
 extern int jg_player_row;
 extern int jg_player_x;
 extern int jg_player_y;
-extern int G_h01_94C2;
-extern int G_h01_94C4;
-extern int G_h01_94C6;
-extern int G_h01_94C8;
+extern int jg_player_erase_x;
+extern int jg_player_erase_y;
+extern int jg_player_previous_x;
+extern int jg_player_previous_y;
 extern int jg_ridden_event_index;
 extern int jg_ridden_platform_index;
 extern int jg_held_vine_index;
@@ -66,9 +66,9 @@ int flag;
     jg_find_initial_occupied_cell(&jg_player_column, &jg_player_row);
     jg_player_x = jg_player_column * 53 + 8;
     jg_player_y = (jg_player_row << 5) + 16;
-    G_h01_94C2 = G_h01_94C6 = jg_player_x - (jg_player_faces_right ? 16 : 0);
-    G_h01_94C8 = jg_player_y;
-    G_h01_94C4 = jg_player_y;
+    jg_player_erase_x = jg_player_previous_x = jg_player_x - (jg_player_faces_right ? 16 : 0);
+    jg_player_previous_y = jg_player_y;
+    jg_player_erase_y = jg_player_y;
     jg_select_player_animation(jg_player_state);
 }
 

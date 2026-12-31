@@ -27,38 +27,38 @@ extern char current_location;
 extern char matter_transmitter_unlocked;
 extern long total_money;
 extern char bombastium_location_index;
-extern char *G_h01_5370;
-extern struct Pair G_h01_A768;
+extern char *screen_foreground_pen;
+extern struct Pair map_target_cursor_sprite;
 extern int map_nearest_location_index;
-extern int G_h01_4442;
-extern int G_h01_4444;
-extern int G_h01_44B0;
-extern int G_h01_447A;
-extern int G_h01_43D8;
-extern int G_h01_440E;
-extern int G_h01_44E6;
-extern int G_h01_4480;
-extern int G_h01_4482;
-extern int G_h01_4488;
-extern int G_h01_44B6;
-extern int G_h01_44B8;
-extern int G_h01_44BE;
-extern int G_h01_444A;
-extern int G_h01_444C;
-extern int G_h01_4452;
-extern int G_h01_43DE;
-extern int G_h01_43E0;
-extern int G_h01_43E6;
-extern int G_h01_4414;
-extern int G_h01_4416;
-extern int G_h01_441C;
-extern int G_h01_A770;
-extern int G_h01_A772;
-extern int G_h01_A778;
-extern int G_h01_44EC;
-extern int G_h01_44EE;
-extern int G_h01_44F4;
-extern char G_h01_5E5E;
+extern int map_office_emblem_sprite;
+extern int map_office_emblem_sprite_y;
+extern int map_money_panel_sprite_y;
+extern int map_day_calendar_sprite_y;
+extern int map_option_world_sprite_y;
+extern int map_option_plane_sprite_y;
+extern int map_option_transmitter_sprite_y;
+extern int map_day_calendar_sprite_bitmap_bytes_per_row;
+extern int map_day_calendar_sprite_bitmap_rows;
+extern int map_day_calendar_sprite_planes;
+extern int map_money_panel_sprite_bitmap_bytes_per_row;
+extern int map_money_panel_sprite_bitmap_rows;
+extern int map_money_panel_sprite_planes;
+extern int map_office_emblem_sprite_bitmap_bytes_per_row;
+extern int map_office_emblem_sprite_bitmap_rows;
+extern int map_office_emblem_sprite_planes;
+extern int map_option_world_sprite_bitmap_bytes_per_row;
+extern int map_option_world_sprite_bitmap_rows;
+extern int map_option_world_sprite_planes;
+extern int map_option_plane_sprite_bitmap_bytes_per_row;
+extern int map_option_plane_sprite_bitmap_rows;
+extern int map_option_plane_sprite_planes;
+extern int map_target_cursor_sprite_bitmap_bytes_per_row;
+extern int map_target_cursor_sprite_bitmap_rows;
+extern int map_target_cursor_sprite_planes;
+extern int map_option_transmitter_sprite_bitmap_bytes_per_row;
+extern int map_option_transmitter_sprite_bitmap_rows;
+extern int map_option_transmitter_sprite_planes;
+extern char unread_scene_flag;
 extern char matter_transmitter_selected;
 extern char G_h01_451B;
 extern int map_input_action;
@@ -120,11 +120,11 @@ char *flag;
         char reserved[8];
     };
     extern struct PointRef map_location_table[36];
-    extern int G_h01_44AE;
-    extern int G_h01_4478;
-    extern int G_h01_43D6;
-    extern int G_h01_440C;
-    extern int G_h01_44E4;
+    extern int map_money_panel_sprite;
+    extern int map_day_calendar_sprite;
+    extern int map_option_world_sprite;
+    extern int map_option_plane_sprite;
+    extern int map_option_transmitter_sprite;
 
     struct PointRef *ent;
     int x, y, xs, ys, i, k;
@@ -150,26 +150,26 @@ char *flag;
     else
         LoadIT(0x15, archive_image_bitmap);
     h = LoadIT(0x16, h);
-    LoadIT(0x18, &G_h01_4442);
-    G_h01_4442 = 0x16;
-    G_h01_4444 = 0x73;
-    LoadIT(0x17, &G_h01_44AE);
-    G_h01_44AE = 0x28;
-    G_h01_44B0 = 0xac;
-    LoadIT(0x19, &G_h01_4478);
-    G_h01_4478 = 8;
-    G_h01_447A = 0xaf;
-    LoadIT(0x1a, &G_h01_43D6);
-    G_h01_43D6 = 0xc0;
-    G_h01_43D8 = 0xaa;
-    LoadIT(0x1b, &G_h01_440C);
-    G_h01_440C = 0xf8;
-    G_h01_440E = 0xae;
-    LoadIT(0x1c, &G_h01_A768);
+    LoadIT(0x18, &map_office_emblem_sprite);
+    map_office_emblem_sprite = 0x16;
+    map_office_emblem_sprite_y = 0x73;
+    LoadIT(0x17, &map_money_panel_sprite);
+    map_money_panel_sprite = 0x28;
+    map_money_panel_sprite_y = 0xac;
+    LoadIT(0x19, &map_day_calendar_sprite);
+    map_day_calendar_sprite = 8;
+    map_day_calendar_sprite_y = 0xaf;
+    LoadIT(0x1a, &map_option_world_sprite);
+    map_option_world_sprite = 0xc0;
+    map_option_world_sprite_y = 0xaa;
+    LoadIT(0x1b, &map_option_plane_sprite);
+    map_option_plane_sprite = 0xf8;
+    map_option_plane_sprite_y = 0xae;
+    LoadIT(0x1c, &map_target_cursor_sprite);
     if (matter_transmitter_unlocked && p1) {
-        LoadIT(0x1d, &G_h01_44E4);
-        G_h01_44E4 = 0x119;
-        G_h01_44E6 = 0xaa;
+        LoadIT(0x1d, &map_option_transmitter_sprite);
+        map_option_transmitter_sprite = 0x119;
+        map_option_transmitter_sprite_y = 0xaa;
     }
     if (current_location == 0x23) {
         x = 0x2e;
@@ -186,8 +186,8 @@ char *flag;
         *flag = 0;
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
         draw_text(0x64, 6, "Security System", 1, 0xf);
-        draw_masked_sprite(&G_h01_4478);
-        draw_masked_sprite(&G_h01_44AE);
+        draw_masked_sprite(&map_day_calendar_sprite);
+        draw_masked_sprite(&map_money_panel_sprite);
         draw_decimal_value(0xb0, 0xaf, total_money, 1, 9, 1);
         if (game_day < 10)
             draw_decimal_value(0x12, 0xb6, (long)game_day, 7, 1, 0);
@@ -214,19 +214,19 @@ char *flag;
     ent = map_location_table;
     for (i = 0; i < 35 && ent->point != 0; i++, ent++) {
         if (ent->reserved[6] != 0)
-            *G_h01_5370 = 0xe;
+            *screen_foreground_pen = 0xe;
         else if (ent->reserved[7] != 0)
-            *G_h01_5370 = 9;
+            *screen_foreground_pen = 9;
         else
-            *G_h01_5370 = 0xc;
+            *screen_foreground_pen = 0xc;
         draw_map_cursor_marker(ent->point->x, ent->point->y);
     }
     BltBitMap(active_screen_bitmap, 0x18L, 0x14L, h, 0L, 0L, 0x110L, 0x8cL, 0xc0L, 0xffL, 0L);
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
     BltBitMap(h, 0L, 0L, active_screen_bitmap, 0x18L, 0x14L, 0x110L, 0x8cL, 0xc0L, 0xffL, 0L);
-    draw_masked_sprite(&G_h01_4478);
-    draw_masked_sprite(&G_h01_44AE);
-    draw_masked_sprite(&G_h01_4442);
+    draw_masked_sprite(&map_day_calendar_sprite);
+    draw_masked_sprite(&map_money_panel_sprite);
+    draw_masked_sprite(&map_office_emblem_sprite);
     Delay(0x19L);
     clear_input_direction_and_fire_state();
     fade_palette_to_black();
@@ -236,13 +236,13 @@ char *flag;
     for (;;) {
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
         BltBitMap(h, 0L, 0L, active_screen_bitmap, 0x18L, 0x14L, 0x110L, 0x8cL, 0xc0L, 0xffL, 0L);
-        draw_masked_sprite(&G_h01_4478);
-        draw_masked_sprite(&G_h01_44AE);
-        draw_masked_sprite(&G_h01_4442);
+        draw_masked_sprite(&map_day_calendar_sprite);
+        draw_masked_sprite(&map_money_panel_sprite);
+        draw_masked_sprite(&map_office_emblem_sprite);
         if ((r = map_move_cursor_from_input(&x, &y)) != 0) {
             if (r == 0x25)
                 break;
-            if (x >= G_h01_4442 && x <= G_h01_4442 + 0x30 && y >= G_h01_4444 && y <= G_h01_4444 + 0x30) {
+            if (x >= map_office_emblem_sprite && x <= map_office_emblem_sprite + 0x30 && y >= map_office_emblem_sprite_y && y <= map_office_emblem_sprite_y + 0x30) {
                 r = 0x23;
                 break;
             }
@@ -263,7 +263,7 @@ char *flag;
                 }
             }
         }
-        if (x >= G_h01_4442 && x <= G_h01_4442 + 0x30 && y >= G_h01_4444 && y <= G_h01_4444 + 0x30) {
+        if (x >= map_office_emblem_sprite && x <= map_office_emblem_sprite + 0x30 && y >= map_office_emblem_sprite_y && y <= map_office_emblem_sprite_y + 0x30) {
             draw_text(0x88, 6, "OFFICE", 1, 0xf);
         } else if (x >= 0x18 && x <= 0x125 && y >= 0x14 && y <= 0x9f) {
             map_nearest_location_index = 0;
@@ -283,7 +283,7 @@ char *flag;
                 draw_text(0xa0 - k, 6, ent->point, 7, 0xf);
             else
                 draw_text(0xa0 - k, 6, ent->point, 1, 0xf);
-            *G_h01_5370 = 8;
+            *screen_foreground_pen = 8;
             draw_map_cursor_marker(ent->point->x, ent->point->y);
         }
         draw_decimal_value(0xb0, 0xaf, total_money, 1, 9, 1);
@@ -294,14 +294,14 @@ char *flag;
         switch_display_buffer();
         Delay(2L);
     }
-    free_bitmap_planes(&G_h01_4488, G_h01_4480, G_h01_4482);
-    free_bitmap_planes(&G_h01_44BE, G_h01_44B6, G_h01_44B8);
-    free_bitmap_planes(&G_h01_4452, G_h01_444A, G_h01_444C);
-    free_bitmap_planes(&G_h01_43E6, G_h01_43DE, G_h01_43E0);
-    free_bitmap_planes(&G_h01_441C, G_h01_4414, G_h01_4416);
-    free_bitmap_planes(&G_h01_A778, G_h01_A770, G_h01_A772);
+    free_bitmap_planes(&map_day_calendar_sprite_planes, map_day_calendar_sprite_bitmap_bytes_per_row, map_day_calendar_sprite_bitmap_rows);
+    free_bitmap_planes(&map_money_panel_sprite_planes, map_money_panel_sprite_bitmap_bytes_per_row, map_money_panel_sprite_bitmap_rows);
+    free_bitmap_planes(&map_office_emblem_sprite_planes, map_office_emblem_sprite_bitmap_bytes_per_row, map_office_emblem_sprite_bitmap_rows);
+    free_bitmap_planes(&map_option_world_sprite_planes, map_option_world_sprite_bitmap_bytes_per_row, map_option_world_sprite_bitmap_rows);
+    free_bitmap_planes(&map_option_plane_sprite_planes, map_option_plane_sprite_bitmap_bytes_per_row, map_option_plane_sprite_bitmap_rows);
+    free_bitmap_planes(&map_target_cursor_sprite_planes, map_target_cursor_sprite_bitmap_bytes_per_row, map_target_cursor_sprite_bitmap_rows);
     if (matter_transmitter_unlocked && p1)
-        free_bitmap_planes(&G_h01_44F4, G_h01_44EC, G_h01_44EE);
+        free_bitmap_planes(&map_option_transmitter_sprite_planes, map_option_transmitter_sprite_bitmap_bytes_per_row, map_option_transmitter_sprite_bitmap_rows);
     free_bitmap(h);
     fade_palette_to_black();
     return r;
@@ -316,22 +316,22 @@ int x,y;
 
     for (i=0;i<=2;++i)
         for (j=0;j<=2;++j) {
-            SetAPen(screen_rast_port,(long)*G_h01_5370);
+            SetAPen(screen_rast_port,(long)*screen_foreground_pen);
             WritePixel(screen_rast_port,(long)(x+j),(long)(y+i));
         }
     x0=x-1;
     y0=y-1;
-    *G_h01_5370=0;
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    *screen_foreground_pen=0;
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)x0,(long)y0);
     Draw(screen_rast_port,(long)(x0+4),(long)y0);
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)x0,(long)(y0+1));
     Draw(screen_rast_port,(long)x0,(long)(y0+4));
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)(x0+4),(long)(y0+1));
     Draw(screen_rast_port,(long)(x0+4),(long)(y0+4));
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)x0,(long)(y0+4));
     Draw(screen_rast_port,(long)(x0+4),(long)(y0+4));
 }
@@ -344,17 +344,17 @@ int *p,width,height;
 
     x=p[0]-1;
     y=p[1]-1;
-    *G_h01_5370=1;
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    *screen_foreground_pen=1;
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)x,(long)y);
     Draw(screen_rast_port,(long)x,(long)(y+height+1));
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)(x+width+1),(long)y);
     Draw(screen_rast_port,(long)(x+width+1),(long)(y+height+1));
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)x,(long)y);
     Draw(screen_rast_port,(long)(x+width+1),(long)y);
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)x,(long)(y+height+1));
     Draw(screen_rast_port,(long)(x+width+1),(long)(y+height+1));
 }
@@ -374,11 +374,11 @@ int n;
         struct Point *point;
         char reserved[8];
     };
-    extern char G_h01_43D6;
-    extern char G_h01_4478;
-    extern char G_h01_44AE;
-    extern char G_h01_440C;
-    extern char G_h01_44E4;
+    extern char map_option_world_sprite;
+    extern char map_day_calendar_sprite;
+    extern char map_money_panel_sprite;
+    extern char map_option_plane_sprite;
+    extern char map_option_transmitter_sprite;
     extern struct PointRef map_location_table[36];
 
 
@@ -392,7 +392,7 @@ int n;
     int st, k;
 
     st = 0;
-    G_h01_5E5E = 1;
+    unread_scene_flag = 1;
     i = 0;
     do {
         buf[i] = 0;
@@ -427,12 +427,12 @@ int n;
     i = 0;
     do {
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
-        draw_masked_sprite(&G_h01_4478);
-        draw_masked_sprite(&G_h01_44AE);
-        draw_masked_sprite(&G_h01_43D6);
-        draw_masked_sprite(&G_h01_440C);
+        draw_masked_sprite(&map_day_calendar_sprite);
+        draw_masked_sprite(&map_money_panel_sprite);
+        draw_masked_sprite(&map_option_world_sprite);
+        draw_masked_sprite(&map_option_plane_sprite);
         if (matter_transmitter_unlocked)
-            draw_masked_sprite(&G_h01_44E4);
+            draw_masked_sprite(&map_option_transmitter_sprite);
         draw_text(160 - w8, 6, p->point, 7, 15);
         r1 = r3;
         r1 = copy_text_line(r1, buf);
@@ -484,7 +484,7 @@ int n;
             draw_decimal_value(18, 182, (long)game_day, 7, 1, 0);
         else
             draw_decimal_value(14, 182, (long)game_day, 7, 1, 0);
-        draw_map_option_outline(&G_h01_43D6, 52, 27);
+        draw_map_option_outline(&map_option_world_sprite, 52, 27);
         if (i == 0) {
             fade_palette_to_black();
             switch_display_buffer();
@@ -497,12 +497,12 @@ int n;
     for (;;) {
         clear_input_direction_and_fire_state();
         BltBitMap(archive_image_bitmap, 0L, 0xa8L, active_screen_bitmap, 0L, 0xa8L, 0x140L, 0x20L, 0xc0L, 0xffL, 0L);
-        draw_masked_sprite(&G_h01_4478);
-        draw_masked_sprite(&G_h01_44AE);
-        draw_masked_sprite(&G_h01_43D6);
-        draw_masked_sprite(&G_h01_440C);
+        draw_masked_sprite(&map_day_calendar_sprite);
+        draw_masked_sprite(&map_money_panel_sprite);
+        draw_masked_sprite(&map_option_world_sprite);
+        draw_masked_sprite(&map_option_plane_sprite);
         if (matter_transmitter_unlocked)
-            draw_masked_sprite(&G_h01_44E4);
+            draw_masked_sprite(&map_option_transmitter_sprite);
         e = 0;
         e = poll_controller_and_keyboard_input();
         k = (e & 0x80) ? 1 : 0;
@@ -531,17 +531,17 @@ int n;
         }
         switch (st) {
         case 0:
-            draw_map_option_outline(&G_h01_43D6, 52, 27);
+            draw_map_option_outline(&map_option_world_sprite, 52, 27);
             e = 36;
             break;
         case 1:
             matter_transmitter_selected = 0;
-            draw_map_option_outline(&G_h01_440C, 32, 18);
+            draw_map_option_outline(&map_option_plane_sprite, 32, 18);
             e = 1;
             break;
         case 2:
             matter_transmitter_selected = 1;
-            draw_map_option_outline(&G_h01_44E4, 37, 27);
+            draw_map_option_outline(&map_option_transmitter_sprite, 37, 27);
             e = 1;
             break;
         }
@@ -571,7 +571,7 @@ int n;
 int map_move_cursor_from_input(px, py)
 int *px, *py;
 {
-    G_h01_5E5E = 0;
+    unread_scene_flag = 0;
     map_input_action = poll_controller_and_keyboard_input();
     if (map_input_action & 0x80)
         return 1;
@@ -662,10 +662,10 @@ int *px, *py;
         *py = 0x1c;
     else if (*py > 0x97)
         *py = 0x97;
-    G_h01_A768.first = *px - 8;
-    G_h01_A768.second = *py - 8;
-    draw_masked_sprite(&G_h01_A768);
+    map_target_cursor_sprite.first = *px - 8;
+    map_target_cursor_sprite.second = *py - 8;
+    draw_masked_sprite(&map_target_cursor_sprite);
     clear_input_direction_and_fire_state();
-    G_h01_5E5E = 1;
+    unread_scene_flag = 1;
     return 0;
 }

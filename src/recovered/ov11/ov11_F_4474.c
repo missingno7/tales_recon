@@ -13,7 +13,7 @@ struct State {
     int action;
 };
 
-extern char G_h01_9F0C;
+extern char jg_bird_steps;
 extern char jg_platform_animation_descriptors;
 extern int play_sound();
 
@@ -32,7 +32,7 @@ struct State *state;
             if (state->action && state->index >= state->limit) {
                 state->index = 0;
                 state->limit = 4;
-                state->counter = &G_h01_9F0C;
+                state->counter = &jg_bird_steps;
             }
             break;
         case 24:

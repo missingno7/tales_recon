@@ -21,13 +21,16 @@ int32_t ffp_to_int(ffp_t x);                        /* towards 0 */
    names the same value bits on a little-endian host when its index is counted from the
    other end. Structures, arrays and views as wide as the object are left as they are.
    port_gen.py rewrites every `((T *)&x)[k]` of the game code to BE_VIEW(T, x, k). */
-/* the platform clock (port/main.c): busy-waits on interrupt state wait one frame per pass */
-void platform_wait_ticks(int ticks);
+/* the memory of the run that executes (port/run.c): DATA and BSS, and the sound driver's tables */
+extern char *game_data, *game_tables;
+/* the run's clock: busy-waits on interrupt state wait one frame per pass */
 void platform_spin_frame(void);
+void platform_finish_sound(void);                   /* the samples of the scene are about to go */
 /* every call of the input poll: a loop pass that polls without waiting waits one frame */
-void platform_input_pass(uint32_t *site);
-#define POLL_PASS(call) ({ static uint32_t poll_site_; platform_input_pass(&poll_site_); call; })
-/* custom chip and CIA registers the game reads (port/m68k.c) */
+void platform_input_pass(int site);
+#define POLL_PASS(site, call) ({ platform_input_pass(site); call; })
+void m68k_extend(int x);                             /* the 68000's X flag at the next assembly call */
+/* custom chip and CIA registers the game reads (port/run.c) */
 uint16_t amiga_read16(uint32_t address);
 
 #define BE_SCALAR(x) _Generic((x), int16_t: 1, uint16_t: 1, int32_t: 1, uint32_t: 1, default: 0)

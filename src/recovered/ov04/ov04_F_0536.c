@@ -18,7 +18,7 @@ extern int arc_read_index();
 extern long LoadIT();
 extern long copy_text_line();
 extern int sscanf();
-extern int F_h00_463E();
+extern int next_random_number();
 extern int free_text_block();
 extern int Close();
 
@@ -61,9 +61,9 @@ recovered()
             (int *)((char *)&investment_market_state + (long)i * 46L),
             (int *)((char *)&G_h01_4D88 + (long)i * 46L));
         *((unsigned int *)((char *)&investment_market_state + (long)i * 46L)) =
-            (unsigned int)F_h00_463E() % 120;
+            (unsigned int)next_random_number() % 120;
         *((unsigned int *)((char *)&G_h01_4D88 + (long)i * 46L)) =
-            (unsigned int)F_h00_463E() % 5;
+            (unsigned int)next_random_number() % 5;
         *((unsigned char *)((char *)&G_h01_4D86 + (long)i * 46L)) = 0;
         *((unsigned int *)((char *)&G_h01_4D84 + (long)i * 46L)) = 0;
         free_text_block(item);

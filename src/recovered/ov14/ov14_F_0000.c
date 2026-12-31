@@ -24,7 +24,7 @@ extern int fade_palette_to_black();
 extern int draw_text();
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int play_sound();
 extern int mul36();
 extern int strlen();
@@ -84,7 +84,7 @@ char a;
 
     rival_day_counter += calculate_travel_days(rival_current_location, rival_destination_location);
     if (rival_destination_location != 0) {
-    local_02 = F_h00_463E() % 100;
+    local_02 = next_random_number() % 100;
     if (local_02 < 25)
         --rival_day_counter;
     else if (local_02 < 50)
@@ -92,13 +92,13 @@ char a;
     else if (local_02 < 55 && a == 0)
         rival_unbanked_treasure_value = 0L;
 
-    local_02 = F_h00_463E();
+    local_02 = next_random_number();
     if ((local_02 & 1) || a) {
         ((struct FlagEntry *)((char *)&rival_treasure_collected + (long)rival_destination_location * 12L))->value = 1;
         rival_unbanked_treasure_value += ((int *)(((struct LinkEntry *)((char *)&G_h01_4528 + (long)rival_destination_location * 12L))->target))[1];
         load_scene_graphic(10);
 
-        local_02 = F_h00_463E();
+        local_02 = next_random_number();
         if (local_02 & 1) {
             draw_text(0xa8, 0x3c, "Give it up,", 1, 0);
             draw_text(0xa8, 0x4c, "Scrooge!", 1, 0);

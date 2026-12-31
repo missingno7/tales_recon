@@ -11,9 +11,9 @@ extern int jg_player_y;
 extern int jg_ridden_event_index;
 extern int jg_ridden_platform_index;
 extern int jg_held_vine_index;
-extern char *G_h01_94DA;
-extern int G_h01_94DE;
-extern int G_h01_94E0;
+extern char *jg_player_sprite;
+extern int jg_player_step_index;
+extern int jg_player_step_last;
 extern int G_h01_94E6;
 extern int G_h01_945C[1];
 extern int jg_grid_tile_indices[41][4];
@@ -41,7 +41,7 @@ recovered()
 
     done = 0;
     prev = jg_player_state;
-    tick = (G_h01_94DE + 1 >= G_h01_94E0);
+    tick = (jg_player_step_index + 1 >= jg_player_step_last);
     cursor = (char *)jg_platform_records + ((long)jg_ridden_platform_index * 52);
     if (G_h01_94E6 > 0)
         return;
@@ -101,7 +101,7 @@ recovered()
         if (tick) {
             jg_player_y += 6;
             jg_player_state = 5;
-        } else if (G_h01_94DE == 5) {
+        } else if (jg_player_step_index == 5) {
             if (jg_grid_tile_indices[jg_player_column][jg_player_row + 1] == 0)
                 jg_player_state = 2;
         }
@@ -126,9 +126,9 @@ recovered()
             jg_player_state = 5;
         break;
     case 3:
-        if (G_h01_94DE == 1) {
+        if (jg_player_step_index == 1) {
             jg_release_player_from_platform(jg_ridden_platform_index);
-        } else if (G_h01_94DE == 6) {
+        } else if (jg_player_step_index == 6) {
             t8 = jg_grid_tile_indices[jg_player_column][(jg_player_y + 14) >> 5];
             if (t8 == 0 || (jg_player_on_platform && t8 == jg_ridden_platform_index)) {
                 jg_player_state = 2;
@@ -145,7 +145,7 @@ recovered()
         }
         break;
     case 4:
-        if (G_h01_94DE == 4 && ((jg_player_y + 14) >> 5) > 2) {
+        if (jg_player_step_index == 4 && ((jg_player_y + 14) >> 5) > 2) {
             jg_player_y += 8;
         } else if (tick) {
             if (jg_player_row >= 3) {
@@ -190,7 +190,7 @@ recovered()
     case 8:
         jg_get_moving_object_positions(jg_held_vine_index, &r2, &r4, &jg_player_x, &jg_player_y);
         if (jg_player_x < r2) {
-            G_h01_94DA[52] = jg_player_faces_right == 1 ? 0x1c : 0x1e;
+            jg_player_sprite[52] = jg_player_faces_right == 1 ? 0x1c : 0x1e;
             if (jg_player_faces_right == 0) {
                 jg_player_x -= 20;
                 jg_player_y -= 13;
@@ -199,7 +199,7 @@ recovered()
                 jg_player_y -= 12;
             }
         } else if (jg_player_x > r2) {
-            G_h01_94DA[52] = jg_player_faces_right == 1 ? 0x1d : 0x1f;
+            jg_player_sprite[52] = jg_player_faces_right == 1 ? 0x1d : 0x1f;
             if (jg_player_faces_right == 0) {
                 jg_player_x -= 6;
                 jg_player_y -= 12;
@@ -208,7 +208,7 @@ recovered()
                 jg_player_y -= 10;
             }
         } else {
-            G_h01_94DA[52] = jg_player_faces_right == 1 ? 0x17 : 0x1b;
+            jg_player_sprite[52] = jg_player_faces_right == 1 ? 0x17 : 0x1b;
             if (jg_player_faces_right == 0) {
                 jg_player_x -= 12;
                 jg_player_y -= 1;

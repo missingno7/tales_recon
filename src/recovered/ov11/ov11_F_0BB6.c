@@ -5,7 +5,7 @@ extern short jg_player_column;
 extern short jg_player_row;
 extern short jg_player_x;
 extern short jg_player_y;
-extern short G_h01_8A3C;
+extern short jg_full_redraw_countdown;
 extern short jg_grid_tile_indices[40][4];
 extern short jg_tile_reward_available_flags[1];
 extern long total_money;
@@ -30,7 +30,7 @@ recovered()
                 play_sound(0x20);
                 jg_tile_reward_available_flags[tile] = 0;
                 total_money += 0x32;
-                G_h01_8A3C = 3;
+                jg_full_redraw_countdown = 3;
             }
         }
     }

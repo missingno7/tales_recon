@@ -20,7 +20,7 @@ struct Controller {
 };
 
 extern struct Object jg_actor_records[16];
-extern struct Controller *G_h01_9F6E;
+extern struct Controller *jg_coconut_sprite;
 extern int jg_camera_x;
 extern int draw_masked_sprite();
 
@@ -31,15 +31,15 @@ int index;
 
     object = &jg_actor_records[index];
     if (object->active) {
-        G_h01_9F6E->x = object->x - jg_camera_x;
-        G_h01_9F6E->y = object->y;
-        G_h01_9F6E->state = 0;
-        if (G_h01_9F6E->x > 0)
-            if (G_h01_9F6E->y < 154)
-                draw_masked_sprite(G_h01_9F6E);
+        jg_coconut_sprite->x = object->x - jg_camera_x;
+        jg_coconut_sprite->y = object->y;
+        jg_coconut_sprite->state = 0;
+        if (jg_coconut_sprite->x > 0)
+            if (jg_coconut_sprite->y < 154)
+                draw_masked_sprite(jg_coconut_sprite);
         object->previous_x = object->old_x;
         object->previous_y = object->old_y;
-        object->old_x = G_h01_9F6E->x + jg_camera_x;
-        object->old_y = G_h01_9F6E->y;
+        object->old_x = jg_coconut_sprite->x + jg_camera_x;
+        object->old_y = jg_coconut_sprite->y;
     }
 }

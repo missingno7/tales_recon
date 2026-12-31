@@ -3,7 +3,7 @@
    The game opens files by volume name ("DT1:main.arc", "dt2:dt2.as"). The player keeps
    the original disk images next to the program; each image is mounted under its own
    volume name and files are read whole through the OFS data-block chain. */
-#include "amiga.h"
+#include "run.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -14,16 +14,6 @@
 #define BLOCKS 1760
 #define ROOT_BLOCK 880
 #define HASH_SIZE 72
-
-struct volume {
-    char name[32];
-    uint8_t *image;
-    struct cached { char *path; uint8_t *data; uint32_t size; } *files;
-    int file_count;
-};
-
-static struct volume volumes[4];
-static int volume_count;
 
 static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
 static const uint8_t *block(struct volume *v, uint32_t n) { return n < BLOCKS ? v->image + n * BLOCK : NULL; }
@@ -66,8 +56,8 @@ int adf_mount(const char *volume, const char *image_path)
 {
     FILE *f = fopen(image_path, "rb");
     struct volume *v;
-    if (!f || volume_count == (int)(sizeof volumes / sizeof volumes[0])) { if (f) fclose(f); return -1; }
-    v = &volumes[volume_count];
+    if (!f || run->volume_count == (int)(sizeof run->volumes / sizeof run->volumes[0])) { if (f) fclose(f); return -1; }
+    v = &run->volumes[run->volume_count];
     memset(v, 0, sizeof *v);
     v->image = malloc(BLOCK * BLOCKS);
     if (!v->image || fread(v->image, 1, BLOCK * BLOCKS, f) != BLOCK * BLOCKS) { fclose(f); free(v->image); return -1; }
@@ -76,21 +66,21 @@ int adf_mount(const char *volume, const char *image_path)
         snprintf(v->name, sizeof v->name, "%s", volume);
     else
         bstr(v->image + ROOT_BLOCK * BLOCK + BLOCK - 80, v->name, sizeof v->name);
-    volume_count++;
+    run->volume_count++;
     platform_log("mounted %s: %s", v->name, image_path);
     return 0;
 }
 
-int adf_volume_count(void) { return volume_count; }
-const char *adf_volume_name(int index) { return index >= 0 && index < volume_count ? volumes[index].name : NULL; }
+int adf_volume_count(void) { return run->volume_count; }
+const char *adf_volume_name(int index) { return index >= 0 && index < run->volume_count ? run->volumes[index].name : NULL; }
 
 static struct volume *find_volume(const char *name, size_t len)
 {
-    for (int i = 0; i < volume_count; i++)
-        if (strlen(volumes[i].name) == len) {
+    for (int i = 0; i < run->volume_count; i++)
+        if (strlen(run->volumes[i].name) == len) {
             size_t j = 0;
-            while (j < len && toupper((unsigned char)volumes[i].name[j]) == toupper((unsigned char)name[j])) j++;
-            if (j == len) return &volumes[i];
+            while (j < len && toupper((unsigned char)run->volumes[i].name[j]) == toupper((unsigned char)name[j])) j++;
+            if (j == len) return &run->volumes[i];
         }
     return NULL;
 }
@@ -98,7 +88,7 @@ static struct volume *find_volume(const char *name, size_t len)
 const uint8_t *adf_file(const char *amiga_path, uint32_t *size)
 {
     const char *colon = strchr(amiga_path, ':');
-    struct volume *v = colon ? find_volume(amiga_path, (size_t)(colon - amiga_path)) : (volume_count ? &volumes[0] : NULL);
+    struct volume *v = colon ? find_volume(amiga_path, (size_t)(colon - amiga_path)) : (run->volume_count ? &run->volumes[0] : NULL);
     const char *path = colon ? colon + 1 : amiga_path;
     uint32_t key = ROOT_BLOCK, total, done = 0, data;
     uint8_t *out;
@@ -133,4 +123,14 @@ const uint8_t *adf_file(const char *amiga_path, uint32_t *size)
     v->file_count++;
     *size = done;
     return out;
+}
+
+void adf_release(void)
+{
+    for (int i = 0; i < run->volume_count; i++) {
+        struct volume *v = &run->volumes[i];
+        for (int f = 0; f < v->file_count; f++) { free(v->files[f].path); free(v->files[f].data); }
+        free(v->files);
+        free(v->image);
+    }
 }

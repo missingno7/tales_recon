@@ -3,7 +3,7 @@
 extern int play_sound();
 extern long LoadIT();
 extern int draw_text();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int BltBitMap();
 extern int switch_display_buffer();
 extern int fade_palette_to_target();
@@ -30,7 +30,7 @@ recovered() {
  draw_text(72,48,"message to prove that",16,0);
  draw_text(64,56,"you are not a Beagle Boy.",16,0);
  for(index=0;index<4;index++) {
-  key=F_h00_463E()%26;
+  key=next_random_number()%26;
   for(command=0;command<index;command++) { if(chosen[command]==key+65) { break; } }
   if(command<index) index--;
   else {
@@ -38,7 +38,7 @@ recovered() {
    BltBitMap(image,(long)(unsigned int)(key<<3),0L,active_screen_bitmap,(long)(144+(index<<3)),72L,8L,8L,192L,255L,0L);
   }
  }
- key=F_h00_463E()%10;
+ key=next_random_number()%10;
  for(index=0;index<10;index++) {
   if(index==key) {
    x=(index&1)?168:120;
@@ -46,7 +46,7 @@ recovered() {
    draw_text(x,y,chosen,1,0);
   } else {
    for(command=0;command<4;command++) {
-    otherkey=F_h00_463E()%26;
+    otherkey=next_random_number()%26;
     for(inner=0;inner<command;inner++) { if(other[inner]==otherkey+65) { break; } }
     if(inner<command)command--;else other[command]=otherkey+65;
    }

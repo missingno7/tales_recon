@@ -1,6 +1,6 @@
 /* ov10_F_0000: cave-map load, 8x8 grid state machine, action dispatch. Three unused locals (c1, c2, i1) are kept: the original 134-byte frame and its slot offsets require them. */
 struct Rec54 { char b[54]; };
-extern char G_h01_5E5E;
+extern char unread_scene_flag;
 extern long screen_rast_port;
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
@@ -14,51 +14,51 @@ extern unsigned int cave_player_cell_index;
 extern unsigned int cave_wandering_actor_cell_index;
 extern unsigned int cave_finish_cell_index;
 extern short cave_player_to_finish_distance;
-extern char G_h01_79A2;
+extern char cave_torch_frame;
 extern char cave_elapsed_time_ticks;
 extern char G_h01_79A5;
-extern char G_h01_79A6;
-extern char G_h01_79AA;
-extern short G_h01_79AC;
+extern char cave_ending;
+extern char cave_sprites_stay_loaded;
+extern short cave_torch_record;
 extern short cave_time_limit;
-extern short G_h01_79B0;
+extern short cave_last_torch_ticks;
 extern short cave_movement_animation_pending;
-extern char G_h01_79B4;
-extern short G_h01_79B6;
-extern short G_h01_79B8;
-extern short G_h01_79BE;
-extern short G_h01_79C0;
-extern short G_h01_79EC;
-extern short G_h01_79EE;
-extern short G_h01_7A22;
-extern short G_h01_7A24;
-extern short G_h01_7A58;
-extern short G_h01_7A5A;
-extern short G_h01_7452;
-extern short G_h01_7454;
-extern short G_h01_741C;
-extern short G_h01_741E;
-extern short G_h01_74F4;
-extern short G_h01_74F6;
-extern short G_h01_7746;
-extern short G_h01_7748;
+extern char cave_look_sprite_loaded;
+extern short cave_back_wall_sprite;
+extern short cave_back_wall_sprite_y;
+extern short cave_back_wall_sprite_bitmap_bytes_per_row;
+extern short cave_back_wall_sprite_bitmap_rows;
+extern short cave_front_wall_sprite;
+extern short cave_front_wall_sprite_y;
+extern short cave_right_wall_sprite;
+extern short cave_right_wall_sprite_y;
+extern short cave_left_wall_sprite;
+extern short cave_left_wall_sprite_y;
+extern short cave_small_stalagmite_sprite;
+extern short cave_small_stalagmite_sprite_y;
+extern short cave_large_stalagmite_sprite;
+extern short cave_large_stalagmite_sprite_y;
+extern short cave_front_crack_sprite;
+extern short cave_front_crack_sprite_y;
+extern short cave_map_cursor_sprite;
+extern short cave_map_cursor_sprite_y;
 extern short cave_player_sprite_record;
-extern short G_h01_7310;
-extern short G_h01_788A;
-extern short G_h01_788C;
-extern short G_h01_777C;
-extern short G_h01_777E;
-extern short G_h01_77B2;
-extern short G_h01_77B4;
-extern short G_h01_77E8;
-extern short G_h01_77EA;
-extern short G_h01_781E;
-extern short G_h01_7820;
-extern short G_h01_7854;
-extern short G_h01_7856;
-extern short G_h01_7560;
-extern short G_h01_7568;
-extern short G_h01_756A;
+extern short cave_player_sprite_record_y;
+extern short cave_treasure_diamond_sprite;
+extern short cave_treasure_diamond_sprite_y;
+extern short cave_blink_1_sprite;
+extern short cave_blink_1_sprite_y;
+extern short cave_blink_2_sprite;
+extern short cave_blink_2_sprite_y;
+extern short cave_blink_3_sprite;
+extern short cave_blink_3_sprite_y;
+extern short cave_blink_4_sprite;
+extern short cave_blink_4_sprite_y;
+extern short cave_blink_5_sprite;
+extern short cave_blink_5_sprite_y;
+extern short cave_party_28_sprite;
+extern short cave_party_28_sprite_bitmap_bytes_per_row;
+extern short cave_party_28_sprite_bitmap_rows;
 extern short G_h01_7602;
 extern short G_h01_7604;
 extern short G_h01_7638;
@@ -71,106 +71,106 @@ extern short G_h01_76DA;
 extern short G_h01_76DC;
 extern short G_h01_7710;
 extern short G_h01_7712;
-extern short G_h01_75CC;
-extern short G_h01_75CE;
-extern short G_h01_75D4;
-extern short G_h01_75D6;
-extern short G_h01_759E;
-extern short G_h01_75A0;
-extern short G_h01_7932;
-extern short G_h01_7934;
-extern short G_h01_7936;
-extern short G_h01_792C;
-extern short G_h01_792E;
-extern short G_h01_78F6;
-extern short G_h01_78F8;
-extern short G_h01_7596;
-extern short G_h01_7598;
-extern short G_h01_72AA;
-extern short G_h01_72AC;
-extern short G_h01_72E0;
-extern short G_h01_72E2;
-extern short G_h01_7274;
-extern short G_h01_7276;
-extern short G_h01_7316;
-extern short G_h01_7318;
-extern short G_h01_734C;
-extern short G_h01_734E;
-extern short G_h01_7382;
-extern short G_h01_7384;
-extern short G_h01_73B8;
-extern short G_h01_73BA;
-extern short G_h01_73EE;
-extern short G_h01_73F0;
-extern short G_h01_74FC;
-extern short G_h01_74FE;
-extern short G_h01_7426;
-extern short G_h01_7424;
-extern short G_h01_745A;
-extern short G_h01_745C;
-extern short G_h01_7784;
-extern short G_h01_7786;
-extern short G_h01_77BA;
-extern short G_h01_77BC;
-extern short G_h01_77F0;
-extern short G_h01_77F2;
-extern short G_h01_7826;
-extern short G_h01_7828;
-extern short G_h01_785C;
-extern short G_h01_785E;
-extern short G_h01_774E;
-extern short G_h01_7750;
-extern short G_h01_7892;
-extern short G_h01_7894;
-extern short G_h01_78C8;
-extern short G_h01_78CA;
-extern short G_h01_78FE;
-extern short G_h01_7900;
-extern short G_h01_79F4;
-extern short G_h01_79F6;
-extern short G_h01_7A60;
-extern short G_h01_7A62;
-extern short G_h01_7A2A;
-extern short G_h01_7A2C;
+extern short cave_party_30_sprite;
+extern short cave_party_30_sprite_y;
+extern short cave_party_30_sprite_bitmap_bytes_per_row;
+extern short cave_party_30_sprite_bitmap_rows;
+extern short cave_party_29_sprite_bitmap_bytes_per_row;
+extern short cave_party_29_sprite_bitmap_rows;
+extern short cave_mummy_sprite_frame_rows;
+extern short cave_mummy_sprite_bitmap_bytes_per_row;
+extern short cave_mummy_sprite_bitmap_rows;
+extern short cave_mummy_sprite;
+extern short cave_mummy_sprite_y;
+extern short cave_treasure_chest_sprite;
+extern short cave_treasure_chest_sprite_y;
+extern short cave_party_29_sprite;
+extern short cave_party_29_sprite_y;
+extern short cave_half_torch_sprite_bitmap_bytes_per_row;
+extern short cave_half_torch_sprite_bitmap_rows;
+extern short cave_short_torch_sprite_bitmap_bytes_per_row;
+extern short cave_short_torch_sprite_bitmap_rows;
+extern short cave_long_torch_sprite_bitmap_bytes_per_row;
+extern short cave_long_torch_sprite_bitmap_rows;
+extern short cave_player_sprite_bitmap_bytes_per_row;
+extern short cave_player_sprite_bitmap_rows;
+extern short cave_party_looks_left_sprite_bitmap_bytes_per_row;
+extern short cave_party_looks_left_sprite_bitmap_rows;
+extern short cave_party_looks_front_sprite_bitmap_bytes_per_row;
+extern short cave_party_looks_front_sprite_bitmap_rows;
+extern short cave_party_looks_right_sprite_bitmap_bytes_per_row;
+extern short cave_party_looks_right_sprite_bitmap_rows;
+extern short cave_party_looks_back_sprite_bitmap_bytes_per_row;
+extern short cave_party_looks_back_sprite_bitmap_rows;
+extern short cave_front_crack_sprite_bitmap_bytes_per_row;
+extern short cave_front_crack_sprite_bitmap_rows;
+extern short cave_large_stalagmite_sprite_bitmap_rows;
+extern short cave_large_stalagmite_sprite_bitmap_bytes_per_row;
+extern short cave_small_stalagmite_sprite_bitmap_bytes_per_row;
+extern short cave_small_stalagmite_sprite_bitmap_rows;
+extern short cave_blink_1_sprite_bitmap_bytes_per_row;
+extern short cave_blink_1_sprite_bitmap_rows;
+extern short cave_blink_2_sprite_bitmap_bytes_per_row;
+extern short cave_blink_2_sprite_bitmap_rows;
+extern short cave_blink_3_sprite_bitmap_bytes_per_row;
+extern short cave_blink_3_sprite_bitmap_rows;
+extern short cave_blink_4_sprite_bitmap_bytes_per_row;
+extern short cave_blink_4_sprite_bitmap_rows;
+extern short cave_blink_5_sprite_bitmap_bytes_per_row;
+extern short cave_blink_5_sprite_bitmap_rows;
+extern short cave_map_cursor_sprite_bitmap_bytes_per_row;
+extern short cave_map_cursor_sprite_bitmap_rows;
+extern short cave_treasure_diamond_sprite_bitmap_bytes_per_row;
+extern short cave_treasure_diamond_sprite_bitmap_rows;
+extern short cave_cheering_party_sprite_bitmap_bytes_per_row;
+extern short cave_cheering_party_sprite_bitmap_rows;
+extern short cave_treasure_chest_sprite_bitmap_bytes_per_row;
+extern short cave_treasure_chest_sprite_bitmap_rows;
+extern short cave_front_wall_sprite_bitmap_bytes_per_row;
+extern short cave_front_wall_sprite_bitmap_rows;
+extern short cave_left_wall_sprite_bitmap_bytes_per_row;
+extern short cave_left_wall_sprite_bitmap_rows;
+extern short cave_right_wall_sprite_bitmap_bytes_per_row;
+extern short cave_right_wall_sprite_bitmap_rows;
 extern char cave_scene_palette[1];
 extern char G_h01_1726[1];
-extern char G_h01_7236[1];
-extern char G_h01_726C[1];
-extern char G_h01_727C[1];
-extern char G_h01_72A2[1];
-extern char G_h01_72B2[1];
-extern char G_h01_72D8[1];
-extern char G_h01_72E8[1];
-extern char G_h01_731E[1];
-extern char G_h01_7344[1];
-extern char G_h01_7354[1];
-extern char G_h01_737A[1];
-extern char G_h01_738A[1];
-extern char G_h01_73B0[1];
-extern char G_h01_73C0[1];
-extern char G_h01_73E6[1];
-extern char G_h01_73F6[1];
-extern char G_h01_742C[1];
-extern char G_h01_7462[1];
-extern char G_h01_7504[1];
-extern char G_h01_7570[1];
-extern char G_h01_75A6[1];
-extern char G_h01_75DC[1];
-extern char G_h01_7756[1];
-extern char G_h01_778C[1];
-extern char G_h01_77C2[1];
-extern char G_h01_77F8[1];
-extern char G_h01_782E[1];
-extern char G_h01_7864[1];
-extern char G_h01_789A[1];
-extern char G_h01_78C0[1];
-extern char G_h01_78D0[1];
-extern char G_h01_7906[1];
-extern char G_h01_793C[1];
-extern char G_h01_79C6[1];
-extern char G_h01_79FC[1];
-extern char G_h01_7A32[1];
-extern char G_h01_7A68[1];
+extern char cave_walking_party_sprite[1];
+extern char cave_long_torch_sprite[1];
+extern char cave_long_torch_sprite_planes[1];
+extern char cave_half_torch_sprite[1];
+extern char cave_half_torch_sprite_planes[1];
+extern char cave_short_torch_sprite[1];
+extern char cave_short_torch_sprite_planes[1];
+extern char cave_player_sprite_planes[1];
+extern char cave_party_looks_left_sprite[1];
+extern char cave_party_looks_left_sprite_planes[1];
+extern char cave_party_looks_front_sprite[1];
+extern char cave_party_looks_front_sprite_planes[1];
+extern char cave_party_looks_right_sprite[1];
+extern char cave_party_looks_right_sprite_planes[1];
+extern char cave_party_looks_back_sprite[1];
+extern char cave_party_looks_back_sprite_planes[1];
+extern char cave_large_stalagmite_sprite_planes[1];
+extern char cave_small_stalagmite_sprite_planes[1];
+extern char cave_front_crack_sprite_planes[1];
+extern char cave_party_28_sprite_planes[1];
+extern char cave_party_29_sprite_planes[1];
+extern char cave_party_30_sprite_planes[1];
+extern char cave_map_cursor_sprite_planes[1];
+extern char cave_blink_1_sprite_planes[1];
+extern char cave_blink_2_sprite_planes[1];
+extern char cave_blink_3_sprite_planes[1];
+extern char cave_blink_4_sprite_planes[1];
+extern char cave_blink_5_sprite_planes[1];
+extern char cave_treasure_diamond_sprite_planes[1];
+extern char cave_cheering_party_sprite[1];
+extern char cave_cheering_party_sprite_planes[1];
+extern char cave_treasure_chest_sprite_planes[1];
+extern char cave_mummy_sprite_planes[1];
+extern char cave_back_wall_sprite_planes[1];
+extern char cave_front_wall_sprite_planes[1];
+extern char cave_right_wall_sprite_planes[1];
+extern char cave_left_wall_sprite_planes[1];
 extern char G_h01_0476[1];
 extern char G_h01_04AA[1];
 extern char G_h01_04DA[1];
@@ -197,7 +197,7 @@ extern int free_bitmap();
 extern int free_text_block();
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int load_scene_sample_set();
 extern int free_scene_sample_set();
 extern int play_sound();
@@ -250,13 +250,13 @@ int arg;
     /* A: state reset and grid clear. */
     flag82 = 0;
     res = 0;
-    G_h01_5E5E = 0;
+    unread_scene_flag = 0;
     action = 0;
     tile = 0;
     tick = 0;
     phase = 0;
     last = 0;
-    G_h01_79A6 = 0;
+    cave_ending = 0;
     flag7f = 0;
     flag80 = 0;
     saved_handle = arc_file;
@@ -285,59 +285,59 @@ int arg;
     exp_handle = arc_file;
     LoadIT(17, &cave_player_sprite_record);
     cave_player_sprite_record = 82;
-    G_h01_7310 = 38;
-    if (G_h01_79AA != 0) {
-        LoadIT(18, G_h01_7344);
-        LoadIT(19, G_h01_737A);
-        LoadIT(20, G_h01_73E6);
-        LoadIT(21, G_h01_73B0);
+    cave_player_sprite_record_y = 38;
+    if (cave_sprites_stay_loaded != 0) {
+        LoadIT(18, cave_party_looks_left_sprite);
+        LoadIT(19, cave_party_looks_front_sprite);
+        LoadIT(20, cave_party_looks_back_sprite);
+        LoadIT(21, cave_party_looks_right_sprite);
     }
-    LoadIT(4, &G_h01_79B6);
-    G_h01_79B6 = 220;
-    G_h01_79B8 = 40;
-    LoadIT(5, &G_h01_79EC);
-    G_h01_79EC = 0;
-    G_h01_79EE = 144;
-    LoadIT(6, &G_h01_7A22);
-    G_h01_7A22 = 240;
-    G_h01_7A24 = 122;
-    LoadIT(3, &G_h01_7A58);
-    G_h01_7A58 = 40;
-    G_h01_7A5A = 24;
-    LoadIT(22, &G_h01_7452);
-    G_h01_7452 = 71;
-    G_h01_7454 = 141;
-    LoadIT(23, &G_h01_741C);
-    G_h01_741C = 176;
-    G_h01_741E = 110;
-    LoadIT(26, &G_h01_74F4);
-    G_h01_74F4 = 141;
-    G_h01_74F6 = 3;
-    LoadIT(37, &G_h01_7746);
-    G_h01_7746 = 112;
-    G_h01_7748 = 137;
-    LoadIT(38, &G_h01_777C);
-    LoadIT(39, &G_h01_77B2);
-    LoadIT(40, &G_h01_77E8);
-    LoadIT(41, &G_h01_781E);
-    LoadIT(42, &G_h01_7854);
-    LoadIT(43, &G_h01_788A);
-    G_h01_777C = cave_player_sprite_record + 16;
-    G_h01_77B2 = cave_player_sprite_record + 28;
-    G_h01_77E8 = cave_player_sprite_record + 53;
-    G_h01_781E = cave_player_sprite_record + 99;
-    G_h01_7854 = cave_player_sprite_record + 112;
-    G_h01_777E = G_h01_7310 + 61;
-    G_h01_77B4 = G_h01_7310 + 39;
-    G_h01_77EA = G_h01_7310 + 15;
-    G_h01_7820 = G_h01_7310 + 41;
-    G_h01_7856 = G_h01_7310 + 59;
-    G_h01_788A = 160;
-    G_h01_788C = 115;
+    LoadIT(4, &cave_back_wall_sprite);
+    cave_back_wall_sprite = 220;
+    cave_back_wall_sprite_y = 40;
+    LoadIT(5, &cave_front_wall_sprite);
+    cave_front_wall_sprite = 0;
+    cave_front_wall_sprite_y = 144;
+    LoadIT(6, &cave_right_wall_sprite);
+    cave_right_wall_sprite = 240;
+    cave_right_wall_sprite_y = 122;
+    LoadIT(3, &cave_left_wall_sprite);
+    cave_left_wall_sprite = 40;
+    cave_left_wall_sprite_y = 24;
+    LoadIT(22, &cave_small_stalagmite_sprite);
+    cave_small_stalagmite_sprite = 71;
+    cave_small_stalagmite_sprite_y = 141;
+    LoadIT(23, &cave_large_stalagmite_sprite);
+    cave_large_stalagmite_sprite = 176;
+    cave_large_stalagmite_sprite_y = 110;
+    LoadIT(26, &cave_front_crack_sprite);
+    cave_front_crack_sprite = 141;
+    cave_front_crack_sprite_y = 3;
+    LoadIT(37, &cave_map_cursor_sprite);
+    cave_map_cursor_sprite = 112;
+    cave_map_cursor_sprite_y = 137;
+    LoadIT(38, &cave_blink_1_sprite);
+    LoadIT(39, &cave_blink_2_sprite);
+    LoadIT(40, &cave_blink_3_sprite);
+    LoadIT(41, &cave_blink_4_sprite);
+    LoadIT(42, &cave_blink_5_sprite);
+    LoadIT(43, &cave_treasure_diamond_sprite);
+    cave_blink_1_sprite = cave_player_sprite_record + 16;
+    cave_blink_2_sprite = cave_player_sprite_record + 28;
+    cave_blink_3_sprite = cave_player_sprite_record + 53;
+    cave_blink_4_sprite = cave_player_sprite_record + 99;
+    cave_blink_5_sprite = cave_player_sprite_record + 112;
+    cave_blink_1_sprite_y = cave_player_sprite_record_y + 61;
+    cave_blink_2_sprite_y = cave_player_sprite_record_y + 39;
+    cave_blink_3_sprite_y = cave_player_sprite_record_y + 15;
+    cave_blink_4_sprite_y = cave_player_sprite_record_y + 41;
+    cave_blink_5_sprite_y = cave_player_sprite_record_y + 59;
+    cave_treasure_diamond_sprite = 160;
+    cave_treasure_diamond_sprite_y = 115;
     cave_record_47_bitmap = 0;
     cave_record_47_bitmap = LoadIT(47, cave_record_47_bitmap);
-    LoadIT(14, G_h01_726C);
-    G_h01_79AC = 14;
+    LoadIT(14, cave_long_torch_sprite);
+    cave_torch_record = 14;
     free_scene_sample_set();
     request_disk(2);
     load_scene_sample_set(21);
@@ -345,7 +345,7 @@ int arg;
     request_disk(2);
     arc_read_index(arc_file);
     SetRast(screen_rast_port, 0L);
-    draw_masked_sprite(&G_h01_7746);
+    draw_masked_sprite(&cave_map_cursor_sprite);
 
     /* D: locate the marked start cell (bit 5) and the goal cell (bit 4). */
     grid_base = (long)(cell = cave_cell_words);
@@ -357,14 +357,14 @@ int arg;
             cave_player_cell_index = i;
     }
     for (;;) {
-        if ((cave_wandering_actor_cell_index = F_h00_463E() & 63) != cave_player_cell_index)
+        if ((cave_wandering_actor_cell_index = next_random_number() & 63) != cave_player_cell_index)
             break;
     }
     cell = cave_cell_words + cave_player_cell_index;
     cave_movement_animation_pending = 1;
     kind = 0;
     kind2 = 0;
-    G_h01_79A2 = 0;
+    cave_torch_frame = 0;
     cave_elapsed_time_ticks = 0;
     G_h01_79A5 = 0;
     switch (difficulty_level) {
@@ -381,7 +381,7 @@ int arg;
         cave_time_limit = 32;
         break;
     }
-    G_h01_79B0 = cave_time_limit >> 2;
+    cave_last_torch_ticks = cave_time_limit >> 2;
     play_sound(0);
     palette_cycle_callback_index = 0;
     palette_cycle_countdown_step = 0;
@@ -395,39 +395,39 @@ int arg;
         cave_player_to_finish_distance = cave_cell_manhattan_distance(cave_finish_cell_index, cave_player_cell_index);
         if (cave_movement_animation_pending != 0) {
             cave_elapsed_time_ticks++;
-            if (cave_elapsed_time_ticks == (cave_time_limit >> 1) && G_h01_79AC == 14) {
-                free_bitmap_planes(&G_h01_727C, G_h01_7274, G_h01_7276);
-                G_h01_79AC = 15;
+            if (cave_elapsed_time_ticks == (cave_time_limit >> 1) && cave_torch_record == 14) {
+                free_bitmap_planes(&cave_long_torch_sprite_planes, cave_long_torch_sprite_bitmap_bytes_per_row, cave_long_torch_sprite_bitmap_rows);
+                cave_torch_record = 15;
                 request_disk(2);
-                LoadIT(15, G_h01_72A2);
-            } else if (cave_elapsed_time_ticks == (cave_time_limit - G_h01_79B0) && G_h01_79AC == 15) {
-                free_bitmap_planes(G_h01_72B2, G_h01_72AA, G_h01_72AC);
-                G_h01_79AC = 16;
+                LoadIT(15, cave_half_torch_sprite);
+            } else if (cave_elapsed_time_ticks == (cave_time_limit - cave_last_torch_ticks) && cave_torch_record == 15) {
+                free_bitmap_planes(cave_half_torch_sprite_planes, cave_half_torch_sprite_bitmap_bytes_per_row, cave_half_torch_sprite_bitmap_rows);
+                cave_torch_record = 16;
                 request_disk(2);
-                LoadIT(16, G_h01_72D8);
+                LoadIT(16, cave_short_torch_sprite);
             }
             if ((*cell & 0x40) != 0)
-                G_h01_79A6 = 1;
+                cave_ending = 1;
             phase++;
             fade_palette_to_black();
             request_disk(2);
             LoadIT(0, archive_image_bitmap);
             draw_cave_cell_scene(cell, 1);
-            if (kind == 0 || G_h01_79AA != 0)
+            if (kind == 0 || cave_sprites_stay_loaded != 0)
                 draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
             if (cave_elapsed_time_ticks > 1 && (*cell & 0x10) == 0 && (*cell & 0x40) == 0)
-                draw_masked_sprite(&G_h01_788A);
+                draw_masked_sprite(&cave_treasure_diamond_sprite);
             switch_display_buffer();
             draw_cave_cell_scene(cell, 0);
-            if (kind == 0 || G_h01_79AA != 0)
+            if (kind == 0 || cave_sprites_stay_loaded != 0)
                 draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
             if (cave_elapsed_time_ticks > 1 && (*cell & 0x10) == 0 && (*cell & 0x40) == 0)
-                draw_masked_sprite(&G_h01_788A);
+                draw_masked_sprite(&cave_treasure_diamond_sprite);
             switch_display_buffer();
             palette_fade_target = cave_scene_palette;
             fade_palette_to_target(cave_scene_palette);
             cave_movement_animation_pending = 0;
-            if (G_h01_79AA != 0) {
+            if (cave_sprites_stay_loaded != 0) {
                 if (cave_elapsed_time_ticks > 1 && (*cell & 0x10) == 0 && (*cell & 0x40) == 0) {
                     draw_cave_cell_scene(cell, 0);
                     draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
@@ -445,16 +445,16 @@ int arg;
                 }
             } else {
                 if (kind == 1) {
-                    LoadIT(10, G_h01_7236);
+                    LoadIT(10, cave_walking_party_sprite);
                     play_cave_traversal_event(3, 13, G_h01_0476, 10, cell);
                 } else if (kind == 2) {
-                    LoadIT(11, G_h01_7236);
+                    LoadIT(11, cave_walking_party_sprite);
                     play_cave_traversal_event(0, 12, G_h01_04DA, 11, cell);
                 } else if (kind == 3) {
-                    LoadIT(12, G_h01_7236);
+                    LoadIT(12, cave_walking_party_sprite);
                     play_cave_traversal_event(0, 13, G_h01_053E, 12, cell);
                 } else if (kind == 4) {
-                    LoadIT(13, G_h01_7236);
+                    LoadIT(13, cave_walking_party_sprite);
                     play_cave_traversal_event(3, 15, G_h01_059A, 13, cell);
                 }
                 for (i = 0; i < 2; i++) {
@@ -472,31 +472,31 @@ int arg;
                 action = -1;
                 break;
             }
-            if (G_h01_79AA == 0) {
+            if (cave_sprites_stay_loaded == 0) {
                 request_disk(2);
                 if (*cell & 1) {
-                    LoadIT(18, G_h01_7344);
+                    LoadIT(18, cave_party_looks_left_sprite);
                     draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
                     switch_display_buffer();
-                    G_h01_79B4 |= 1;
+                    cave_look_sprite_loaded |= 1;
                 }
                 if (*cell & 4) {
-                    LoadIT(19, G_h01_737A);
+                    LoadIT(19, cave_party_looks_front_sprite);
                     draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
                     switch_display_buffer();
-                    G_h01_79B4 |= 1;
+                    cave_look_sprite_loaded |= 1;
                 }
                 if (*cell & 8) {
-                    LoadIT(20, G_h01_73E6);
+                    LoadIT(20, cave_party_looks_back_sprite);
                     draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
                     switch_display_buffer();
-                    G_h01_79B4 |= 1;
+                    cave_look_sprite_loaded |= 1;
                 }
                 if (*cell & 2) {
-                    LoadIT(21, G_h01_73B0);
+                    LoadIT(21, cave_party_looks_right_sprite);
                     draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
                     switch_display_buffer();
-                    G_h01_79B4 |= 1;
+                    cave_look_sprite_loaded |= 1;
                 }
                 play_sound(36);
             }
@@ -508,7 +508,7 @@ int arg;
         /* Action class from the low five bits decides the feedback draw. */
         if ((action & 31) == 1 || (action & 31) == 2) {
             if (*cell & 8) {
-                draw_cave_actor_sprite(&G_h01_73E6, 17, 5);
+                draw_cave_actor_sprite(&cave_party_looks_back_sprite, 17, 5);
                 flag82 = 0;
             } else {
                 draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
@@ -519,7 +519,7 @@ int arg;
             }
         } else if ((action & 31) == 3 || (action & 31) == 4) {
             if (*cell & 2) {
-                draw_cave_actor_sprite(&G_h01_73B0, 17, 4);
+                draw_cave_actor_sprite(&cave_party_looks_right_sprite, 17, 4);
                 flag82 = 0;
             } else {
                 draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
@@ -530,7 +530,7 @@ int arg;
             }
         } else if ((action & 31) == 7 || (action & 31) == 8) {
             if (*cell & 1) {
-                draw_cave_actor_sprite(&G_h01_7344, 17, 2);
+                draw_cave_actor_sprite(&cave_party_looks_left_sprite, 17, 2);
                 flag82 = 0;
             } else {
                 draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
@@ -541,7 +541,7 @@ int arg;
             }
         } else if ((action & 31) == 5 || (action & 31) == 6) {
             if (*cell & 4) {
-                draw_cave_actor_sprite(&G_h01_737A, 17, 3);
+                draw_cave_actor_sprite(&cave_party_looks_front_sprite, 17, 3);
                 flag82 = 0;
             } else {
                 draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
@@ -553,18 +553,18 @@ int arg;
         } else {
             draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
             flag82 = 0;
-            if ((F_h00_463E() & 0xff) > 230 && tile == 0) {
-                tile = F_h00_463E() % 5;
+            if ((next_random_number() & 0xff) > 230 && tile == 0) {
+                tile = next_random_number() % 5;
                 if (tile == 0)
-                    draw_masked_sprite(&G_h01_777C);
+                    draw_masked_sprite(&cave_blink_1_sprite);
                 else if (tile == 1)
-                    draw_masked_sprite(&G_h01_77B2);
+                    draw_masked_sprite(&cave_blink_2_sprite);
                 else if (tile == 2)
-                    draw_masked_sprite(&G_h01_77E8);
+                    draw_masked_sprite(&cave_blink_3_sprite);
                 else if (tile == 3)
-                    draw_masked_sprite(&G_h01_781E);
+                    draw_masked_sprite(&cave_blink_4_sprite);
                 else
-                    draw_masked_sprite(&G_h01_7854);
+                    draw_masked_sprite(&cave_blink_5_sprite);
                 tile = 1;
             } else {
                 tile = 0;
@@ -572,16 +572,16 @@ int arg;
             if (tick > 14) {
                 cave_elapsed_time_ticks++;
                 tick = 0;
-                if (cave_elapsed_time_ticks == (cave_time_limit >> 1) && G_h01_79AC == 14) {
-                    free_bitmap_planes(&G_h01_727C, G_h01_7274, G_h01_7276);
-                    G_h01_79AC = 15;
+                if (cave_elapsed_time_ticks == (cave_time_limit >> 1) && cave_torch_record == 14) {
+                    free_bitmap_planes(&cave_long_torch_sprite_planes, cave_long_torch_sprite_bitmap_bytes_per_row, cave_long_torch_sprite_bitmap_rows);
+                    cave_torch_record = 15;
                     request_disk(2);
-                    LoadIT(15, G_h01_72A2);
-                } else if (cave_elapsed_time_ticks == (cave_time_limit - G_h01_79B0) && G_h01_79AC == 15) {
-                    free_bitmap_planes(G_h01_72B2, G_h01_72AA, G_h01_72AC);
-                    G_h01_79AC = 16;
+                    LoadIT(15, cave_half_torch_sprite);
+                } else if (cave_elapsed_time_ticks == (cave_time_limit - cave_last_torch_ticks) && cave_torch_record == 15) {
+                    free_bitmap_planes(cave_half_torch_sprite_planes, cave_half_torch_sprite_bitmap_bytes_per_row, cave_half_torch_sprite_bitmap_rows);
+                    cave_torch_record = 16;
                     request_disk(2);
-                    LoadIT(16, G_h01_72D8);
+                    LoadIT(16, cave_short_torch_sprite);
                 }
                 if (cave_elapsed_time_ticks >= cave_time_limit) {
                     action = -1;
@@ -602,7 +602,7 @@ int arg;
                 cave_wandering_actor_cell_index = cave_player_cell_index - 8;
             else if (cave_player_cell_index + 8 == cave_wandering_actor_cell_index)
                 cave_wandering_actor_cell_index = cave_player_cell_index - 1;
-            G_h01_79A6 = 1;
+            cave_ending = 1;
             action = -3;
             break;
             }
@@ -620,7 +620,7 @@ int arg;
                     phase = 3;
                 }
             } else {
-                phase = F_h00_463E() & 3;
+                phase = next_random_number() & 3;
             }
             switch (phase) {
             case 0:
@@ -687,9 +687,9 @@ int arg;
                 kind = 3;
                 cave_movement_animation_pending = 1;
                 phase++;
-                if (G_h01_79AA == 0) {
+                if (cave_sprites_stay_loaded == 0) {
                     request_disk(2);
-                    LoadIT(12, G_h01_7236);
+                    LoadIT(12, cave_walking_party_sprite);
                     kind2 = kind;
                     play_cave_traversal_event(0, 10, G_h01_0572, 12, cell);
                 }
@@ -703,9 +703,9 @@ int arg;
                 cave_movement_animation_pending = 1;
                 kind = 2;
                 phase++;
-                if (G_h01_79AA == 0) {
+                if (cave_sprites_stay_loaded == 0) {
                     request_disk(2);
-                    LoadIT(11, G_h01_7236);
+                    LoadIT(11, cave_walking_party_sprite);
                     kind2 = kind;
                     play_cave_traversal_event(0, 13, G_h01_050A, 11, cell);
                 }
@@ -719,9 +719,9 @@ int arg;
                 cave_movement_animation_pending = 1;
                 kind = 1;
                 phase++;
-                if (G_h01_79AA == 0) {
+                if (cave_sprites_stay_loaded == 0) {
                     request_disk(2);
-                    LoadIT(10, G_h01_7236);
+                    LoadIT(10, cave_walking_party_sprite);
                     kind2 = kind;
                     play_cave_traversal_event(1, 12, G_h01_04AA, 10, cell);
                 }
@@ -735,9 +735,9 @@ int arg;
                 cave_movement_animation_pending = 1;
                 kind = 4;
                 phase++;
-                if (G_h01_79AA == 0) {
+                if (cave_sprites_stay_loaded == 0) {
                     request_disk(2);
-                    LoadIT(13, G_h01_7236);
+                    LoadIT(13, cave_walking_party_sprite);
                     kind2 = kind;
                     play_cave_traversal_event(2, 13, G_h01_05D6, 13, cell);
                 }
@@ -748,99 +748,99 @@ int arg;
 
     /* F: action sentinels after the loop. */
     if (action == -1) {
-        free_bitmap_planes(&G_h01_79C6, G_h01_79BE, G_h01_79C0);
-        free_bitmap_planes(&G_h01_79FC, G_h01_79F4, G_h01_79F6);
-        free_bitmap_planes(&G_h01_7A68, G_h01_7A60, G_h01_7A62);
-        free_bitmap_planes(&G_h01_7A32, G_h01_7A2A, G_h01_7A2C);
+        free_bitmap_planes(&cave_back_wall_sprite_planes, cave_back_wall_sprite_bitmap_bytes_per_row, cave_back_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_front_wall_sprite_planes, cave_front_wall_sprite_bitmap_bytes_per_row, cave_front_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_left_wall_sprite_planes, cave_left_wall_sprite_bitmap_bytes_per_row, cave_left_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_right_wall_sprite_planes, cave_right_wall_sprite_bitmap_bytes_per_row, cave_right_wall_sprite_bitmap_rows);
         res = 0;
         play_cave_timeout_sequence();
         free_bitmap(cave_record_47_bitmap);
         reset_cave_direction_animations(cell);
     } else if (action == -3) {
-        free_bitmap_planes(&G_h01_79C6, G_h01_79BE, G_h01_79C0);
-        free_bitmap_planes(&G_h01_79FC, G_h01_79F4, G_h01_79F6);
-        free_bitmap_planes(&G_h01_7A68, G_h01_7A60, G_h01_7A62);
-        free_bitmap_planes(&G_h01_7A32, G_h01_7A2A, G_h01_7A2C);
+        free_bitmap_planes(&cave_back_wall_sprite_planes, cave_back_wall_sprite_bitmap_bytes_per_row, cave_back_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_front_wall_sprite_planes, cave_front_wall_sprite_bitmap_bytes_per_row, cave_front_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_left_wall_sprite_planes, cave_left_wall_sprite_bitmap_bytes_per_row, cave_left_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_right_wall_sprite_planes, cave_right_wall_sprite_bitmap_bytes_per_row, cave_right_wall_sprite_bitmap_rows);
         res = 0;
         request_disk(2);
-        LoadIT(46, &G_h01_792C);
+        LoadIT(46, &cave_mummy_sprite);
         draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
-        G_h01_792C = 102;
-        G_h01_792E = 200 - G_h01_7932;
-        LoadIT(29, &G_h01_7596);
+        cave_mummy_sprite = 102;
+        cave_mummy_sprite_y = 200 - cave_mummy_sprite_frame_rows;
+        LoadIT(29, &cave_party_29_sprite);
         draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
-        G_h01_7596 = 76;
-        G_h01_7598 = 43;
-        draw_masked_sprite(&G_h01_792C);
+        cave_party_29_sprite = 76;
+        cave_party_29_sprite_y = 43;
+        draw_masked_sprite(&cave_mummy_sprite);
         play_sound(83);
         switch_display_buffer();
-        LoadIT(30, &G_h01_75CC);
+        LoadIT(30, &cave_party_30_sprite);
         draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
-        G_h01_75CC = 70;
-        G_h01_75CE = 43;
-        draw_masked_sprite(&G_h01_792C);
+        cave_party_30_sprite = 70;
+        cave_party_30_sprite_y = 43;
+        draw_masked_sprite(&cave_mummy_sprite);
         switch_display_buffer();
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
-        draw_masked_sprite(&G_h01_792C);
+        draw_masked_sprite(&cave_mummy_sprite);
         BltBitMap(active_screen_bitmap, 0L, 0L, archive_image_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
         for (i = 0; i < 16; i++) {
             BltBitMap(archive_image_bitmap, 64L, 5L, active_screen_bitmap, 64L, 5L, 176L, 195L, 192L, 255L, 0L);
-            draw_masked_sprite((char *)((struct Rec54 *)&G_h01_7596 + (i & 1)));
-            draw_masked_sprite(&G_h01_792C);
+            draw_masked_sprite((char *)((struct Rec54 *)&cave_party_29_sprite + (i & 1)));
+            draw_masked_sprite(&cave_mummy_sprite);
             switch_display_buffer();
         }
-        free_bitmap_planes(&G_h01_75DC, G_h01_75D4, G_h01_75D6);
-        free_bitmap_planes(&G_h01_75A6, G_h01_759E, G_h01_75A0);
-        free_bitmap_planes(&G_h01_793C, G_h01_7934, G_h01_7936);
+        free_bitmap_planes(&cave_party_30_sprite_planes, cave_party_30_sprite_bitmap_bytes_per_row, cave_party_30_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_party_29_sprite_planes, cave_party_29_sprite_bitmap_bytes_per_row, cave_party_29_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_mummy_sprite_planes, cave_mummy_sprite_bitmap_bytes_per_row, cave_mummy_sprite_bitmap_rows);
         reset_cave_direction_animations(cell);
         free_bitmap(cave_record_47_bitmap);
         fade_palette_to_black();
         while (audio_channel_0_stream != 0)
             ;
     } else if (action == -2) {
-        free_bitmap_planes(&G_h01_79C6, G_h01_79BE, G_h01_79C0);
-        free_bitmap_planes(&G_h01_79FC, G_h01_79F4, G_h01_79F6);
-        free_bitmap_planes(&G_h01_7A68, G_h01_7A60, G_h01_7A62);
-        free_bitmap_planes(&G_h01_7A32, G_h01_7A2A, G_h01_7A2C);
+        free_bitmap_planes(&cave_back_wall_sprite_planes, cave_back_wall_sprite_bitmap_bytes_per_row, cave_back_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_front_wall_sprite_planes, cave_front_wall_sprite_bitmap_bytes_per_row, cave_front_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_left_wall_sprite_planes, cave_left_wall_sprite_bitmap_bytes_per_row, cave_left_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_right_wall_sprite_planes, cave_right_wall_sprite_bitmap_bytes_per_row, cave_right_wall_sprite_bitmap_rows);
         res = 0;
         request_disk(2);
-        LoadIT(28, &G_h01_7560);
+        LoadIT(28, &cave_party_28_sprite);
         for (i = 0; i < 2; i++) {
             BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
-            draw_cave_actor_sprite(&G_h01_7560, 17, 6);
+            draw_cave_actor_sprite(&cave_party_28_sprite, 17, 6);
             switch_display_buffer();
         }
-        LoadIT(29, &G_h01_7596);
-        G_h01_7596 = 76;
-        G_h01_7598 = 43;
-        draw_cave_actor_sprite(&G_h01_7560, 17, 6);
+        LoadIT(29, &cave_party_29_sprite);
+        cave_party_29_sprite = 76;
+        cave_party_29_sprite_y = 43;
+        draw_cave_actor_sprite(&cave_party_28_sprite, 17, 6);
         switch_display_buffer();
-        LoadIT(30, &G_h01_75CC);
-        G_h01_75CC = 70;
-        G_h01_75CE = 43;
-        draw_cave_actor_sprite(&G_h01_7560, 17, 6);
+        LoadIT(30, &cave_party_30_sprite);
+        cave_party_30_sprite = 70;
+        cave_party_30_sprite_y = 43;
+        draw_cave_actor_sprite(&cave_party_28_sprite, 17, 6);
         switch_display_buffer();
         LoadIT(31, &G_h01_7602);
         G_h01_7602 = 88;
         G_h01_7604 = 43;
-        draw_cave_actor_sprite(&G_h01_7560, 17, 6);
+        draw_cave_actor_sprite(&cave_party_28_sprite, 17, 6);
         switch_display_buffer();
         LoadIT(32, &G_h01_7638);
         G_h01_7638 = 90;
         G_h01_763A = 43;
-        draw_cave_actor_sprite(&G_h01_7560, 17, 6);
+        draw_cave_actor_sprite(&cave_party_28_sprite, 17, 6);
         switch_display_buffer();
         LoadIT(33, &G_h01_766E);
         G_h01_766E = 88;
         G_h01_7670 = 64;
-        draw_cave_actor_sprite(&G_h01_7560, 17, 6);
+        draw_cave_actor_sprite(&cave_party_28_sprite, 17, 6);
         switch_display_buffer();
         LoadIT(34, &G_h01_76A4);
         G_h01_76A4 = 70;
         G_h01_76A6 = 73;
-        draw_cave_actor_sprite(&G_h01_7560, 17, 6);
+        draw_cave_actor_sprite(&cave_party_28_sprite, 17, 6);
         switch_display_buffer();
-        free_bitmap_planes(&G_h01_7570, G_h01_7568, G_h01_756A);
+        free_bitmap_planes(&cave_party_28_sprite_planes, cave_party_28_sprite_bitmap_bytes_per_row, cave_party_28_sprite_bitmap_rows);
         free_bitmap(cave_record_47_bitmap);
         LoadIT(35, &G_h01_76DA);
         G_h01_76DA = 61;
@@ -866,19 +866,19 @@ int arg;
                     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
                 else
                     BltBitMap(archive_image_bitmap, 64L, 40L, active_screen_bitmap, 64L, 40L, 176L, 160L, 192L, 255L, 0L);
-                draw_masked_sprite((char *)((struct Rec54 *)&G_h01_7596 + i));
+                draw_masked_sprite((char *)((struct Rec54 *)&cave_party_29_sprite + i));
                 switch_display_buffer();
             }
             if (j == 0)
                 BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
             else
                 BltBitMap(archive_image_bitmap, 64L, 40L, active_screen_bitmap, 64L, 40L, 176L, 160L, 192L, 255L, 0L);
-            draw_masked_sprite(&G_h01_75CC);
+            draw_masked_sprite(&cave_party_30_sprite);
             switch_display_buffer();
         }
         for (i = 0; i < 3; i++) {
             BltBitMap(archive_image_bitmap, 64L, 40L, active_screen_bitmap, 64L, 40L, 176L, 160L, 192L, 255L, 0L);
-            draw_masked_sprite((char *)((struct Rec54 *)&G_h01_7596 + i));
+            draw_masked_sprite((char *)((struct Rec54 *)&cave_party_29_sprite + i));
             switch_display_buffer();
         }
         free_scene_sample_set();
@@ -889,47 +889,47 @@ int arg;
         play_sound(71);
         for (i = 3; i < 8; i++) {
             BltBitMap(archive_image_bitmap, 64L, 10L, active_screen_bitmap, 64L, 10L, 176L, 190L, 192L, 255L, 0L);
-            draw_masked_sprite((char *)((struct Rec54 *)&G_h01_7596 + i));
+            draw_masked_sprite((char *)((struct Rec54 *)&cave_party_29_sprite + i));
             switch_display_buffer();
             Delay(1L);
         }
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
         switch_display_buffer();
         for (i = 0; i < 8; i++)
-            free_bitmap_planes((char *)((struct Rec54 *)&G_h01_75A6 + i), *(short *)((struct Rec54 *)&G_h01_759E + i),
-                       *(short *)((struct Rec54 *)&G_h01_75A0 + i));
+            free_bitmap_planes((char *)((struct Rec54 *)&cave_party_29_sprite_planes + i), *(short *)((struct Rec54 *)&cave_party_29_sprite_bitmap_bytes_per_row + i),
+                       *(short *)((struct Rec54 *)&cave_party_29_sprite_bitmap_rows + i));
         while (audio_channel_0_stream != 0)
             ;
     } else {
-        G_h01_79A6 = 1;
+        cave_ending = 1;
         reset_cave_direction_animations(cell);
         request_disk(2);
-        LoadIT(44, &G_h01_78C0);
-        LoadIT(45, &G_h01_78F6);
-        G_h01_78F6 = 96;
-        G_h01_78F8 = 94;
+        LoadIT(44, &cave_cheering_party_sprite);
+        LoadIT(45, &cave_treasure_chest_sprite);
+        cave_treasure_chest_sprite = 96;
+        cave_treasure_chest_sprite_y = 94;
         fade_palette_to_black();
         LoadIT(0, archive_image_bitmap);
         draw_cave_cell_scene(cell, 0);
         draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
-        draw_masked_sprite(&G_h01_78F6);
-        draw_masked_sprite(&G_h01_7452);
+        draw_masked_sprite(&cave_treasure_chest_sprite);
+        draw_masked_sprite(&cave_small_stalagmite_sprite);
         switch_display_buffer();
         palette_fade_target = cave_scene_palette;
         fade_palette_to_target(cave_scene_palette);
         draw_cave_cell_scene(cell, 0);
         draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
-        draw_masked_sprite(&G_h01_78F6);
-        draw_masked_sprite(&G_h01_7452);
+        draw_masked_sprite(&cave_treasure_chest_sprite);
+        draw_masked_sprite(&cave_small_stalagmite_sprite);
         switch_display_buffer();
         for (i = 0; i < 3; i++) {
             BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
             draw_cave_actor_sprite(&cave_player_sprite_record, 17, 0);
-            draw_masked_sprite(&G_h01_78F6);
-            draw_masked_sprite(&G_h01_7452);
+            draw_masked_sprite(&cave_treasure_chest_sprite);
+            draw_masked_sprite(&cave_small_stalagmite_sprite);
             switch_display_buffer();
         }
-        G_h01_79A6 = 2;
+        cave_ending = 2;
         free_scene_sample_set();
         request_disk(2);
         load_scene_sample_set(24);
@@ -938,17 +938,17 @@ int arg;
         play_sound(73);
         for (i = 0; i < 10; i++) {
             BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
-            draw_cave_actor_sprite(&G_h01_78C0, 17, 0);
-            draw_masked_sprite(&G_h01_78F6);
-            draw_masked_sprite(&G_h01_7452);
+            draw_cave_actor_sprite(&cave_cheering_party_sprite, 17, 0);
+            draw_masked_sprite(&cave_treasure_chest_sprite);
+            draw_masked_sprite(&cave_small_stalagmite_sprite);
             switch_display_buffer();
         }
-        free_bitmap_planes(&G_h01_78D0, G_h01_78C8, G_h01_78CA);
-        free_bitmap_planes(&G_h01_7906, G_h01_78FE, G_h01_7900);
-        free_bitmap_planes(&G_h01_79C6, G_h01_79BE, G_h01_79C0);
-        free_bitmap_planes(&G_h01_79FC, G_h01_79F4, G_h01_79F6);
-        free_bitmap_planes(&G_h01_7A68, G_h01_7A60, G_h01_7A62);
-        free_bitmap_planes(&G_h01_7A32, G_h01_7A2A, G_h01_7A2C);
+        free_bitmap_planes(&cave_cheering_party_sprite_planes, cave_cheering_party_sprite_bitmap_bytes_per_row, cave_cheering_party_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_treasure_chest_sprite_planes, cave_treasure_chest_sprite_bitmap_bytes_per_row, cave_treasure_chest_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_back_wall_sprite_planes, cave_back_wall_sprite_bitmap_bytes_per_row, cave_back_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_front_wall_sprite_planes, cave_front_wall_sprite_bitmap_bytes_per_row, cave_front_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_left_wall_sprite_planes, cave_left_wall_sprite_bitmap_bytes_per_row, cave_left_wall_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_right_wall_sprite_planes, cave_right_wall_sprite_bitmap_bytes_per_row, cave_right_wall_sprite_bitmap_rows);
         res = 1;
         while (audio_channel_0_stream != 0)
             ;
@@ -958,34 +958,34 @@ int arg;
 
     /* G: teardown, restore the saved map handle, return the result word. */
     play_sound(0);
-    switch (G_h01_79AC) {
+    switch (cave_torch_record) {
     case 14:
-        free_bitmap_planes(&G_h01_727C, G_h01_7274, G_h01_7276);
+        free_bitmap_planes(&cave_long_torch_sprite_planes, cave_long_torch_sprite_bitmap_bytes_per_row, cave_long_torch_sprite_bitmap_rows);
         break;
     case 15:
-        free_bitmap_planes(&G_h01_72B2, G_h01_72AA, G_h01_72AC);
+        free_bitmap_planes(&cave_half_torch_sprite_planes, cave_half_torch_sprite_bitmap_bytes_per_row, cave_half_torch_sprite_bitmap_rows);
         break;
     case 16:
-        free_bitmap_planes(&G_h01_72E8, G_h01_72E0, G_h01_72E2);
+        free_bitmap_planes(&cave_short_torch_sprite_planes, cave_short_torch_sprite_bitmap_bytes_per_row, cave_short_torch_sprite_bitmap_rows);
         break;
     }
-    free_bitmap_planes(&G_h01_7462, G_h01_745A, G_h01_745C);
-    free_bitmap_planes(&G_h01_742C, G_h01_7424, G_h01_7426);
-    free_bitmap_planes(&G_h01_731E, G_h01_7316, G_h01_7318);
-    if (G_h01_79AA != 0) {
-        free_bitmap_planes(&G_h01_7354, G_h01_734C, G_h01_734E);
-        free_bitmap_planes(&G_h01_738A, G_h01_7382, G_h01_7384);
-        free_bitmap_planes(&G_h01_73C0, G_h01_73B8, G_h01_73BA);
-        free_bitmap_planes(&G_h01_73F6, G_h01_73EE, G_h01_73F0);
+    free_bitmap_planes(&cave_small_stalagmite_sprite_planes, cave_small_stalagmite_sprite_bitmap_bytes_per_row, cave_small_stalagmite_sprite_bitmap_rows);
+    free_bitmap_planes(&cave_large_stalagmite_sprite_planes, cave_large_stalagmite_sprite_bitmap_bytes_per_row, cave_large_stalagmite_sprite_bitmap_rows);
+    free_bitmap_planes(&cave_player_sprite_planes, cave_player_sprite_bitmap_bytes_per_row, cave_player_sprite_bitmap_rows);
+    if (cave_sprites_stay_loaded != 0) {
+        free_bitmap_planes(&cave_party_looks_left_sprite_planes, cave_party_looks_left_sprite_bitmap_bytes_per_row, cave_party_looks_left_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_party_looks_front_sprite_planes, cave_party_looks_front_sprite_bitmap_bytes_per_row, cave_party_looks_front_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_party_looks_right_sprite_planes, cave_party_looks_right_sprite_bitmap_bytes_per_row, cave_party_looks_right_sprite_bitmap_rows);
+        free_bitmap_planes(&cave_party_looks_back_sprite_planes, cave_party_looks_back_sprite_bitmap_bytes_per_row, cave_party_looks_back_sprite_bitmap_rows);
     }
-    free_bitmap_planes(&G_h01_7504, G_h01_74FC, G_h01_74FE);
-    free_bitmap_planes(&G_h01_778C, G_h01_7784, G_h01_7786);
-    free_bitmap_planes(&G_h01_77C2, G_h01_77BA, G_h01_77BC);
-    free_bitmap_planes(&G_h01_77F8, G_h01_77F0, G_h01_77F2);
-    free_bitmap_planes(&G_h01_782E, G_h01_7826, G_h01_7828);
-    free_bitmap_planes(&G_h01_7864, G_h01_785C, G_h01_785E);
-    free_bitmap_planes(&G_h01_7756, G_h01_774E, G_h01_7750);
-    free_bitmap_planes(&G_h01_789A, G_h01_7892, G_h01_7894);
+    free_bitmap_planes(&cave_front_crack_sprite_planes, cave_front_crack_sprite_bitmap_bytes_per_row, cave_front_crack_sprite_bitmap_rows);
+    free_bitmap_planes(&cave_blink_1_sprite_planes, cave_blink_1_sprite_bitmap_bytes_per_row, cave_blink_1_sprite_bitmap_rows);
+    free_bitmap_planes(&cave_blink_2_sprite_planes, cave_blink_2_sprite_bitmap_bytes_per_row, cave_blink_2_sprite_bitmap_rows);
+    free_bitmap_planes(&cave_blink_3_sprite_planes, cave_blink_3_sprite_bitmap_bytes_per_row, cave_blink_3_sprite_bitmap_rows);
+    free_bitmap_planes(&cave_blink_4_sprite_planes, cave_blink_4_sprite_bitmap_bytes_per_row, cave_blink_4_sprite_bitmap_rows);
+    free_bitmap_planes(&cave_blink_5_sprite_planes, cave_blink_5_sprite_bitmap_bytes_per_row, cave_blink_5_sprite_bitmap_rows);
+    free_bitmap_planes(&cave_map_cursor_sprite_planes, cave_map_cursor_sprite_bitmap_bytes_per_row, cave_map_cursor_sprite_bitmap_rows);
+    free_bitmap_planes(&cave_treasure_diamond_sprite_planes, cave_treasure_diamond_sprite_bitmap_bytes_per_row, cave_treasure_diamond_sprite_bitmap_rows);
     Close(arc_file);
     arc_file = saved_handle;
     arc_read_index(arc_file);

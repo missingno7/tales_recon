@@ -16,7 +16,7 @@ struct Target {
     int value6;
 };
 
-extern char G_h01_9F0C[1];
+extern char jg_bird_steps[1];
 extern char jg_platform_animation_descriptors[1];
 extern char G_h01_9CBC[1];
 extern char G_h01_9CFC[1];
@@ -46,7 +46,7 @@ int value2;
 
     switch (mode) {
     case 33:
-        state->address = G_h01_9F0C;
+        state->address = jg_bird_steps;
         state->code = 4;
         play_sound(89);
         break;

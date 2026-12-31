@@ -1,10 +1,10 @@
 extern int plane_heading;
-extern char G_h01_5E41;
-extern char G_h01_5482;
-extern int G_h01_544E;
+extern char plane_heading_low_byte;
+extern char flight_player_plane_sprite_frame;
+extern int flight_player_plane_sprite;
 extern int plane_draw_scrolling_frame();
 extern int switch_display_buffer();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int play_sound();
 
 recovered()
@@ -20,7 +20,7 @@ recovered()
     play_sound(46);
     for (i = 0; i < 6 || flag; i++) {
         if (flag) {
-            cur = F_h00_463E() & 15;
+            cur = next_random_number() & 15;
             if (cur != saved)
                 flag = 0;
             if (i >= 6)
@@ -29,8 +29,8 @@ recovered()
         plane_heading += 2;
         if (plane_heading > 15)
             plane_heading = 0;
-        G_h01_5482 = G_h01_5E41;
-        plane_draw_scrolling_frame(&G_h01_544E);
+        flight_player_plane_sprite_frame = plane_heading_low_byte;
+        plane_draw_scrolling_frame(&flight_player_plane_sprite);
         switch_display_buffer();
     }
     if (cur == 4)

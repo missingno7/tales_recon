@@ -25,10 +25,10 @@ struct UiState {
     char flag3;
 };
 
-extern int G_h01_1422;
+extern int investment_chart_is_shown;
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
-extern struct UiState G_h01_50E6;
+extern struct UiState office_scrooge_head_sprite;
 extern int request_disk();
 extern int LoadIT();
 extern int BltBitMap();
@@ -40,35 +40,35 @@ int a,b,c;
     request_disk(1);
     if (!a && c) {
         LoadIT(3,archive_image_bitmap);
-        LoadIT(4,&G_h01_50E6.x1);
-        LoadIT(5,&G_h01_50E6.x4);
-        LoadIT(6,&G_h01_50E6.x2);
-        LoadIT(7,&G_h01_50E6.x3);
-        LoadIT(8,&G_h01_50E6.x0);
+        LoadIT(4,&office_scrooge_head_sprite.x1);
+        LoadIT(5,&office_scrooge_head_sprite.x4);
+        LoadIT(6,&office_scrooge_head_sprite.x2);
+        LoadIT(7,&office_scrooge_head_sprite.x3);
+        LoadIT(8,&office_scrooge_head_sprite.x0);
     }
-        G_h01_50E6.x4=33;
-        G_h01_50E6.y4=48;
-        G_h01_50E6.flag3=0;
-        G_h01_50E6.x1=120;
-        G_h01_50E6.y1=8;
-        G_h01_50E6.flag0=a;
-        G_h01_50E6.x2=136;
-        G_h01_50E6.y2=32;
-        G_h01_50E6.flag1=0;
-        G_h01_50E6.x3=120;
-        G_h01_50E6.y3=48;
-        G_h01_50E6.flag2=0;
-        G_h01_50E6.x0=216;
-        G_h01_50E6.y0=32;
-        G_h01_50E6.text0=b;
+        office_scrooge_head_sprite.x4=33;
+        office_scrooge_head_sprite.y4=48;
+        office_scrooge_head_sprite.flag3=0;
+        office_scrooge_head_sprite.x1=120;
+        office_scrooge_head_sprite.y1=8;
+        office_scrooge_head_sprite.flag0=a;
+        office_scrooge_head_sprite.x2=136;
+        office_scrooge_head_sprite.y2=32;
+        office_scrooge_head_sprite.flag1=0;
+        office_scrooge_head_sprite.x3=120;
+        office_scrooge_head_sprite.y3=48;
+        office_scrooge_head_sprite.flag2=0;
+        office_scrooge_head_sprite.x0=216;
+        office_scrooge_head_sprite.y0=32;
+        office_scrooge_head_sprite.text0=b;
     BltBitMap(archive_image_bitmap,0L,0L,active_screen_bitmap,
         0L,0L,320L,200L,192L,255L,0L);
-    draw_masked_sprite(&G_h01_50E6.x0);
-    draw_masked_sprite(&G_h01_50E6.x1);
-    if (!G_h01_1422)
-        draw_masked_sprite(&G_h01_50E6.x4);
+    draw_masked_sprite(&office_scrooge_head_sprite.x0);
+    draw_masked_sprite(&office_scrooge_head_sprite.x1);
+    if (!investment_chart_is_shown)
+        draw_masked_sprite(&office_scrooge_head_sprite.x4);
     if (!a) {
-        draw_masked_sprite(&G_h01_50E6.x2);
-        draw_masked_sprite(&G_h01_50E6.x3);
+        draw_masked_sprite(&office_scrooge_head_sprite.x2);
+        draw_masked_sprite(&office_scrooge_head_sprite.x3);
     }
 }

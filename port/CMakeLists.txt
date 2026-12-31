@@ -36,7 +36,7 @@ if(NOT PORT_GEN_RESULT EQUAL 0)
   message(FATAL_ERROR "tools/port_gen.py failed (run tools/game_build.py --build first)")
 endif()
 file(GLOB GAME_SOURCES "${PORT_GEN_DIR}/*.c")
-set(GAME_ASM "${PORT_GEN_DIR}/materialization.s" "${PORT_GEN_DIR}/asm_symbols.s")
+set(GAME_ASM "${PORT_GEN_DIR}/asm_symbols.s")
 # Aztec C semantics: 16-bit int made explicit by the generator, wrapping arithmetic;
 # -O0 because the game busy-waits on globals its interrupt servers change.
 set_source_files_properties(${GAME_SOURCES} PROPERTIES
@@ -45,7 +45,9 @@ set_source_files_properties(${GAME_ASM} PROPERTIES LANGUAGE C COMPILE_OPTIONS "-
 
 # ---- the emulated Amiga ----
 set(PLATFORM_SOURCES
-  "${CMAKE_CURRENT_SOURCE_DIR}/main.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/run.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/proof.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/guard.c"
   "${CMAKE_CURRENT_SOURCE_DIR}/adf.c"
   "${CMAKE_CURRENT_SOURCE_DIR}/os_exec.c"
   "${CMAKE_CURRENT_SOURCE_DIR}/os_dos.c"
@@ -60,9 +62,27 @@ set(PLATFORM_SOURCES
 set_source_files_properties(${PLATFORM_SOURCES} PROPERTIES
   COMPILE_OPTIONS "-O2;-Wall;-fwrapv;-fno-strict-aliasing")
 
-add_executable(ducktales ${GAME_SOURCES} ${GAME_ASM} ${PLATFORM_SOURCES})
-target_include_directories(ducktales PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/include")
-target_link_libraries(ducktales PRIVATE SDL3::SDL3)
+# ---- one run of the game (include/duck_run.h), without a window ----
+add_library(duck_run STATIC ${GAME_SOURCES} ${GAME_ASM} ${PLATFORM_SOURCES})
+target_include_directories(duck_run PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/include"
+                           PRIVATE "${PORT_GEN_DIR}")
+target_link_libraries(duck_run PUBLIC -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic)
+
+# ---- a run stops at the first read of initial data that is not recovered (guard.c) ----
+option(GUARD_UNRECOVERED_DATA "Report every load of unrecovered initial data" ON)
+if(GUARD_UNRECOVERED_DATA)
+  target_compile_definitions(duck_run PRIVATE GUARD_UNRECOVERED_DATA)
+  set_property(SOURCE ${GAME_SOURCES} ${PLATFORM_SOURCES} APPEND PROPERTY COMPILE_OPTIONS
+    "-fsanitize=thread;--param=tsan-instrument-func-entry-exit=0;-fno-builtin")
+  set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/guard.c" PROPERTY COMPILE_OPTIONS "-O2;-Wall;-fno-builtin")
+  foreach(name memcpy memmove memset strlen strcmp strcpy strncpy strcat strncat)
+    target_link_options(duck_run PUBLIC "-Wl,--wrap=${name}")
+  endforeach()
+endif()
+
+add_executable(ducktales "${CMAKE_CURRENT_SOURCE_DIR}/main.c")
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/main.c" PROPERTIES COMPILE_OPTIONS "-O2;-Wall")
+target_link_libraries(ducktales PRIVATE duck_run SDL3::SDL3)
 if(MINGW)
   # A fixed image base: the game stores addresses (DATA hunk, heap arena) in its state, so
   # without address randomization a run's state dumps are byte-identical (docs/sdl3-port.md).

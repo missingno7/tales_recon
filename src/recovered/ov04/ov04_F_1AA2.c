@@ -1,4 +1,4 @@
-extern long F_h00_463E();
+extern long next_random_number();
 extern int free_scene_sample_set();
 extern int request_disk();
 extern int load_scene_sample_set();
@@ -14,7 +14,7 @@ int a;
     int value;
 
     if (a) {
-        value=(unsigned)F_h00_463E()%3;
+        value=(unsigned)next_random_number()%3;
         free_scene_sample_set();
         request_disk(2);
         switch (value) {
@@ -33,7 +33,7 @@ int a;
         request_disk(1);
         arc_read_index(arc_file);
     } else {
-        value=(F_h00_463E()&1) ? 15 : 16;
+        value=(next_random_number()&1) ? 15 : 16;
         free_scene_sample_set();
         request_disk(2);
         load_scene_sample_set(value);

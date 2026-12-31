@@ -1,7 +1,7 @@
 extern int F_h00_701A();
 extern long AvailMem();
 extern int shutdown_av();
-extern int F_h00_8534();
+extern int close_streams_and_exit();
 
 recovered(code)
 int code;
@@ -25,5 +25,5 @@ int code;
     r = AvailMem(4L);
     F_h00_701A("Fast Mem: %ld ($%lx)\n", r, r);
     shutdown_av("System Error");
-    F_h00_8534();
+    close_streams_and_exit();
 }

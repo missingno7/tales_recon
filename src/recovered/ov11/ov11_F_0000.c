@@ -9,8 +9,8 @@ extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern char *palette_fade_target;
 extern long arc_file;
-extern int G_h01_7A94;
-extern int G_h01_8A3C;
+extern int jg_level_number;
+extern int jg_full_redraw_countdown;
 extern int jg_camera_x;
 extern int jg_camera_is_scrolling;
 extern struct Record jg_entity_row_dispatch_records[1];
@@ -18,7 +18,7 @@ extern int jg_grid_tile_indices[41][4];
 extern short jg_tile_reward_available_flags[1];
 extern int jg_attempt_number;
 extern int jg_player_state;
-extern int G_h01_94B8;
+extern int jg_ticks_since_bird;
 extern int jg_player_column;
 extern int jg_player_row;
 extern int G_h01_94E6;
@@ -51,7 +51,7 @@ int arg;
     char scratch[200];
 
     flag = 1;
-    G_h01_7A94 = arg;
+    jg_level_number = arg;
     SetRast(screen_rast_port, 0L);
     jg_load_level_resources(1);
     jg_initialize_actor_states();
@@ -74,11 +74,11 @@ int arg;
     load_scene_sample_set(8);
     play_sound(0x5C);
     jg_tile_reward_available_flags[jg_grid_tile_indices[jg_player_column][jg_player_row]] = 0;
-    G_h01_94B8 = 0;
+    jg_ticks_since_bird = 0;
     clear_input_direction_and_fire_state();
 
     while (jg_level_finished == 0) {
-        if (G_h01_8A3C == 0) {
+        if (jg_full_redraw_countdown == 0) {
             jg_prepare_player_redraw();
         }
         G_h01_94E6 = 0;
@@ -90,7 +90,7 @@ int arg;
             Delay(0x32L);
             fade_palette_to_black();
             if (jg_attempt_number < 3) {
-                G_h01_8A3C = 3;
+                jg_full_redraw_countdown = 3;
                 flag = 1;
                 jg_reset_camera_scroll();
                 jg_load_level_resources(0);
@@ -100,7 +100,7 @@ int arg;
                 jg_initialize_events();
                 jg_initialize_approaching_object();
                 Delay(0x64L);
-                G_h01_94B8 = 0;
+                jg_ticks_since_bird = 0;
                 play_sound(0x5C);
             } else {
                 break;
@@ -108,7 +108,7 @@ int arg;
         }
         jg_update_camera_scroll();
         if (jg_camera_is_scrolling) {
-            G_h01_8A3C = 3;
+            jg_full_redraw_countdown = 3;
         }
         j = jg_camera_x / 104;
         lim = (jg_camera_is_scrolling ? 4 : 3) + j;
@@ -146,12 +146,12 @@ int arg;
         jg_update_timed_approaching_object();
         jg_update_player_attachment();
         jg_update_player_state();
-        if (G_h01_8A3C > 1) {
+        if (jg_full_redraw_countdown > 1) {
             jg_clear_background_restore_queue();
         }
-        if (G_h01_8A3C > 0) {
-            jg_redraw_scrolled_scene_region(jg_camera_x, 0, 0x140, G_h01_8A3C == 1);
-            G_h01_8A3C--;
+        if (jg_full_redraw_countdown > 0) {
+            jg_redraw_scrolled_scene_region(jg_camera_x, 0, 0x140, jg_full_redraw_countdown == 1);
+            jg_full_redraw_countdown--;
         } else {
             jg_restore_background_rectangles();
         }

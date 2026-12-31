@@ -27,7 +27,7 @@ extern int G_h01_9EF0;
 extern int G_h01_9EF2;
 extern int G_h01_9F00;
 extern int G_h01_9F02;
-extern long G_h01_9F7E;
+extern long jg_snake_sprite;
 extern struct Record jg_contact_hazard_records[6];
 extern int jg_start_animation_sequence();
 
@@ -38,7 +38,7 @@ recovered()
 
     i = 0;
     do {
-        ((struct Display *)G_h01_9EAC)[i].value0 = G_h01_9F7E;
+        ((struct Display *)G_h01_9EAC)[i].value0 = jg_snake_sprite;
         ++i;
     } while (i < 6);
 

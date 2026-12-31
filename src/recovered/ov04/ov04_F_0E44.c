@@ -1,66 +1,66 @@
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern char *palette_fade_target;
-extern int G_h01_50E6;
-extern int G_h01_50F0;
-extern int G_h01_51BE;
-extern int G_h01_51F4;
-extern int G_h01_522A;
-extern int G_h01_5234;
-extern int G_h01_5260;
-extern int G_h01_526A;
-extern int G_h01_5296;
-extern int G_h01_52A0;
-extern int G_h01_52CC;
-extern int G_h01_52D6;
-extern int G_h01_5302;
-extern int G_h01_530C;
+extern int office_scrooge_head_sprite;
+extern int office_scrooge_head_sprite_bitmap_rows;
+extern int opening_large_balloon_sprite;
+extern int opening_small_balloon_sprite;
+extern int opening_glomgold_body_sprite;
+extern int opening_glomgold_body_sprite_bitmap_rows;
+extern int opening_glomgold_talking_head_sprite;
+extern int opening_glomgold_talking_head_sprite_bitmap_rows;
+extern int opening_glomgold_head_sprite;
+extern int opening_glomgold_head_sprite_bitmap_rows;
+extern int opening_glomgold_arm_sprite;
+extern int opening_glomgold_arm_sprite_bitmap_rows;
+extern int opening_glomgold_hand_sprite;
+extern int opening_glomgold_hand_sprite_bitmap_rows;
 extern char input_fire_action_pending;
-extern int G_h01_50B0;
-extern int G_h01_50B8;
-extern int G_h01_50C0;
-extern char G_h01_50E4;
-extern int G_h01_50EE;
-extern char G_h01_50F6;
-extern char G_h01_511A;
-extern int G_h01_5232;
-extern char G_h01_523A;
-extern int G_h01_529E;
-extern char G_h01_52A6;
-extern int G_h01_5268;
-extern char G_h01_5270;
-extern int G_h01_52D4;
-extern char G_h01_52DC;
-extern int G_h01_530A;
-extern char G_h01_5312;
+extern int opening_glomgold_sprite;
+extern int opening_glomgold_sprite_bitmap_bytes_per_row;
+extern int opening_glomgold_sprite_planes;
+extern char opening_glomgold_sprite_frame;
+extern int office_scrooge_head_sprite_bitmap_bytes_per_row;
+extern char office_scrooge_head_sprite_planes;
+extern char office_scrooge_head_sprite_frame;
+extern int opening_glomgold_body_sprite_bitmap_bytes_per_row;
+extern char opening_glomgold_body_sprite_planes;
+extern int opening_glomgold_head_sprite_bitmap_bytes_per_row;
+extern char opening_glomgold_head_sprite_planes;
+extern int opening_glomgold_talking_head_sprite_bitmap_bytes_per_row;
+extern char opening_glomgold_talking_head_sprite_planes;
+extern int opening_glomgold_arm_sprite_bitmap_bytes_per_row;
+extern char opening_glomgold_arm_sprite_planes;
+extern int opening_glomgold_hand_sprite_bitmap_bytes_per_row;
+extern char opening_glomgold_hand_sprite_planes;
 extern int invest_office_palette;
-extern int G_h01_511C;
-extern int G_h01_50B2;
-extern int G_h01_50B4;
-extern int G_h01_50E8;
-extern int G_h01_50EA;
+extern int office_vault_door_sprite;
+extern int opening_glomgold_sprite_y;
+extern int opening_glomgold_sprite_frame_bytes_per_row;
+extern int office_scrooge_head_sprite_y;
+extern int office_scrooge_head_sprite_frame_bytes_per_row;
 extern int G_h01_50F2;
 extern int G_h01_50F8;
-extern int G_h01_50BA;
+extern int opening_glomgold_sprite_bitmap_rows;
 extern int G_h01_50BC;
 extern int G_h01_50C2;
-extern int G_h01_522C;
-extern int G_h01_522E;
+extern int opening_glomgold_body_sprite_y;
+extern int opening_glomgold_body_sprite_frame_bytes_per_row;
 extern int G_h01_5236;
 extern int G_h01_523C;
-extern int G_h01_5298;
-extern int G_h01_529A;
+extern int opening_glomgold_head_sprite_y;
+extern int opening_glomgold_head_sprite_frame_bytes_per_row;
 extern int G_h01_52A2;
 extern int G_h01_52A8;
-extern int G_h01_5262;
+extern int opening_glomgold_talking_head_sprite_y;
 extern int G_h01_526C;
 extern int G_h01_52D8;
 extern int G_h01_530E;
 extern int G_h01_5272;
-extern int G_h01_52CE;
+extern int opening_glomgold_arm_sprite_y;
 extern int G_h01_52DE;
-extern int G_h01_5304;
-extern int G_h01_5306;
+extern int opening_glomgold_hand_sprite_y;
+extern int opening_glomgold_hand_sprite_frame_bytes_per_row;
 extern int G_h01_5314;
 
 extern int request_disk();
@@ -97,12 +97,12 @@ recovered()
 
     load_opening_animation_assets();
     request_disk(1);
-    LoadIT(8, &G_h01_50E6);
+    LoadIT(8, &office_scrooge_head_sprite);
     poll_controller_and_keyboard_input();
-    G_h01_50E6 = 0xd8;
-    G_h01_50E8 = 0x20;
-    G_h01_511A = 0;
-    draw_masked_sprite(&G_h01_50E6);
+    office_scrooge_head_sprite = 0xd8;
+    office_scrooge_head_sprite_y = 0x20;
+    office_scrooge_head_sprite_frame = 0;
+    draw_masked_sprite(&office_scrooge_head_sprite);
     fade_palette_to_black();
     poll_controller_and_keyboard_input();
     switch_display_buffer();
@@ -113,22 +113,22 @@ recovered()
         archive_image_bitmap, 0L, 0L,
         active_screen_bitmap, 0L, 0L,
         0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
-    draw_masked_sprite(&G_h01_50E6);
+    draw_masked_sprite(&office_scrooge_head_sprite);
     switch_display_buffer();
 
-    LoadIT(9, &G_h01_50B0);
-    LoadIT(11, &G_h01_522A);
-    LoadIT(12, &G_h01_5296);
-    LoadIT(13, &G_h01_5260);
-    LoadIT(14, &G_h01_52CC);
-    LoadIT(15, &G_h01_5302);
+    LoadIT(9, &opening_glomgold_sprite);
+    LoadIT(11, &opening_glomgold_body_sprite);
+    LoadIT(12, &opening_glomgold_head_sprite);
+    LoadIT(13, &opening_glomgold_talking_head_sprite);
+    LoadIT(14, &opening_glomgold_arm_sprite);
+    LoadIT(15, &opening_glomgold_hand_sprite);
     poll_controller_and_keyboard_input();
-    G_h01_522A = 0x7f;
-    G_h01_522C = 0x22;
-    G_h01_5296 = 0x97;
-    G_h01_5298 = 0x22;
-    G_h01_5302 = 0xba;
-    G_h01_5304 = 0x67;
+    opening_glomgold_body_sprite = 0x7f;
+    opening_glomgold_body_sprite_y = 0x22;
+    opening_glomgold_head_sprite = 0x97;
+    opening_glomgold_head_sprite_y = 0x22;
+    opening_glomgold_hand_sprite = 0xba;
+    opening_glomgold_hand_sprite_y = 0x67;
     play_sound(0x6e);
 
     state = 2;
@@ -137,26 +137,26 @@ recovered()
 frame_body:
         if (state == 4)
             state = 0;
-        G_h01_50B0 = coordinates[index * 2];
-        G_h01_50B2 = coordinates[index * 2 + 1];
-        G_h01_50E4 = state;
+        opening_glomgold_sprite = coordinates[index * 2];
+        opening_glomgold_sprite_y = coordinates[index * 2 + 1];
+        opening_glomgold_sprite_frame = state;
         BltBitMap(
             archive_image_bitmap, 0L, 0x14L,
             active_screen_bitmap, 0L, 0x14L,
             0x140L, 0x82L, 0xc0L, 0xffL, 0L);
         if (index == 0)
-            G_h01_511A = 1;
-        draw_masked_sprite(&G_h01_50E6);
-        draw_masked_sprite(&G_h01_50B0);
+            office_scrooge_head_sprite_frame = 1;
+        draw_masked_sprite(&office_scrooge_head_sprite);
+        draw_masked_sprite(&opening_glomgold_sprite);
         poll_controller_and_keyboard_input();
         if (input_fire_action_pending) {
-            free_bitmap_planes(&G_h01_50F6, G_h01_50EE, G_h01_50F0);
-            free_bitmap_planes(&G_h01_50C0, G_h01_50B8, G_h01_50BA);
-            free_bitmap_planes(&G_h01_523A, G_h01_5232, G_h01_5234);
-            free_bitmap_planes(&G_h01_52A6, G_h01_529E, G_h01_52A0);
-            free_bitmap_planes(&G_h01_5270, G_h01_5268, G_h01_526A);
-            free_bitmap_planes(&G_h01_52DC, G_h01_52D4, G_h01_52D6);
-            free_bitmap_planes(&G_h01_5312, G_h01_530A, G_h01_530C);
+            free_bitmap_planes(&office_scrooge_head_sprite_planes, office_scrooge_head_sprite_bitmap_bytes_per_row, office_scrooge_head_sprite_bitmap_rows);
+            free_bitmap_planes(&opening_glomgold_sprite_planes, opening_glomgold_sprite_bitmap_bytes_per_row, opening_glomgold_sprite_bitmap_rows);
+            free_bitmap_planes(&opening_glomgold_body_sprite_planes, opening_glomgold_body_sprite_bitmap_bytes_per_row, opening_glomgold_body_sprite_bitmap_rows);
+            free_bitmap_planes(&opening_glomgold_head_sprite_planes, opening_glomgold_head_sprite_bitmap_bytes_per_row, opening_glomgold_head_sprite_bitmap_rows);
+            free_bitmap_planes(&opening_glomgold_talking_head_sprite_planes, opening_glomgold_talking_head_sprite_bitmap_bytes_per_row, opening_glomgold_talking_head_sprite_bitmap_rows);
+            free_bitmap_planes(&opening_glomgold_arm_sprite_planes, opening_glomgold_arm_sprite_bitmap_bytes_per_row, opening_glomgold_arm_sprite_bitmap_rows);
+            free_bitmap_planes(&opening_glomgold_hand_sprite_planes, opening_glomgold_hand_sprite_bitmap_bytes_per_row, opening_glomgold_hand_sprite_bitmap_rows);
             play_sound(0);
             return;
         }
@@ -172,31 +172,31 @@ frame_test:
         archive_image_bitmap, 0L, 0x14L,
         active_screen_bitmap, 0L, 0x14L,
         0x140L, 0x82L, 0xc0L, 0xffL, 0L);
-    draw_masked_sprite(&G_h01_522A);
-    draw_masked_sprite(&G_h01_5302);
-    draw_masked_sprite(&G_h01_5296);
-    draw_masked_sprite(&G_h01_50E6);
+    draw_masked_sprite(&opening_glomgold_body_sprite);
+    draw_masked_sprite(&opening_glomgold_hand_sprite);
+    draw_masked_sprite(&opening_glomgold_head_sprite);
+    draw_masked_sprite(&office_scrooge_head_sprite);
     switch_display_buffer();
-    free_bitmap_planes(&G_h01_50C0, G_h01_50B8, G_h01_50BA);
+    free_bitmap_planes(&opening_glomgold_sprite_planes, opening_glomgold_sprite_bitmap_bytes_per_row, opening_glomgold_sprite_bitmap_rows);
     poll_controller_and_keyboard_input();
     if (input_fire_action_pending) {
-        free_bitmap_planes(&G_h01_50F6, G_h01_50EE, G_h01_50F0);
+        free_bitmap_planes(&office_scrooge_head_sprite_planes, office_scrooge_head_sprite_bitmap_bytes_per_row, office_scrooge_head_sprite_bitmap_rows);
         play_sound(0);
         return;
     }
 
     request_disk(1);
-    LoadIT(10, &G_h01_51BE);
+    LoadIT(10, &opening_large_balloon_sprite);
     poll_controller_and_keyboard_input();
     show_opening_speech_left(1, 5, 8);
     show_opening_speech_left(6, 10, 8);
-    LoadIT(16, &G_h01_51F4);
+    LoadIT(16, &opening_small_balloon_sprite);
     show_opening_speech_right(1, 3, 5);
     show_opening_speech_right(4, 6, 4);
     poll_controller_and_keyboard_input();
     if (input_fire_action_pending) {
         free_opening_animation_sprites();
-        free_bitmap_planes(&G_h01_50F6, G_h01_50EE, G_h01_50F0);
+        free_bitmap_planes(&office_scrooge_head_sprite_planes, office_scrooge_head_sprite_bitmap_bytes_per_row, office_scrooge_head_sprite_bitmap_rows);
         play_sound(0);
         return;
     }
@@ -208,7 +208,7 @@ frame_test:
     poll_controller_and_keyboard_input();
     if (input_fire_action_pending) {
         free_opening_animation_sprites();
-        free_bitmap_planes(&G_h01_50F6, G_h01_50EE, G_h01_50F0);
+        free_bitmap_planes(&office_scrooge_head_sprite_planes, office_scrooge_head_sprite_bitmap_bytes_per_row, office_scrooge_head_sprite_bitmap_rows);
         play_sound(0);
         return;
     }
@@ -219,5 +219,5 @@ frame_test:
     show_opening_speech_right(13, 14, 1);
     show_opening_speech_right(13, 15, 1);
     free_opening_animation_sprites();
-    free_bitmap_planes(&G_h01_50F6, G_h01_50EE, G_h01_50F0);
+    free_bitmap_planes(&office_scrooge_head_sprite_planes, office_scrooge_head_sprite_bitmap_bytes_per_row, office_scrooge_head_sprite_bitmap_rows);
 }

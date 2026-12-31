@@ -1,1 +1,1 @@
-int G_h01_1422 = 0;
+int investment_chart_is_shown = 0;

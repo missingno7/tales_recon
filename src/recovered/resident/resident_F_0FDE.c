@@ -27,7 +27,7 @@ extern int dt2_sample_archive_opened;
 extern long active_screen_bitmap;
 extern long screen_rast_port;
 extern char *palette_fade_target;
-extern char *G_h01_5370;
+extern char *screen_foreground_pen;
 
 recovered(a)
 int a;
@@ -55,17 +55,17 @@ int a;
         else
             draw_text(100, 88, " INSERT DISK 2 ", 15, 1);
         draw_text(100, 96, "               ", 15, 1);
-        *G_h01_5370 = 15;
-        SetAPen(screen_rast_port, (long)*G_h01_5370);
+        *screen_foreground_pen = 15;
+        SetAPen(screen_rast_port, (long)*screen_foreground_pen);
         Move(screen_rast_port, 100L, 80L);
         Draw(screen_rast_port, 219L, 80L);
-        SetAPen(screen_rast_port, (long)*G_h01_5370);
+        SetAPen(screen_rast_port, (long)*screen_foreground_pen);
         Move(screen_rast_port, 100L, 80L);
         Draw(screen_rast_port, 100L, 103L);
-        SetAPen(screen_rast_port, (long)*G_h01_5370);
+        SetAPen(screen_rast_port, (long)*screen_foreground_pen);
         Move(screen_rast_port, 100L, 103L);
         Draw(screen_rast_port, 219L, 103L);
-        SetAPen(screen_rast_port, (long)*G_h01_5370);
+        SetAPen(screen_rast_port, (long)*screen_foreground_pen);
         Move(screen_rast_port, 219L, 80L);
         Draw(screen_rast_port, 219L, 103L);
         copy_palette_to_color_map(palette_fade_target);

@@ -5,10 +5,10 @@ union Flags {
 };
 extern int request_disk();
 extern int draw_masked_sprite();
-extern char G_h01_79B6;
-extern char G_h01_79EC;
-extern char G_h01_7A22;
-extern char G_h01_7A58;
+extern char cave_back_wall_sprite;
+extern char cave_front_wall_sprite;
+extern char cave_right_wall_sprite;
+extern char cave_left_wall_sprite;
 
 recovered(flags)
 union Flags *flags;
@@ -16,8 +16,8 @@ union Flags *flags;
     if ((flags->value & 15) == 15)
         return;
     request_disk(2);
-    if (!(flags->bytes.bits & 8)) draw_masked_sprite(&G_h01_79B6);
-    if (!(flags->bytes.bits & 4)) draw_masked_sprite(&G_h01_79EC);
-    if (!(flags->bytes.bits & 2)) draw_masked_sprite(&G_h01_7A22);
-    if (!(flags->bytes.bits & 1)) draw_masked_sprite(&G_h01_7A58);
+    if (!(flags->bytes.bits & 8)) draw_masked_sprite(&cave_back_wall_sprite);
+    if (!(flags->bytes.bits & 4)) draw_masked_sprite(&cave_front_wall_sprite);
+    if (!(flags->bytes.bits & 2)) draw_masked_sprite(&cave_right_wall_sprite);
+    if (!(flags->bytes.bits & 1)) draw_masked_sprite(&cave_left_wall_sprite);
 }

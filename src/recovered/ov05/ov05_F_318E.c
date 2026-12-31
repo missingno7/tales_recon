@@ -11,12 +11,12 @@ struct Obj14 {
     char b12;
     char b13;
 };
-extern struct Lookup G_h01_5E66[16];
-extern struct Obj14 G_h01_606C[16];
+extern struct Lookup plane_course_segment_objects[16];
+extern struct Obj14 plane_object_records[16];
 extern char plane_races_rival;
 extern int plane_rival_segment;
 extern int plane_course_segments;
-extern int G_h01_5C68;
+extern int flight_rival_plane_sprite;
 extern int plane_reward_contact_pending;
 extern int plane_reward_already_collected;
 extern int plane_current_segment;
@@ -25,25 +25,25 @@ extern int plane_contact_suppression_kind;
 extern int G_h01_0A90;
 extern float plane_speed;
 extern char plane_collision_recovery_pending;
-extern char G_h01_0A87;
-extern char G_h01_0A88;
-extern int G_h01_2F10;
-extern int G_h01_2F12;
-extern int G_h01_2F14;
-extern int G_h01_2F16;
+extern char plane_caught_in_power_line;
+extern char plane_whale_spout_hit;
+extern int plane_collision_top;
+extern int plane_collision_bottom;
+extern int plane_collision_left;
+extern int plane_collision_right;
 extern long total_money;
 extern float plane_screen_x;
 extern float plane_screen_y;
-extern int G_h01_5E3C;
-extern int G_h01_5E3E;
+extern int plane_steer_down_pressed;
+extern int plane_steer_up_pressed;
 extern int plane_heading;
-extern int G_h01_5E44;
-extern int G_h01_5E46;
-extern int G_h01_5E48;
-extern int G_h01_5E4A;
-extern char G_h01_5E5A;
+extern int plane_power_line_1_x;
+extern int plane_power_line_1_y;
+extern int plane_power_line_2_x;
+extern int plane_power_line_2_y;
+extern char plane_reward_text_step;
 extern int play_sound();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int clear_input_direction_and_fire_state();
 extern int plane_play_heading_spin_effect();
 
@@ -59,16 +59,16 @@ recovered()
     int y_a;
     int y_b;
 
-    if (plane_races_rival && plane_rival_segment >= plane_course_segments && G_h01_5C68 > 288)
+    if (plane_races_rival && plane_rival_segment >= plane_course_segments && flight_rival_plane_sprite > 288)
         return 2;
     if (plane_contact_suppression_segment != plane_current_segment)
         plane_contact_suppression_segment = 0;
     x0 = (int)(plane_screen_x + 16);
     y0 = (int)(plane_screen_y + 16);
     k = plane_current_segment;
-    if (G_h01_5E66[k].index == -1)
+    if (plane_course_segment_objects[k].index == -1)
         return 0;
-    p = (struct Obj14 *)&G_h01_606C[G_h01_5E66[k].index];
+    p = (struct Obj14 *)&plane_object_records[plane_course_segment_objects[k].index];
     while (p->id == k) {
         if (plane_reward_contact_pending != 0) {
             if (plane_heading < 4 || plane_heading > 12)
@@ -78,7 +78,7 @@ recovered()
             if (plane_reward_already_collected == 0) {
                 plane_reward_contact_pending = 0;
                 play_sound(57);
-                G_h01_5E5A = 1;
+                plane_reward_text_step = 1;
                 total_money += 50;
                 plane_reward_already_collected = 1;
             }
@@ -172,34 +172,34 @@ recovered()
             y_a -= 8;
             y_b += 8;
         }
-        if (G_h01_2F12 > y_a && G_h01_2F10 < y_b && G_h01_2F16 > x_a && G_h01_2F14 < x_b) {
+        if (plane_collision_bottom > y_a && plane_collision_top < y_b && plane_collision_right > x_a && plane_collision_left < x_b) {
             if (plane_contact_suppression_segment == plane_current_segment && p->b12 == plane_contact_suppression_kind)
                 return 0;
         switch (p->b12) {
         case 0x2a:
         case 0x2b:
             plane_screen_y = 136.0;
-            plane_heading = (F_h00_463E() & 1) ? 8 : 0;
+            plane_heading = (next_random_number() & 1) ? 8 : 0;
             G_h01_0A90 = 1;
             plane_contact_suppression_segment = k;
             plane_contact_suppression_kind = p->b12;
             clear_input_direction_and_fire_state();
-            G_h01_5E3E = 0;
-            G_h01_5E3C = 0;
+            plane_steer_up_pressed = 0;
+            plane_steer_down_pressed = 0;
             return 0;
         case 0x2c:
-            G_h01_0A88 = 1;
+            plane_whale_spout_hit = 1;
             break;
         case 0x34:
-            G_h01_5E44 = p->w2 + 0x40;
-            G_h01_5E46 = p->w4 + 8;
-            G_h01_5E48 = p->w2 + 0x30;
-            G_h01_5E4A = p->w4 + 0x23;
+            plane_power_line_1_x = p->w2 + 0x40;
+            plane_power_line_1_y = p->w4 + 8;
+            plane_power_line_2_x = p->w2 + 0x30;
+            plane_power_line_2_y = p->w4 + 0x23;
             G_h01_0A90 = 1;
-            G_h01_0A87 = 1;
+            plane_caught_in_power_line = 1;
             return 0;
         case 0x2d:
-            G_h01_0A88 = 2;
+            plane_whale_spout_hit = 2;
             break;
         case 0x1f:
             plane_collision_recovery_pending = 1;
@@ -228,8 +228,8 @@ recovered()
             play_sound(50);
             return 0;
         case 0x31:
-            if (G_h01_2F14 > x_a && G_h01_2F16 < x_b) {
-                if (G_h01_2F10 < y_a) {
+            if (plane_collision_left > x_a && plane_collision_right < x_b) {
+                if (plane_collision_top < y_a) {
                     if (plane_heading > 8)
                         plane_heading = 16 - plane_heading;
                     else if (plane_heading == 0)
@@ -252,7 +252,7 @@ recovered()
             play_sound(66);
             break;
         }
-        plane_heading = F_h00_463E() & 15;
+        plane_heading = next_random_number() & 15;
         plane_contact_suppression_segment = k;
         plane_contact_suppression_kind = p->b12;
         G_h01_0A90 = 1;

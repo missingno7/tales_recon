@@ -18,7 +18,7 @@ extern long copy_text_line();
 extern int sscanf();
 extern int strcpy();
 extern int free_text_block();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int Close();
 extern int location_index_is_available();
 extern int wrap_location_index();
@@ -57,9 +57,9 @@ recovered()
     state = copy_text_line(state, text);
     strcpy(location, text);
     free_text_block(page);
-    row = F_h00_463E();
+    row = next_random_number();
     row = (unsigned)row % 30;
-    picked = F_h00_463E();
+    picked = next_random_number();
     picked = (unsigned)picked % 5;
     for (count = 1; count < 35; ++count) {
         while (!location_index_is_available(row, choices))

@@ -1,8 +1,8 @@
 /* Direct reconstruction candidate for ov08_F_1B2A. */
-extern int G_h01_34E0;
-extern int G_h01_34D0[16];
-extern int G_h01_34D4[16];
-extern int G_h01_34D8[16];
+extern int grid_shown_player_index;
+extern int grid_shown_player_x[16];
+extern int grid_shown_player_y[16];
+extern int grid_shown_player_frame[16];
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern int BltBitMap();
@@ -14,9 +14,9 @@ recovered()
     int height;
     int width;
 
-    x = G_h01_34D0[G_h01_34E0] - 8;
-    y = G_h01_34D4[G_h01_34E0];
-    switch ((long)G_h01_34D8[G_h01_34E0]) {
+    x = grid_shown_player_x[grid_shown_player_index] - 8;
+    y = grid_shown_player_y[grid_shown_player_index];
+    switch ((long)grid_shown_player_frame[grid_shown_player_index]) {
     case 21:
     case 27:
         x -= 40;

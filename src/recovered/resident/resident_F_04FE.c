@@ -1,6 +1,6 @@
 /* Candidate for resident_F_04FE: structure follows the ov04_F_0104 sibling. */
 extern long arc_file;
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int request_disk();
 extern long Open();
 extern int arc_read_index();
@@ -19,7 +19,7 @@ int a;
     long state;
     unsigned int i;
 
-    i = F_h00_463E() & 3;
+    i = next_random_number() & 3;
     a = a * 4 + i;
     saved = arc_file;
     request_disk(2);

@@ -24,7 +24,10 @@ ducktales.exe = game (generated) + port/override/ + emulated Amiga (port/*.c) + 
 |---|---|
 | `port/amiga.h`, `port/os.h` | the contract: the OS structures as the game sees them and the platform functions the OS emulation calls |
 | `port/os_*.c`, `port/adf.c` | the emulated Amiga: graphics/layers/intuition calls on a planar bitmap model, exec memory, lists and interrupts, DOS files on `DT1:`/`DT2:` |
-| `port/main.c` | the game's clock, record/replay, state dumps, presentation and input (below) |
+| `port/run.c`, `port/include/duck_run.h` | one run of the game: its memory, its clock and its waits (below) |
+| `port/proof.c`, `port/duck_proof.h` | what a checked run is given and writes: seeds, pace, chance events, Paula's writes |
+| `port/guard.c` | stops a run that reads initial data nobody has recovered |
+| `port/main.c` | record and replay, state dumps, window, sound output and keys |
 | `port/override/*.c` | port versions of game functions that reach hardware through raw pointers or swap bytes for the 68000 |
 | `tools/asm_port.py`, `port/m68k.*`, `port/paula.c` | the RECONSTRUCTED_ASM modules (audio driver, Paula IRQ handlers, VBlank server) translated instruction by instruction, and the Paula they drive (below) |
 | `tools/port_gen.py` | mechanical translation of the staged translation units (below) |
@@ -98,8 +101,10 @@ compares directly with WinUAE state dumps.
 
 ## Determinism: one clock, inputs at the game's input reads
 
-The port runs everything on the game thread: no timer thread, no audio callback into the
-driver, no lock. The game's clock is one tick per PAL frame (71051 colour clocks, 20.0318 ms)
+A run owns everything it changes (`port/run.h`): the DATA hunk, the driver's tables, the memory
+`AllocMem` gives out, the emulated chips and files, and the thread the game executes on. That thread
+and the caller never run at once. There is no timer thread, no audio callback into the driver and no
+lock. The generated game finds its cells through the run (`own_cells` in `port_gen.py`). The game's clock is one tick per PAL frame (71051 colour clocks, 20.0318 ms)
 and advances only when the game waits for time (`Delay`, `WaitBOVP`, and busy-waits on
 interrupt state). A tick runs, in order, Paula for one frame (its block interrupts run the
 driver) and the VBlank servers. Live play paces ticks to real time; `--headless` does not.
@@ -134,10 +139,12 @@ The port runs the recovered input poll and `seed_random` unchanged: `port_gen.py
 and VPOSR are register reads of the emulated chips (`hardware_reads`). Replay hands VPOSR the
 recorded seed minus the game clock, so `seed_random` computes the recorded seed itself.
 
-Addresses are run-independent: AllocMem and the OS structures the game sees come from one
-fixed arena with exec's algorithm, the executable has a fixed base, and the DATA hunk owns every
-cell the runtime knows by name (`_numdev`, `GfxBase`, `DOSBase`, `_argc` ...: `RUNTIME_CELLS`)
-and every link-only stub cell. Guest memory is registered (`m68k_memory`); an access outside it
+No rule depends on an address. AllocMem and the OS structures the game sees come from the run's
+arena with exec's algorithm, and the DATA hunk owns every cell the runtime knows by name (`_numdev`,
+`GfxBase`, `DOSBase`, `_argc` ...: `RUNTIME_CELLS`) and every link-only stub cell. Playing a run at
+another address showed the one place where the port broke this: the driver takes halves of a score's
+address as numbers in a pitch slide. They now come from the address the score had in the original
+(`SCORE_ADDRESS_HALVES` in `tools/asm_port.py`). Guest memory is registered (`m68k_memory`); an access outside it
 is a verification fault (`platform_fault`): logged, exit status 3, and `--strict` stops the run.
 
 `ducktales --record FILE` / `--replay FILE` (text, poll frames):
@@ -209,13 +216,12 @@ every picture is identical in all five planes and 32 colours.
   whole route. Before this date only the typed 8,139 bytes were compared, and the report did
   not say so. Reported apart: what interrupts step once a frame (audio driver, colour cycle, tick),
   addresses outside the DATA hunk, file handles, runtime cells, and 526 words of initial data
-  that are not recovered, so the port has zero there. They never change, and no route showed an
-  effect; the camera stops were found among them because a route did.
+  that are not recovered, so the port has zero there. No route reads one ([below](#initial-data-that-is-not-recovered)).
 * **Pictures** are the bitplanes and colours of the displayed bitmap at every tenth poll frame.
   The port draws text with the reference machine's topaz for this (`tools/topaz_font.py`,
   `--font`); without it the port draws SDL's font.
-* **Not compared:** heap objects other than the two bitmaps, the mixed sound, and the time
-  between two polls. The sprite of the mouse pointer and the border are not modelled.
+* **Not compared:** heap objects other than the two bitmaps, the mixed sound behind Paula's
+  registers, and the time between two polls. The sprite of the mouse pointer and the border are not modelled.
 
 How far this reaches: the routes run 258 of the 288 translated functions and 8,477 of 9,621 basic
 blocks, 88 per cent (`tools/route_coverage.py`; the five older routes alone: 199 functions and
@@ -241,6 +247,71 @@ What the new routes found in the port, each fixed at its cause:
 | a hint missing from the guide's page | a line buffer written one byte too far |
 | the background's left edge in the jungle | `BltBitMap` clipped where the blitter runs into the next row |
 | a crash behind the end of the jungle | `ov11_F_4610` loads through a record that was never started |
+
+## Paula: every write in every frame
+
+`play_sound` numbers agreeing says little about what is heard. `python tools/paula_check.py` therefore
+compares what the sound driver writes to the hardware: DMACON, ADKCON and the AUDx registers, in order,
+frame by frame. `tools/game_boot.py --paula` recorded the original's writes on the routes; the port
+replays each route at the original's pace (`--pace`: every poll and every sound command in the
+original's frame), so loading and the 68000's computing take the original's time. The state and the
+pictures are compared in the same run, the driver's own state included.
+
+Result of 2026-12-31 on 20 of the 21 routes, 797,010 frames of the original: *given the 232 fitted
+events below*, all of 1,350,602 writes are equal, in the same frame and order, but for three that come
+one to four frames later in the original: one in `contest-lost`, two in `contest-won`. No event
+explains them, and the check reports them. Every picture is identical, and every value of the state but
+the driver's block counters. In seven routes these are one or two blocks apart for some dumps, or one side has
+already begun to count again from the top (32,766). A block then ends close to a dump. Such places are
+listed in the route's file (`count`): they are differences that are known, not explained one by one. The
+check fails when one appears, moves or goes.
+`quit-by-keys` has no recording: its keys do not arrive the same way twice ([trace.md](trace.md)).
+
+**Chance events.** Some things depend on where the beam stood, to a few raster lines, or on what the
+interrupted program was doing. No rule decides them, so they are inputs of a run like the random seeds:
+`evidence/trace/ROUTE.hardware`, 232 for all routes. Kinds with a measurement behind them: 31 late, 8 start, 2 kept. Without one: 177
+lost, 12 sound, 2 half. The docstring of
+`paula_check.py` describes the kinds. `--find` derives them from the original's log: at a difference it tries the events that could be
+the cause and keeps the one that makes the writes agree. So they are fitted to the log they are then compared
+with, and prove less than recorded inputs like the seeds. `--find` is for a new recording only; no check
+and no test runs it. This is what supports the events:
+
+* The driver switches a channel on and clears its old interrupt request a few instructions later
+  (`resident_driver_58BC`). A first word fetched in between loses its interrupt ("lost"), and the sample
+  then plays exactly once more. That follows from the code; no single case was measured.
+* One WinUAE run recorded the beam at every VBlank server and every interrupt of channel 0 on
+  9,756 frames of `random-play-5` (2026-12-31). The server normally begins 1,789 clocks into the frame.
+  At frame 9,431, where the fit had asked for a server held up by 3,000 to 6,000 clocks ("late"), it
+  came 4,691 clocks late. 19 of the 9,756 frames were that late.
+* The same run shows a channel's first word 600 to 2,400 clocks after the server; the port takes 1,200
+  always. Where a sample's block ends that close to a dump, its block counter is one off. "start" gives
+  the measured range to the sample.
+* In `contest-middle` a note did not begin at all: its interrupt was missing, and the next one came 1.6
+  frames later. A second WinUAE run with the beam showed why. The driver switches a channel off for one
+  frame before a new note. Here Paula had not come to rest, and the old sample went on and ended exactly
+  the one frame later that it had stood still ("kept"). The port does the same with the recorded event.
+* "sound" and "half" mean that `play_sound` was interrupted by the server, "rest" that the driver starts
+  a noise with what the interrupted program had in a register. These are not measured.
+
+What the comparison found in the port, each fixed at its cause:
+
+| In the original | Cause in the port |
+|---|---|
+| noise | the generator's state fell to zero: its word was swapped between the C code and the driver (`BIG_ENDIAN_WORDS`) |
+| the noise after a change of scene | the 68000's X flag, left by the caller, enters the first step |
+| a tune ends before its scene goes | loading takes no time in the port, so the samples were freed under a playing sound (`platform_finish_sound`) |
+| a pitch slide | it depended on where the host put the score (above) |
+
+The mixed output behind the registers is the port's own: there is no recording of an Amiga's output to
+compare it with.
+
+## Initial data that is not recovered
+
+2,887 of the 11,956 bytes of initial DATA have no value in the port: 2,299 raw ones and 588 of the
+runtime's, which the host's runtime replaces. `recovery/unrecovered_data.json` names each span, who
+could reach it and why it stays. The build stops when that list and the generated data disagree, and a
+run stops at a read of such a byte (`port/guard.c`; the game's and the port's loads are instrumented).
+All 21 routes run without one. The camera stops of the jungle were such a table once.
 
 ## Verification: what is proven, and how to find the first divergence
 
@@ -271,10 +342,8 @@ What still differs, and why:
 
 * **The audio driver's own state** (block countdowns, sample cursors, the channel-0 stream
   pointer): audio advances with real frames, and at the same poll frame the original has spent
-  more frames (its work between polls), so its sounds are further along. The sound commands the
-  game issues are identical; what the game reads back - "has the sound ended", in busy-waits - did
-  not change any game state in this script. A test that waits on a sound with work in the loop
-  body would show it.
+  more frames (its work between polls), so its sounds are further along. At the original's pace it
+  agrees too ([Paula](#paula-every-write-in-every-frame)).
 * **Load-time and work-time are not modelled**, by design: the port does instantly what takes
   the 68000 frames. Gameplay that counts loop passes *until a sound ends* (an animation that
   runs while a tune plays) can make more passes in the port; this script has none that change
@@ -427,18 +496,12 @@ the port plays the reconstructed driver itself rather than a rewrite of it:
 * memory is host-order (the DATA hunk and heap hold what the C code wrote), except the
   tables, which keep their big-endian bytes (32-bit references patched in at start), and
   0xDFF000-0xDFF1FF, the custom chips (`port/paula.c`);
-* one lock serializes the driver's entries from the game thread, the VBlank timer, the
-  audio callback (Paula's block interrupts) and the input handler, as one CPU did.
+* the driver's entries from the game, the VBlank server, Paula's block interrupts and the input
+  handler come one after another on the run's clock, as on one CPU.
 
 Paula starts with DMA and interrupts master-enabled, as the OS leaves them; the driver
 never sets those bits itself. With the driver running, the title screen stays until its
 tune ends (about 66 seconds) before the office scene, as on the Amiga; the silent stub
 had skipped that wait.
 
-Known difference: the build's audio tables still miss about 200 bytes of RAW_ORACLE_DEBT
-inside typed scores and envelopes (for example 26 bytes in `score_1836` at original
-0x19F8, which the build leaves out, shifting what follows) and about 420 typed-table bytes
-differ from the original (`build/game/diff.json`). Some tunes or effects can play
-differently from the original until those spans are recovered as typed data.
-
-Record/replay and the verification canary: above (2026-10-18). Next: inputs timed by consumption, then wider scripts (docs/NEXT.md).
+The writes of the translated driver are compared with the original's ([Paula](#paula-every-write-in-every-frame)).

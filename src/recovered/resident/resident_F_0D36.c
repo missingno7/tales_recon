@@ -1,7 +1,7 @@
 /* resident_F_0D36: GAME PAUSED box; waits for p/P, then restores the screen. l1 is stored but never read, as in the original (clr.l -6(a5)). */
 extern long screen_rast_port;
 extern long active_screen_bitmap;
-extern char *G_h01_5370;
+extern char *screen_foreground_pen;
 extern unsigned int G_h01_A7A4;
 extern unsigned int G_h01_A7A6;
 extern char G_h01_A7A9;
@@ -36,17 +36,17 @@ recovered()
     draw_text(104, 80, "             ", 15, 1);
     draw_text(104, 88, " GAME PAUSED ", 15, 1);
     draw_text(104, 96, "             ", 15, 1);
-    *G_h01_5370 = 15;
-    SetAPen(screen_rast_port, (long)*G_h01_5370);
+    *screen_foreground_pen = 15;
+    SetAPen(screen_rast_port, (long)*screen_foreground_pen);
     Move(screen_rast_port, 104L, 80L);
     Draw(screen_rast_port, 207L, 80L);
-    SetAPen(screen_rast_port, (long)*G_h01_5370);
+    SetAPen(screen_rast_port, (long)*screen_foreground_pen);
     Move(screen_rast_port, 104L, 80L);
     Draw(screen_rast_port, 104L, 103L);
-    SetAPen(screen_rast_port, (long)*G_h01_5370);
+    SetAPen(screen_rast_port, (long)*screen_foreground_pen);
     Move(screen_rast_port, 104L, 103L);
     Draw(screen_rast_port, 207L, 103L);
-    SetAPen(screen_rast_port, (long)*G_h01_5370);
+    SetAPen(screen_rast_port, (long)*screen_foreground_pen);
     Move(screen_rast_port, 207L, 80L);
     Draw(screen_rast_port, 207L, 103L);
     switch_display_buffer();

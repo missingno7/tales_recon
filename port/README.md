@@ -23,9 +23,12 @@ ducktales.exe = game + emulated Amiga (port/*.c) + SDL3
 | File | Part |
 |---|---|
 | `amiga.h` | Amiga OS structure layouts as the game sees them (2-byte alignment, 4-byte pointers) and the platform interface |
-| `main.c` | the game's clock (one tick per PAL frame, run on the game thread: Paula, VBlank servers, inputs), record/replay, state dumps, SDL3 window, presentation and keys |
+| `run.h`, `run.c`, `include/duck_run.h` | one run: the game's memory, its clock (one tick per PAL frame: Paula, VBlank servers, inputs) and its waits. |
+| `proof.c`, `duck_proof.h` | what a checked run is given and writes: seeds, the original's pace, chance events, Paula's writes |
+| `guard.c` | a run stops at the first read of initial data that is not recovered |
+| `main.c` | record/replay, state dumps, SDL3 window, sound output, presentation and keys |
 | `adf.c` | the two original disk images (OFS), mounted as DT1: and DT2: |
-| `os_exec.c` | memory (AllocMem and the OS structures from one fixed arena with exec's Allocate/Deallocate, so addresses are the same every run), lists, ports, input.device, interrupts, libraries |
+| `os_exec.c` | memory (AllocMem and the OS structures from the run's arena with exec's Allocate/Deallocate), lists, ports, input.device, interrupts, libraries |
 | `os_dos.c` | Open/Read/Seek/Close/Delay and the DOS volume list the game walks |
 | `os_graphics.c` | graphics and layers on planar bitmaps: blits (minterms, masks), lines, fills, text, View/copper |
 | `os_misc.c` | intuition and icon as far as the game uses them |
@@ -58,6 +61,7 @@ Put `ducktales.exe` and `SDL3.dll` next to the two original disk images (`*.adf`
 ducktales.exe [--data DIR] [--log] [--wav FILE] [--headless] [--strict] [--ticks N]
               [--record FILE] [--replay FILE] [--dump DIR:FROM:EVERY] [--shot FILE.bmp:TICK ...]
               [--pictures N] [--font FILE] [--timing FILE] [--control]
+              [--paula FILE] [--pace FILE] [--hardware FILE]
 ```
 
 Arrow keys move the joystick; Space, Ctrl or Enter is fire; the other keys reach the
@@ -75,7 +79,9 @@ FILE.bmp:TICK` saves the picture at a tick. `--pictures N` adds the shown bitpla
 at every Nth poll frame to the dumps, `--font FILE` draws text with glyphs taken from the
 reference ROM (`tools/topaz_font.py`; ignored folder only), `--timing FILE` writes the tick of
 every poll, wait and sound with the drawing counted so far, `--control` lets a program play over
-stdin and stdout (`tools/route_pilot.py`). A guest memory access outside the game's memory
+stdin and stdout (`tools/route_pilot.py`). `--paula FILE` writes every register write of the sound driver,
+`--pace FILE` keeps the original's frames and `--hardware FILE` its chance events
+(`tools/paula_check.py`). A guest memory access outside the game's memory
 is a fault: logged, exit status 3, and `--strict` stops the run at the first. A host crash
 is logged (`CRASH:` with the tick and poll frame) and ends the `--record` log with a `crash`
 line; the log is written unbuffered, so it survives.
@@ -86,5 +92,7 @@ Plays the whole contest: title, office, investments, map, flight, the four locat
 Money Bin, bank settlement, rival, both endings and the credits. The recorded routes agree with
 the original in every sound command, game value and compared picture
 ([checkpoint](../docs/sdl3-port.md#replay-checkpoint-2026-12-31)); check a build with
-`python tools/route_check.py`. Speed follows the A500 to a few per cent, loading is faster.
-Open: the mixed sound has not been compared with the original's.
+`python tools/route_check.py`, and the sound with `python tools/paula_check.py`
+([results](../docs/sdl3-port.md#paula-every-write-in-every-frame)). Speed follows the A500 to a few per
+cent, loading is faster. This port stays what it is: the way to run and check the reconstruction. The
+native game gets its own repository ([native-ready.md](../docs/native-ready.md)).

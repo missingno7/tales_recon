@@ -3,11 +3,11 @@ extern int switch_display_buffer();
 extern int play_sound();
 extern int draw_masked_sprite();
 extern int Delay();
-extern int G_h01_511C;
-extern int G_h01_5152;
-extern char G_h01_5186;
-extern int G_h01_5188;
-extern char G_h01_51BC;
+extern int office_vault_door_sprite;
+extern int office_vault_wheel_sprite;
+extern char office_vault_wheel_sprite_frame;
+extern int office_vault_bolt_sprite;
+extern char office_vault_bolt_sprite_frame;
 
 recovered()
 {
@@ -19,27 +19,27 @@ recovered()
     play_sound(4);
     i=15;
     do {
-        draw_masked_sprite(&G_h01_511C);
-        draw_masked_sprite(&G_h01_5188);
-        G_h01_5186=i%3;
-        draw_masked_sprite(&G_h01_5152);
+        draw_masked_sprite(&office_vault_door_sprite);
+        draw_masked_sprite(&office_vault_bolt_sprite);
+        office_vault_wheel_sprite_frame=i%3;
+        draw_masked_sprite(&office_vault_wheel_sprite);
         switch_display_buffer();
         Delay(5L);
         --i;
     } while (i>=3);
-    draw_masked_sprite(&G_h01_511C);
-    draw_masked_sprite(&G_h01_5152);
-    G_h01_51BC=1;
-    draw_masked_sprite(&G_h01_5188);
+    draw_masked_sprite(&office_vault_door_sprite);
+    draw_masked_sprite(&office_vault_wheel_sprite);
+    office_vault_bolt_sprite_frame=1;
+    draw_masked_sprite(&office_vault_bolt_sprite);
     play_sound(35);
     switch_display_buffer();
     Delay(5L);
     play_sound(34);
     initialize_office_menu_scene(0,0,0);
-    draw_masked_sprite(&G_h01_511C);
-    draw_masked_sprite(&G_h01_5152);
-    G_h01_51BC=1;
-    draw_masked_sprite(&G_h01_5188);
+    draw_masked_sprite(&office_vault_door_sprite);
+    draw_masked_sprite(&office_vault_wheel_sprite);
+    office_vault_bolt_sprite_frame=1;
+    draw_masked_sprite(&office_vault_bolt_sprite);
     switch_display_buffer();
     Delay(50L);
     i=1;

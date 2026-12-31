@@ -1,26 +1,26 @@
 /* Direct reconstruction candidate for ov13_F_012E. */
-extern int G_h01_50EE;
-extern int G_h01_50F0;
-extern char G_h01_50F6;
-extern int G_h01_5124;
-extern int G_h01_5126;
-extern char G_h01_512C;
-extern int G_h01_515A;
-extern int G_h01_515C;
-extern char G_h01_5162;
-extern int G_h01_5190;
-extern int G_h01_5192;
-extern char G_h01_5198;
-extern int G_h01_5340;
-extern int G_h01_5342;
-extern char G_h01_5348;
+extern int office_scrooge_head_sprite_bitmap_bytes_per_row;
+extern int office_scrooge_head_sprite_bitmap_rows;
+extern char office_scrooge_head_sprite_planes;
+extern int office_vault_door_sprite_bitmap_bytes_per_row;
+extern int office_vault_door_sprite_bitmap_rows;
+extern char office_vault_door_sprite_planes;
+extern int office_vault_wheel_sprite_bitmap_bytes_per_row;
+extern int office_vault_wheel_sprite_bitmap_rows;
+extern char office_vault_wheel_sprite_planes;
+extern int office_vault_bolt_sprite_bitmap_bytes_per_row;
+extern int office_vault_bolt_sprite_bitmap_rows;
+extern char office_vault_bolt_sprite_planes;
+extern int office_scrooge_arm_sprite_bitmap_bytes_per_row;
+extern int office_scrooge_arm_sprite_bitmap_rows;
+extern char office_scrooge_arm_sprite_planes;
 extern int free_bitmap_planes();
 
 recovered()
 {
-    free_bitmap_planes(&G_h01_50F6, G_h01_50EE, G_h01_50F0);
-    free_bitmap_planes(&G_h01_512C, G_h01_5124, G_h01_5126);
-    free_bitmap_planes(&G_h01_5162, G_h01_515A, G_h01_515C);
-    free_bitmap_planes(&G_h01_5198, G_h01_5190, G_h01_5192);
-    free_bitmap_planes(&G_h01_5348, G_h01_5340, G_h01_5342);
+    free_bitmap_planes(&office_scrooge_head_sprite_planes, office_scrooge_head_sprite_bitmap_bytes_per_row, office_scrooge_head_sprite_bitmap_rows);
+    free_bitmap_planes(&office_vault_door_sprite_planes, office_vault_door_sprite_bitmap_bytes_per_row, office_vault_door_sprite_bitmap_rows);
+    free_bitmap_planes(&office_vault_wheel_sprite_planes, office_vault_wheel_sprite_bitmap_bytes_per_row, office_vault_wheel_sprite_bitmap_rows);
+    free_bitmap_planes(&office_vault_bolt_sprite_planes, office_vault_bolt_sprite_bitmap_bytes_per_row, office_vault_bolt_sprite_bitmap_rows);
+    free_bitmap_planes(&office_scrooge_arm_sprite_planes, office_scrooge_arm_sprite_bitmap_bytes_per_row, office_scrooge_arm_sprite_bitmap_rows);
 }

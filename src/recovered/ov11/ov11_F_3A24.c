@@ -14,7 +14,7 @@ struct Event {
     char rest[4];
 };
 
-extern long F_h00_463E();
+extern long next_random_number();
 extern void report_loader_error();
 extern int jg_set_event_draw_state();
 extern struct Event jg_event_records[1];
@@ -49,7 +49,7 @@ recovered()
         event->value2 = 154 - event->value10 / 4 - 1;
         event->value18 = event->value2;
         event->value1a = event->value18;
-        if ((unsigned)F_h00_463E() % 10 < 5) {
+        if ((unsigned)next_random_number() % 10 < 5) {
             event->value12 = 0;
             event->value16 = 3;
         } else {
@@ -59,7 +59,7 @@ recovered()
         jg_set_event_draw_state(i, 6);
     }
     G_h01_A15A = 2;
-    G_h01_A158 = (unsigned)F_h00_463E() % G_h01_A152;
+    G_h01_A158 = (unsigned)next_random_number() % G_h01_A152;
     switch (difficulty_level) {
     case 0:
         G_h01_A150 = 1;

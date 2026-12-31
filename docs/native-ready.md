@@ -4,6 +4,23 @@ This page sorts the recovered program for a later native version: what is a rule
 Amiga hardware, where the program waits, which globals belong together and where text is a
 string. It states what the code does, with file and function. It proposes no design.
 
+The native game is not built in this repository. It gets its own, `tales_definitive`, when the work on
+it begins (owner's decision, 2026-12-31). This page is what that work starts from.
+
+## What there is to start from
+
+| Here | What a native game can do with it |
+|---|---|
+| `src/` | The rules, matched against the executable. Read them from here. The copies in `build/port-gen/` are generated from it for the port and are for no one to edit |
+| `evidence/trace/*.poll` | 21 routes: inputs, seeds and sound commands of the original, by the steps of the game's own input reading. A native game that reads its input at the same steps can replay them |
+| `build/trace/` (not in Git) | The original's state and pictures on those routes. They were recorded from the original and are the reference. Results of the port are not |
+| `tools/route_check.py`, `tools/game_compare.py` | The comparison: every typed value of `recovery/data_model.json`, every picture, every sound command |
+| `tools/paula_check.py`, `evidence/trace/*.hardware` | The sound hardware's writes frame by frame, and the chance events of the original's machine. A native game does not need those events: they are the machine's, not the game's |
+| `port/` | The game on an emulated Amiga. It runs and proves the source. Its bitplanes, copper lists and 68000 driver are the machine and end here |
+| `recovery/unrecovered_data.json` | The initial data nobody can explain. No route reads it, so a native game has no use for it either |
+
+The original's data, pictures and font are not in Git and may not be: the player brings the disks.
+
 Paths without a folder are below `src/recovered/`, so `ov10/ov10_F_0000` is
 `src/recovered/ov10/ov10_F_0000.c`. Readable names are in
 [names.json](../recovery/names.json), types in [data_model.json](../recovery/data_model.json).
@@ -20,7 +37,7 @@ host before this was reproduced.
 | `int` is 16 bits and wraps; `unsigned char` and `unsigned short` become `unsigned`; unsigned wins, also for `>>` | `plane_populate_course_objects` (ov05/ov05_F_467E): `f23 > r - 10` with an unsigned `r` below 10 is false. The host's 32-bit int makes it true and builds another course |
 | `float` is Motorola FFP with the rounding of `mathffp.library` | The plane: ov05_F_0000, 131C, 1860, 1EFC, 2CD4, 318E, 3836, and `jg_follow_moving_platform` (ov11/ov11_F_5FB2). Nothing else uses `float` |
 | A function without a declaration returns the low word of D0 | `jg_advance_event_track` (ov11/ov11_F_415A) asks `jg_find_event_at_world_x(...) < 0`: the player falls off the log |
-| The random state is one 16-bit word, advanced by one routine for the whole game | `F_h00_463E`: `t = x + 0x9248; x = (t >> 3) ^ (t << 13)`. Idle scenes draw numbers too, so every pass counts |
+| The random state is one 16-bit word, advanced by one routine for the whole game | `next_random_number` (resident_F_463E): `t = x + 0x9248; x = (t >> 3) ^ (t << 13)`. Idle scenes draw numbers too, so every pass counts |
 
 `tools/aztec_int.py` lists the conversion rules with the measured compiler output in
 `tests/test_aztec_int.py`. `port/ffp.c` holds the float operations.
@@ -34,7 +51,7 @@ a function that decides. "Mixed" functions hold both and have to be cut.
 |---|---|---|---|
 | Contest, ov03 | `calculate_travel_days` | `game_run_adventure` (day loop, destinations 0x00-0x28, crash loss, rewards; 63 strings), `bank_cash_and_settle_rival` | |
 | Start and end, ov04 | `initialize_location_treasure_tables`, `location_index_is_available`, `wrap_location_index`, `next_non_office_location_index` | `arc_load_locations`, `arc_load_treasures`, `invest_load_market_data` (read records and draw random numbers), `ui_choose_difficulty` (reseeds) | the opening (`run_opening_animation_sequence`, `show_opening_speech_left`, `_right`), `show_contest_magazine_cover`, `show_contest_ending_scene`, `show_credit_lines`, `show_closing_credits` |
-| Flight, ov05 | `plane_generate_course_segment_types`, `plane_populate_course_objects`, `plane_append_object_record`, `plane_set_object_spawn_chances`, `F_h05_3A9E` | `plane_update_flight_state`, `plane_check_segment_interactions`, `plane_update_segment_actors` and `plane_draw_and_check_segment_objects` (move the objects while drawing them), `plane_draw_scrolling_frame` (writes object x, current segment and the rival's position), `plane_scene` | `plane_draw_flight_progress` (but it counts the day up), `plane_shake_scene_object`, `plane_load_course_scene_assets` |
+| Flight, ov05 | `plane_generate_course_segment_types`, `plane_populate_course_objects`, `plane_append_object_record`, `plane_set_object_spawn_chances`, `plane_heading_nose_down` | `plane_update_flight_state`, `plane_check_segment_interactions`, `plane_update_segment_actors` and `plane_draw_and_check_segment_objects` (move the objects while drawing them), `plane_draw_scrolling_frame` (writes object x, current segment and the rival's position), `plane_scene` | `plane_draw_flight_progress` (but it counts the day up), `plane_shake_scene_object`, `plane_load_course_scene_assets` |
 | Wealth comparison, ov06 | | `endgame_present_wealth_result` (draws random numbers for the scene) | the rest |
 | Investments, ov07 | `invest_calculate_share_price`, `invest_update_daily_market` | `invest_trade_company_shares`, `invest_show_stock_change` (moves the event states on), `invest_run_office_menu` | header, rows, panel, bulletin |
 | Mountains, ov08 | `reset_grid_entity_activity_for_life`, `_for_game` | `run_grid_movement_minigame` (whole player), `advance_grid_player_and_entities` (entities and their sprites) | `draw_grid_*`, `refresh_grid_view` |
@@ -73,7 +90,7 @@ The game has no central clock. Time passes only in these places.
 | `Delay(n)`, n frames | menus and messages; the full list is `rg "Delay\(" src`. The longest are 300 in `endgame_present_wealth_result` and 150 in `play_cave_timeout_sequence` |
 | The end of a pass | `switch_display_buffer` waits for the beam. The plane, jungle, mountains, photographs and caves have no other clock: a pass is as long as the A500 needs to draw it ([measured passes](sdl3-port.md#work-time-loops-paced-by-the-a500s-speed)) |
 | Channel 0 | `while (audio_channel_0_stream != 0)`: game_run_adventure, advance_rival_turn, show_clue_screen, office_select_destination, map_select_destination, plane_scene, endgame_show_wealth_comparison, run_cave_maze_minigame, play_game_startup_sequence |
-| The player | `wait_for_fire_input(n)` (resident_F_134C): n polls with `Delay(5)`, so at most 5n frames; `F_h00_1306` waits for bit 6 and has no caller on a route |
+| The player | `wait_for_fire_input(n)` (resident_F_134C): n polls with `Delay(5)`, so at most 5n frames; `wait_for_input_bit_6` and resident_F_139A have no caller |
 | Input without a frame | confirm_quit_game, pause_game, invest_trade_company_shares and invest_run_office_menu while idle: they poll as fast as the machine runs |
 | A disk | `request_disk`: `Delay(20)` until the volume is there |
 
@@ -139,3 +156,9 @@ They are rules of the original, so a native version has to decide about each.
 - `jg_run` reads up to three rows behind the level's thirteen when the camera stands at the right end.
 - `jg_start_animation_sequence` reads the word at address 6 for mode 2 and kind 14.
 - `invest_trade_company_shares` tests its key-repeat latch before setting it.
+- `play_game_startup_sequence` and the other changes of scene free a sound's samples while it still
+  plays when the disk is faster than the original's. The original never is.
+- The sound driver can lose the start of a note: it switches a channel off for one frame, and Paula
+  sometimes has not come to rest by then. The old sample goes on and the new one does not begin
+  ([Paula](sdl3-port.md#paula-every-write-in-every-frame)). It happened twice in the four hours
+  of the routes, by chance.

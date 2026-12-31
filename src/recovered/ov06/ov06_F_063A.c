@@ -14,7 +14,7 @@ extern int draw_text();
 extern int free_bitmap_planes();
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
-extern unsigned int F_h00_463E();
+extern unsigned int next_random_number();
 extern int load_scene_sample_set();
 extern int free_scene_sample_set();
 extern int play_sound();
@@ -29,59 +29,59 @@ extern long active_screen_bitmap;
 extern char *palette_fade_target;
 extern long player_banked_cash;
 extern long rival_banked_cash;
-extern char G_h01_30CC;
-extern char G_h01_3096;
-extern struct Rec G_h01_30CE[6];
-extern int G_h01_322A;
-extern int G_h01_322C;
-extern int G_h01_322E;
-extern int G_h01_3230;
-extern int G_h01_2F1E;
-extern int G_h01_2F26;
-extern int G_h01_2F28;
-extern int G_h01_2F2E;
-extern int G_h01_2F54;
-extern int G_h01_2F5C;
-extern int G_h01_2F5E;
-extern int G_h01_2F64;
-extern int G_h01_2F8A;
-extern int G_h01_2F92;
-extern int G_h01_2F94;
-extern int G_h01_2F9A;
-extern int G_h01_2FC0;
-extern int G_h01_2FC8;
-extern int G_h01_2FCA;
-extern int G_h01_2FD0;
-extern int G_h01_2FF6;
-extern int G_h01_2FFE;
-extern int G_h01_3000;
-extern int G_h01_3006;
-extern int G_h01_3034;
-extern int G_h01_3036;
-extern int G_h01_303C;
-extern int G_h01_3062;
-extern int G_h01_306A;
-extern int G_h01_306C;
-extern int G_h01_3072;
-extern int G_h01_3098;
-extern int G_h01_30A0;
-extern int G_h01_30A2;
-extern int G_h01_30A8;
-extern int G_h01_31DC;
-extern int G_h01_31DE;
-extern char G_h01_3210;
-extern int G_h01_3212;
-extern int G_h01_3214;
-extern int G_h01_3216;
-extern int G_h01_3218;
-extern int G_h01_321A;
-extern int G_h01_321C;
-extern int G_h01_321E;
-extern int G_h01_3220;
-extern int G_h01_3222;
-extern int G_h01_3224;
-extern int G_h01_3226;
-extern int G_h01_3228;
+extern char wealth_scrooge_portrait_sprite_frame;
+extern char wealth_glomgold_portrait_sprite_frame;
+extern struct Rec wealth_gold_pile_1_sprite[6];
+extern int wealth_rival_top_pile_x;
+extern int wealth_rival_top_pile_y;
+extern int wealth_player_top_pile_x;
+extern int wealth_player_top_pile_y;
+extern int wealth_beam_right_down_sprite;
+extern int wealth_beam_right_down_sprite_bitmap_bytes_per_row;
+extern int wealth_beam_right_down_sprite_bitmap_rows;
+extern int wealth_beam_right_down_sprite_planes;
+extern int wealth_beam_leaning_right_sprite;
+extern int wealth_beam_leaning_right_sprite_bitmap_bytes_per_row;
+extern int wealth_beam_leaning_right_sprite_bitmap_rows;
+extern int wealth_beam_leaning_right_sprite_planes;
+extern int wealth_beam_level_sprite;
+extern int wealth_beam_level_sprite_bitmap_bytes_per_row;
+extern int wealth_beam_level_sprite_bitmap_rows;
+extern int wealth_beam_level_sprite_planes;
+extern int wealth_beam_left_down_sprite;
+extern int wealth_beam_left_down_sprite_bitmap_bytes_per_row;
+extern int wealth_beam_left_down_sprite_bitmap_rows;
+extern int wealth_beam_left_down_sprite_planes;
+extern int wealth_beam_leaning_left_sprite;
+extern int wealth_beam_leaning_left_sprite_bitmap_bytes_per_row;
+extern int wealth_beam_leaning_left_sprite_bitmap_rows;
+extern int wealth_beam_leaning_left_sprite_planes;
+extern int wealth_scale_pan_sprite_bitmap_bytes_per_row;
+extern int wealth_scale_pan_sprite_bitmap_rows;
+extern int wealth_scale_pan_sprite_planes;
+extern int wealth_glomgold_portrait_sprite;
+extern int wealth_glomgold_portrait_sprite_bitmap_bytes_per_row;
+extern int wealth_glomgold_portrait_sprite_bitmap_rows;
+extern int wealth_glomgold_portrait_sprite_planes;
+extern int wealth_scrooge_portrait_sprite;
+extern int wealth_scrooge_portrait_sprite_bitmap_bytes_per_row;
+extern int wealth_scrooge_portrait_sprite_bitmap_rows;
+extern int wealth_scrooge_portrait_sprite_planes;
+extern int wealth_sparkle_sprite;
+extern int wealth_sparkle_sprite_y;
+extern char wealth_sparkle_sprite_frame;
+extern int wealth_level_left_x;
+extern int wealth_level_right_x;
+extern int wealth_level_left_y;
+extern int wealth_level_right_y;
+extern int wealth_steep_left_x;
+extern int wealth_steep_right_x;
+extern int wealth_steep_high_y;
+extern int wealth_steep_low_y;
+extern int wealth_leaning_left_x;
+extern int wealth_leaning_right_x;
+extern int wealth_leaning_high_y;
+extern int wealth_leaning_low_y;
 
 recovered()
 {
@@ -143,25 +143,25 @@ recovered()
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
         switch (m16) {
         case 0:
-            endgame_draw_positioned_sprite_group(G_h01_321A, G_h01_321E, G_h01_321C, G_h01_3220, &G_h01_2F1E, 1, x14, y12);
+            endgame_draw_positioned_sprite_group(wealth_steep_left_x, wealth_steep_high_y, wealth_steep_right_x, wealth_steep_low_y, &wealth_beam_right_down_sprite, 1, x14, y12);
             break;
         case 1:
-            endgame_draw_positioned_sprite_group(G_h01_3222, G_h01_3226, G_h01_3224, G_h01_3228, &G_h01_2F54, 1, x14, y12);
+            endgame_draw_positioned_sprite_group(wealth_leaning_left_x, wealth_leaning_high_y, wealth_leaning_right_x, wealth_leaning_low_y, &wealth_beam_leaning_right_sprite, 1, x14, y12);
             break;
         case 2:
-            endgame_draw_positioned_sprite_group(G_h01_3212, G_h01_3216, G_h01_3214, G_h01_3218, &G_h01_2F8A, 2, x14, y12);
+            endgame_draw_positioned_sprite_group(wealth_level_left_x, wealth_level_left_y, wealth_level_right_x, wealth_level_right_y, &wealth_beam_level_sprite, 2, x14, y12);
             break;
         case 3:
-            endgame_draw_positioned_sprite_group(G_h01_3222, G_h01_3228, G_h01_3224, G_h01_3226, &G_h01_2FF6, 3, x14, y12);
+            endgame_draw_positioned_sprite_group(wealth_leaning_left_x, wealth_leaning_low_y, wealth_leaning_right_x, wealth_leaning_high_y, &wealth_beam_leaning_left_sprite, 3, x14, y12);
             break;
         case 4:
-            endgame_draw_positioned_sprite_group(G_h01_321A, G_h01_3220, G_h01_321C, G_h01_321E, &G_h01_2FC0, 3, x14, y12);
+            endgame_draw_positioned_sprite_group(wealth_steep_left_x, wealth_steep_low_y, wealth_steep_right_x, wealth_steep_high_y, &wealth_beam_left_down_sprite, 3, x14, y12);
             break;
         default:
             break;
         }
-        draw_masked_sprite(&G_h01_3062);
-        draw_masked_sprite(&G_h01_3098);
+        draw_masked_sprite(&wealth_glomgold_portrait_sprite);
+        draw_masked_sprite(&wealth_scrooge_portrait_sprite);
         draw_text(106, 179, "$$$$$$$$$$", 1, 4);
         draw_text(106, 191, "$$$$$$$$$$", 1, 4);
         if (f2c) {
@@ -204,23 +204,23 @@ recovered()
     draw_text(106, 191, "          ", 1, 12);
     switch_display_buffer();
     endgame_animate_wealth_totals(186, 186, rival_banked_cash, player_banked_cash, 1, 0);
-    G_h01_30CC = m16;
-    G_h01_3096 = m16;
-    draw_masked_sprite(&G_h01_3098);
-    draw_masked_sprite(&G_h01_3062);
+    wealth_scrooge_portrait_sprite_frame = m16;
+    wealth_glomgold_portrait_sprite_frame = m16;
+    draw_masked_sprite(&wealth_scrooge_portrait_sprite);
+    draw_masked_sprite(&wealth_glomgold_portrait_sprite);
     switch_display_buffer();
-    if (G_h01_3096 == 4) {
+    if (wealth_glomgold_portrait_sprite_frame == 4) {
         i = 0;
         do {
-            G_h01_3096 = 4;
-            G_h01_30CC = 5;
-            draw_masked_sprite(&G_h01_3098);
-            draw_masked_sprite(&G_h01_3062);
+            wealth_glomgold_portrait_sprite_frame = 4;
+            wealth_scrooge_portrait_sprite_frame = 5;
+            draw_masked_sprite(&wealth_scrooge_portrait_sprite);
+            draw_masked_sprite(&wealth_glomgold_portrait_sprite);
             switch_display_buffer();
-            G_h01_3096 = 5;
-            G_h01_30CC = 5;
-            draw_masked_sprite(&G_h01_3098);
-            draw_masked_sprite(&G_h01_3062);
+            wealth_glomgold_portrait_sprite_frame = 5;
+            wealth_scrooge_portrait_sprite_frame = 5;
+            draw_masked_sprite(&wealth_scrooge_portrait_sprite);
+            draw_masked_sprite(&wealth_glomgold_portrait_sprite);
             switch_display_buffer();
             i++;
         } while (i < 7);
@@ -228,17 +228,17 @@ recovered()
     BltBitMap(active_screen_bitmap, 0L, 0L, archive_image_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
     switch_display_buffer();
     clear_input_direction_and_fire_state();
-    free_bitmap_planes(&G_h01_2F2E, G_h01_2F26, G_h01_2F28);
-    free_bitmap_planes(&G_h01_2F64, G_h01_2F5C, G_h01_2F5E);
-    free_bitmap_planes(&G_h01_2F9A, G_h01_2F92, G_h01_2F94);
-    free_bitmap_planes(&G_h01_2FD0, G_h01_2FC8, G_h01_2FCA);
-    free_bitmap_planes(&G_h01_3006, G_h01_2FFE, G_h01_3000);
-    free_bitmap_planes(&G_h01_303C, G_h01_3034, G_h01_3036);
-    free_bitmap_planes(&G_h01_3072, G_h01_306A, G_h01_306C);
-    free_bitmap_planes(&G_h01_30A8, G_h01_30A0, G_h01_30A2);
+    free_bitmap_planes(&wealth_beam_right_down_sprite_planes, wealth_beam_right_down_sprite_bitmap_bytes_per_row, wealth_beam_right_down_sprite_bitmap_rows);
+    free_bitmap_planes(&wealth_beam_leaning_right_sprite_planes, wealth_beam_leaning_right_sprite_bitmap_bytes_per_row, wealth_beam_leaning_right_sprite_bitmap_rows);
+    free_bitmap_planes(&wealth_beam_level_sprite_planes, wealth_beam_level_sprite_bitmap_bytes_per_row, wealth_beam_level_sprite_bitmap_rows);
+    free_bitmap_planes(&wealth_beam_left_down_sprite_planes, wealth_beam_left_down_sprite_bitmap_bytes_per_row, wealth_beam_left_down_sprite_bitmap_rows);
+    free_bitmap_planes(&wealth_beam_leaning_left_sprite_planes, wealth_beam_leaning_left_sprite_bitmap_bytes_per_row, wealth_beam_leaning_left_sprite_bitmap_rows);
+    free_bitmap_planes(&wealth_scale_pan_sprite_planes, wealth_scale_pan_sprite_bitmap_bytes_per_row, wealth_scale_pan_sprite_bitmap_rows);
+    free_bitmap_planes(&wealth_glomgold_portrait_sprite_planes, wealth_glomgold_portrait_sprite_bitmap_bytes_per_row, wealth_glomgold_portrait_sprite_bitmap_rows);
+    free_bitmap_planes(&wealth_scrooge_portrait_sprite_planes, wealth_scrooge_portrait_sprite_bitmap_bytes_per_row, wealth_scrooge_portrait_sprite_bitmap_rows);
     free_scene_sample_set();
     request_disk(2);
-    i = F_h00_463E() % 5;
+    i = next_random_number() % 5;
     if (player_banked_cash > rival_banked_cash) {
         switch (i) {
         case 0:
@@ -279,8 +279,8 @@ recovered()
     play_sound(119);
     Delay(300L);
     free_scene_sample_set();
-    p4 = &G_h01_30CE[x14];
-    p8 = &G_h01_30CE[y12];
+    p4 = &wealth_gold_pile_1_sprite[x14];
+    p8 = &wealth_gold_pile_1_sprite[y12];
     for (;;) {
         if (poll_controller_and_keyboard_input() & 0x80) {
             play_sound(36);
@@ -290,22 +290,22 @@ recovered()
             kd = 0;
             ce = 0;
         }
-        if (F_h00_463E() % 100 > 50 || ce != 0) {
+        if (next_random_number() % 100 > 50 || ce != 0) {
             if (ce == 0) {
                 BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
                 switch_display_buffer();
                 BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
                 switch_display_buffer();
-                if ((F_h00_463E() & 1) && x14 >= 0) {
+                if ((next_random_number() & 1) && x14 >= 0) {
                     kd = 1;
                     wc = p4->f6;
                     wa = p4->f4 << sh;
-                    wc = F_h00_463E() % wc;
+                    wc = next_random_number() % wc;
                     if (wc < (p4->f6 >> 1)) {
                         wa = (p4->f4 << sh) >> 1;
                         wa = wa - 5;
                     } else {
-                        wa = F_h00_463E() % wa;
+                        wa = next_random_number() % wa;
                     }
                     if (wa < 14)
                         wa = 14;
@@ -315,12 +315,12 @@ recovered()
                     kd = 2;
                     wc = p8->f6;
                     wa = p8->f4 << 3;
-                    wc = F_h00_463E() % wc;
+                    wc = next_random_number() % wc;
                     if (wc < (p8->f6 >> 1)) {
                         wa = (p8->f4 << sh) >> 1;
                         wa = wa - 5;
                     } else {
-                        wa = F_h00_463E() % wa;
+                        wa = next_random_number() % wa;
                     }
                     if (wa < 14)
                         wa = 14;
@@ -329,23 +329,23 @@ recovered()
                 }
             }
             if (kd == 1 && x14 >= 0) {
-                G_h01_31DC = G_h01_322A + wa;
-                G_h01_31DE = G_h01_322C + wc;
-                G_h01_3210 = ce++;
-                if (G_h01_31DC < 0)
-                    G_h01_31DC = 0;
-                BltBitMap(archive_image_bitmap, (long)(unsigned int)(G_h01_31DC & 0xfff8), (long)G_h01_31DE, active_screen_bitmap,
-                           (long)(unsigned int)(G_h01_31DC & 0xfff8), (long)G_h01_31DE, 0x20L, 0x12L, 0xc0L, 0xffL, 0L);
-                draw_masked_sprite(&G_h01_31DC);
+                wealth_sparkle_sprite = wealth_rival_top_pile_x + wa;
+                wealth_sparkle_sprite_y = wealth_rival_top_pile_y + wc;
+                wealth_sparkle_sprite_frame = ce++;
+                if (wealth_sparkle_sprite < 0)
+                    wealth_sparkle_sprite = 0;
+                BltBitMap(archive_image_bitmap, (long)(unsigned int)(wealth_sparkle_sprite & 0xfff8), (long)wealth_sparkle_sprite_y, active_screen_bitmap,
+                           (long)(unsigned int)(wealth_sparkle_sprite & 0xfff8), (long)wealth_sparkle_sprite_y, 0x20L, 0x12L, 0xc0L, 0xffL, 0L);
+                draw_masked_sprite(&wealth_sparkle_sprite);
             } else if (kd == 2 && y12 >= 0) {
-                G_h01_31DC = G_h01_322E + wa;
-                G_h01_31DE = G_h01_3230 + wc;
-                G_h01_3210 = ce++;
-                if (G_h01_31DC < 0)
-                    G_h01_31DC = 0;
-                BltBitMap(archive_image_bitmap, (long)(unsigned int)(G_h01_31DC & 0xfff8), (long)G_h01_31DE, active_screen_bitmap,
-                           (long)(unsigned int)(G_h01_31DC & 0xfff8), (long)G_h01_31DE, 0x20L, 0x12L, 0xc0L, 0xffL, 0L);
-                draw_masked_sprite(&G_h01_31DC);
+                wealth_sparkle_sprite = wealth_player_top_pile_x + wa;
+                wealth_sparkle_sprite_y = wealth_player_top_pile_y + wc;
+                wealth_sparkle_sprite_frame = ce++;
+                if (wealth_sparkle_sprite < 0)
+                    wealth_sparkle_sprite = 0;
+                BltBitMap(archive_image_bitmap, (long)(unsigned int)(wealth_sparkle_sprite & 0xfff8), (long)wealth_sparkle_sprite_y, active_screen_bitmap,
+                           (long)(unsigned int)(wealth_sparkle_sprite & 0xfff8), (long)wealth_sparkle_sprite_y, 0x20L, 0x12L, 0xc0L, 0xffL, 0L);
+                draw_masked_sprite(&wealth_sparkle_sprite);
             }
             switch_display_buffer();
             Delay(5L);

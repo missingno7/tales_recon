@@ -3,21 +3,33 @@ import json
 from common import require, sha256
 from repo_paths import canonical_path
 INPUT = 'evidence/rules/unreferenced-entries/entries.json'
+BEFORE_DATA = 'evidence/rules/unreferenced-entries/before-data.json'    # the same, next_entry is DATA
 KIND = 'CURATED_UNREFERENCED_ENTRY'
+DATA = 'DATA'    # next_entry of a routine in front of data that a table of addresses points at
 
 def identity(root):
-    p=canonical_path(root,INPUT)
-    return {INPUT:sha256(p.read_bytes())} if p.exists() else {}
+    paths={name:canonical_path(root,name) for name in (INPUT,BEFORE_DATA)}
+    return {name:sha256(p.read_bytes()) for name,p in paths.items() if p.exists()}
+
+def source(row):
+    """The file that lists a row: the kind of its next boundary decides."""
+    return BEFORE_DATA if row['next_entry']==DATA else INPUT
 
 def load(root,blob):
-    p=canonical_path(root,INPUT)
+    rows=[r for name in (INPUT,BEFORE_DATA) for r in listed_rows(root,blob,name)]
+    for key in (lambda r:r['id'],lambda r:(r['hunk'],r['start'])):
+        require(len({key(r) for r in rows})==len(rows),'duplicate uncalled entry')
+    return rows
+
+def listed_rows(root,blob,name):
+    p=canonical_path(root,name)
     if not p.exists():return []
     doc=json.loads(p.read_bytes())
     require(set(doc)=={'schema_version','game_sha256','source_acceptance','entries'},'uncalled input schema differs')
     require(type(doc['schema_version']) is int and doc['schema_version']==1 and doc['source_acceptance'] is False,'uncalled input grants no source acceptance')
     require(doc['game_sha256']==sha256(blob),'uncalled game hash changed')
     require(isinstance(doc['entries'],list),'uncalled entries must be a list')
-    fields={'id','hunk','start','end','contribution_end','predecessor','next_entry','justification'};ids=set();coords=set()
+    fields={'id','hunk','start','end','contribution_end','predecessor','next_entry','justification'}
     for r in doc['entries']:
         require(isinstance(r,dict) and set(r)==fields,'uncalled entry schema differs')
         require(all(type(r[k]) is int for k in ('hunk','start','end','contribution_end')),'uncalled coordinates must be integers')
@@ -26,8 +38,7 @@ def load(root,blob):
         require(r['id']==(('resident' if h==0 else 'ov%02d'%h)+'_F_%04X'%a),'uncalled identity differs')
         require(isinstance(r['predecessor'],str) and (r['next_entry'] is None or isinstance(r['next_entry'],str)),'uncalled neighbor identity differs')
         require(isinstance(r['justification'],str) and r['justification'].strip(),'uncalled justification missing')
-        require(r['id'] not in ids and (h,a) not in coords,'duplicate uncalled entry')
-        ids.add(r['id']);coords.add((h,a))
+        require(source(r)==name,'uncalled entry is listed in the file of another boundary')
     return doc['entries']
 
 def discover_reviewed_candidates(c,root):
@@ -38,7 +49,7 @@ def discover_reviewed_candidates(c,root):
     """
     for row in load(root,c.blob):
         require(c.valid(row['hunk'],row['start']),'reviewed entry is outside executable CODE')
-        c.seed(row['hunk'],row['start'],dict(kind='CURATED_UNREFERENCED_CANDIDATE',input=INPUT,input_sha256=identity(root)[INPUT]))
+        c.seed(row['hunk'],row['start'],dict(kind='CURATED_UNREFERENCED_CANDIDATE',input=source(row),input_sha256=identity(root)[source(row)]))
 
 
 def fresh_functions(c):
@@ -111,6 +122,15 @@ def independently_referenced_entry(c, target, functions):
     return False
 
 
+def relocated_data_start(c, hunk, offset, functions):
+    """The linker's own word for the boundary: a relocated address of exactly this offset, which no decoded
+    routine covers, held outside proven code (an UNCERTAIN one may be the table itself, read as code)."""
+    inside=lambda h,a,known:any(f['hunk']==h and f['start']<=a<f['end'] for f in known)
+    closed=[f for f in functions if f['extent_status']=='CLOSED_CFG']
+    return not inside(hunk,offset,functions) and any(
+        (q['target_hunk'],q['addend_raw'])==(hunk,offset) and not inside(q['source_hunk'],q['source_offset'],closed) for q in c.model['relocations'])
+
+
 def validate(c,root):
     """Validate all listed CFGs before admitting any coordinate-ordered chain.
 
@@ -150,6 +170,8 @@ def validate(c,root):
         require(tail_end(c,pred)==f['start'],'uncalled entry does not follow complete predecessor')
         if r['next_entry'] is None:
             require(r['contribution_end']>f['end'] and r['contribution_end']==len(c.data[f['hunk']]),'uncalled terminal entry lacks bounded literal tail')
+        elif r['next_entry']==DATA:
+            require(relocated_data_start(c,f['hunk'],r['contribution_end'],fs),'uncalled next data is not the target of a relocated table')
         else:
             nxt=by.get(r['next_entry'])
             require(nxt is not None and nxt['hunk']==f['hunk'] and nxt['start']==r['contribution_end'],'uncalled next boundary differs')
@@ -160,4 +182,4 @@ def validate(c,root):
         while pred in listed:
             require(pred not in seen,'uncalled predecessor cycle');seen.add(pred);pred=listed[pred]['predecessor']
         require(by[pred]['extent_status']=='CLOSED_CFG','uncalled chain lacks closed predecessor anchor')
-    return [dict(kind=KIND,id=r['id'],hunk=r['hunk'],start=r['start'],justification=r['justification'],input=INPUT,input_sha256=identity(root)[INPUT]) for r in ordered]
+    return [dict(kind=KIND,id=r['id'],hunk=r['hunk'],start=r['start'],justification=r['justification'],input=source(r),input_sha256=identity(root)[source(r)]) for r in ordered]

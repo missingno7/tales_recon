@@ -143,6 +143,15 @@ def _capture_runtime_members(root, blob, model):
             result.append(specimen('runtime_extra_'+row['member'],0,o['offset'],payloads[0],relocations=[],
                 proof=dict(receipt=extra_output,member=row['member'],operand_identity=row['operand_identity'],
                            object_sha256s=row['object_sha256s'])))
+    import runtime_ffp_gates as gates
+    if canonical_path(root,gates.RECIPE).exists():
+        report=gates.verify(root,original=(blob,model));checked_report(root,gates.OUTPUT,report)
+        for row,linked in gates.payloads(root,report):
+            raw=resolve_fields(linked,row['original']['offset'],row['operand_identity'])
+            require(sha256(raw)==row['code_sha256'],'FFP gate resolved specimen differs')
+            result.append(specimen('runtime_ffp_'+row['member'],0,row['original']['offset'],raw,relocations=[],
+                proof=dict(receipt=gates.OUTPUT,member=row['member'],operand_identity=row['operand_identity'],
+                           object_sha256s=row['object_sha256s'])))
     from runtime_root_members import verify as root_verify, specimens as root_specimens, OUTPUT as root_output
     report=root_verify(root,original=(blob,model));checked_report(root,root_output,report)
     result.extend(root_specimens(root,report,original=(blob,model)))
@@ -248,6 +257,8 @@ def input_identity(root):
     values.update(glue_identity(root))
     from runtime_stdio_ffp_members import input_identity as extra_identity
     values.update(extra_identity(root))
+    from runtime_ffp_gates import input_identity as gate_identity
+    values.update(gate_identity(root))
     from runtime_root_members import input_identity as root_identity
     values.update(root_identity(root))
     route=canonical_path(root,route_input)

@@ -1,6 +1,6 @@
 /* Mechanical access view. No storage/provider ownership is claimed. */
 struct Slot { char reserved[2]; int mode; char *buf; };
-extern long G_h01_5422;
+extern long extra_chip_buffer_1;
 extern char *waveform_buffer;
 extern struct Slot *G_h01_28C4;
 extern int build_waveform_octaves();
@@ -12,7 +12,7 @@ recovered()
     unsigned int noise;
     struct Slot *slot;
     long off;
-    waveform_buffer = G_h01_5422;
+    waveform_buffer = extra_chip_buffer_1;
     i=0;
     do { waveform_buffer[i]=0x5f; i++; } while(i<256);
     i=0;

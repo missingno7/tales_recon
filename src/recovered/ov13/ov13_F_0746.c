@@ -1,4 +1,4 @@
-extern char *G_h01_5370;
+extern char *screen_foreground_pen;
 extern long screen_rast_port;
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
@@ -13,7 +13,7 @@ int a;
 {
     int x,y;
 
-    *G_h01_5370=1;
+    *screen_foreground_pen=1;
     x=(a&1) ? 168 : 120;
     if (a<2)
         y=88;
@@ -27,17 +27,17 @@ int a;
         y=120;
     BltBitMap(archive_image_bitmap,0L,0L,active_screen_bitmap,
         0L,0L,320L,200L,192L,255L,0L);
-    *G_h01_5370=12;
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    *screen_foreground_pen=12;
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)(x-1),(long)y);
     Draw(screen_rast_port,(long)(x-1),(long)(y+7));
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)(x+32),(long)y);
     Draw(screen_rast_port,(long)(x+32),(long)(y+7));
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)(x-1),(long)(y-1));
     Draw(screen_rast_port,(long)(x+32),(long)(y-1));
-    SetAPen(screen_rast_port,(long)*G_h01_5370);
+    SetAPen(screen_rast_port,(long)*screen_foreground_pen);
     Move(screen_rast_port,(long)(x-1),(long)(y+7));
     Draw(screen_rast_port,(long)(x+32),(long)(y+7));
     switch_display_buffer();
