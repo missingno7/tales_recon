@@ -4,6 +4,7 @@
 
    ducktales [--data DIR] [--log] [--wav FILE] [--headless] [--strict] [--ticks N]
              [--record FILE] [--replay FILE] [--dump DIR:FROM:EVERY] [--shot FILE.bmp:TICK ...]
+             [--pictures N] [--font FILE] [--timing FILE] [--control]
    Exit status 3: a verification fault (platform_fault) happened; --strict stops at the first.
    DIR holds the two original disk images (any *.adf; mounted under their volume names,
    DT1 and DT2). docs/sdl3-port.md describes the design. */
@@ -17,6 +18,8 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <fcntl.h>
+#include <io.h>
 #endif
 #include <setjmp.h>
 #include <stdarg.h>
@@ -61,11 +64,14 @@ static int key_head, key_tail;
 
 /* Record/replay: every external input the game receives, in order (docs/sdl3-port.md). */
 static FILE *record_file;
-static struct input { uint32_t tick; char kind; uint16_t value; } *replay;   /* kind j f k */
+static struct input { uint32_t tick; char kind; uint16_t value; } *replay;   /* kind j f k b l */
 static size_t replay_count, replay_next;
 static uint16_t *seeds;
 static size_t seed_count, seed_next;
-static int replaying;
+static int replaying, controlled;
+static uint32_t control_chain[12];                  /* --control: the code that polls, callers outwards */
+
+static FILE *timing_file;                           /* --timing FILE: "TICK POLL what value" for polls, waits, sounds */
 
 /* State dumps: the DATA/BSS hunk (host order, original offsets) at the first poll of every
    EVERY-th poll frame from FROM. */
@@ -73,6 +79,8 @@ static char dump_dir[512];
 static uint32_t dump_from, dump_every;
 extern char amiga_data_hunk[];
 extern const uint32_t amiga_data_hunk_size;
+static int own_font;                                /* --font: the glyphs were given */
+static uint32_t pictures_every;                     /* --pictures N: the shown planes into dump_dir */
 
 uint8_t platform_font8x8[256][8];
 
@@ -187,8 +195,12 @@ uint16_t platform_vposr(void)
     uint16_t vposr = (uint16_t)(0x8000 | (SDL_GetTicksNS() % FRAME_NS * 313u / FRAME_NS >= 256));
     if (replaying) {
         if (seed_next < seed_count) vposr = (uint16_t)(seeds[seed_next++] - GAME_FRAME_TICK);
-        else platform_log("replay: no seed left at poll frame %u", poll_frames);
+        else {
+            seed_next = seed_count + 1;
+            platform_log("replay: no seed left at poll frame %u", poll_frames);
+        }
     }
+    if (controlled && (!replaying || seed_next > seed_count)) vposr = 0x8000;   /* no host clock in a controlled run */
     if (record_file) fprintf(record_file, "%u seed %04x\n", poll_frames, (uint16_t)(vposr + GAME_FRAME_TICK));
     return vposr;
 }
@@ -206,6 +218,7 @@ void platform_fault(const char *what)
    into the record log as "POLL sound HEX" lines; replay ignores them. */
 void platform_event(const char *what, uint32_t value)
 {
+    if (timing_file) fprintf(timing_file, "%u %u %s %04x\n", tick, poll_frames, what, value);
     if (record_file) fprintf(record_file, "%u %s %04x\n", poll_frames, what, value);
 }
 
@@ -220,7 +233,8 @@ static void apply_input(char kind, uint16_t value)
     if (kind == 'j' && value == joy1dat) return;
     if (kind == 'f' && (int)value == fire_down) return;
     if (record_file)
-        fprintf(record_file, "%u %s %04x\n", poll_frames, kind == 'j' ? "joy" : kind == 'f' ? "fire" : "key", value);
+        fprintf(record_file, "%u %s %04x\n", poll_frames,
+                kind == 'j' ? "joy" : kind == 'f' ? "fire" : kind == 'l' ? "late" : kind == 'b' ? "busy" : "key", value);
     if (kind == 'j') joy1dat = value;
     else if (kind == 'f') fire_down = value;
     else deliver_key((uint8_t)value);
@@ -234,7 +248,8 @@ static void sample_inputs(void)
     uint16_t joy;
     int fire;
     if (replaying) {
-        while (replay_next < replay_count && replay[replay_next].tick <= poll_frames) {
+        while (replay_next < replay_count && replay[replay_next].tick <= poll_frames &&
+               !((replay[replay_next].kind == 'l' || replay[replay_next].kind == 'b') && replay[replay_next].tick == poll_frames)) {
             apply_input(replay[replay_next].kind, replay[replay_next].value);
             replay_next++;
         }
@@ -247,6 +262,13 @@ static void sample_inputs(void)
     apply_input('j', joy);
     apply_input('f', (uint16_t)fire);
     for (int i = 0; i < count; i++) apply_input('k', keys[i]);
+}
+
+/* Replayed keys that came after their poll frame began: into the ring, to be read next. */
+static void keys_within(char kind)
+{
+    while (replay_next < replay_count && replay[replay_next].kind == kind && replay[replay_next].tick <= poll_frames)
+        apply_input(kind, replay[replay_next++].value);
 }
 
 static void render(uint32_t *pixels);
@@ -279,7 +301,15 @@ static void dump_state(void)
                     (uint32_t)(uintptr_t)arena, arena_size);
             for (int i = 0; m68k_region_info(i, &start, &size); i++)
                 fprintf(layout, "%s[%u, %u]", i ? ", " : "", start, size);
-            fputs("]}\n", layout);
+            fputs("]", layout);
+#ifdef _WIN32
+            {   /* the program itself: where the game's literals and code addresses lie */
+                const uint8_t *image = (const uint8_t *)GetModuleHandleA(NULL);
+                const IMAGE_NT_HEADERS *pe = (const IMAGE_NT_HEADERS *)(image + ((const IMAGE_DOS_HEADER *)image)->e_lfanew);
+                fprintf(layout, ", \"image\": [%u, %u]", (uint32_t)(uintptr_t)image, (uint32_t)pe->OptionalHeader.SizeOfImage);
+            }
+#endif
+            fputs("}\n", layout);
             fclose(layout);
         }
         layout_written = 1;
@@ -304,6 +334,80 @@ static void dump_state(void)
     }
 }
 
+/* The picture on screen as tools/game_boot.py --pictures takes it from the original: the 32
+   colour words the game last set (big-endian here) and the five planes of the bitmap
+   switch_display_buffer showed last. */
+static void dump_picture(void)
+{
+    enum { BITMAPS = 0x2EC0, BITMAP_SIZE = 0x28, INDEX = 0x5390, PALETTE = 0x5392, PLANE_BYTES = 320 / 8 * 200 };
+    const char *shown = amiga_data_hunk + BITMAPS + ((amiga_data_hunk[INDEX] ^ 1) & 1) * BITMAP_SIZE;
+    const uint16_t *colours = *(const uint16_t **)(amiga_data_hunk + PALETTE);
+    char path[600];
+    FILE *data, *index;
+    snprintf(path, sizeof path, "%s/pictures.bin", dump_dir);
+    data = fopen(path, "ab");
+    snprintf(path, sizeof path, "%s/pictures-index.jsonl", dump_dir);
+    index = fopen(path, "ab");
+    if (data && index) {
+        fseek(data, 0, SEEK_END);
+        fprintf(index, "{\"poll\": %u, \"offset\": %ld}\n", poll_frames, ftell(data));
+        for (int i = 0; i < 32; i++) { fputc(colours[i] >> 8, data); fputc(colours[i] & 255, data); }
+        for (int plane = 0; plane < 5; plane++)
+            fwrite(*(const uint8_t **)(shown + 8 + 4 * plane), 1, PLANE_BYTES, data);
+    }
+    if (data) fclose(data);
+    if (index) fclose(index);
+}
+
+/* --control: a program at the other end of stdin/stdout plays (tools/route_pilot.py). At every
+   poll frame, after the replayed prefix if there is one, it gets "poll N tick T" and the return
+   addresses of the code that polls, then sends lines: "data" (its size, then the DATA/BSS hunk) and
+   "peek ADDRESS SIZE" are answered with the bytes, "shot FILE" saves the picture, "joy HEX",
+   "fire 0|1" and "key HEX" are this poll frame's inputs, "go" runs on, "quit" ends the run.
+   The inputs go into the --record log like any other, so the run replays without its pilot. */
+static void take_orders(void)
+{
+    char line[600], text[512];
+    unsigned a, b;
+    printf("poll %u tick %u", poll_frames, tick);
+    for (int i = 0; i < 12 && control_chain[i]; i++) printf(" %x", control_chain[i]);
+    putchar('\n');
+    for (fflush(stdout); fgets(line, sizeof line, stdin); fflush(stdout)) {
+        if (!strncmp(line, "go", 2)) return;
+        if (!strncmp(line, "quit", 4)) break;
+        if (!strncmp(line, "data", 4)) {
+            printf("data %u\n", amiga_data_hunk_size);
+            fwrite(amiga_data_hunk, 1, amiga_data_hunk_size, stdout);
+        }
+        else if (sscanf(line, "peek %x %u", &a, &b) == 2) {
+            uint32_t start, size, i = 0;
+            while (m68k_region_info((int)i, &start, &size) && !(a >= start && a - start + b <= size)) i++;
+            if (m68k_region_info((int)i, &start, &size)) fwrite((const void *)(uintptr_t)a, 1, b, stdout);
+            else while (b--) putchar(0);
+        }
+        else if (sscanf(line, "shot %511[^\r\n]", text) == 1) save_shot(text);
+        else if (sscanf(line, "joy %x", &a) == 1) apply_input('j', (uint16_t)a);
+        else if (sscanf(line, "fire %x", &a) == 1) apply_input('f', (uint16_t)a);
+        else if (sscanf(line, "key %x", &a) == 1) apply_input('k', (uint16_t)a);
+    }
+    longjmp(game_exit, 1);
+}
+
+/* The return addresses of the game code that polls: its functions keep frame pointers (-O0). */
+static void note_callers(const uint32_t *frame)
+{
+#ifdef _WIN32
+    const uint32_t *top = ((NT_TIB *)NtCurrentTeb())->StackBase;
+    int n = 0;
+    while (n < 11 && frame + 1 < top && frame[1]) {
+        control_chain[n++] = frame[1];
+        if ((const uint32_t *)(uintptr_t)frame[0] <= frame) break;
+        frame = (const uint32_t *)(uintptr_t)frame[0];
+    }
+    control_chain[n] = 0;
+#endif
+}
+
 /* Called by the game's input poll before it reads the
    joystick: the first poll of a frame starts a poll frame, which takes that frame's inputs and
    is a checkpoint - the state as the game is about to read its input. */
@@ -317,10 +421,18 @@ void platform_poll(void)
     polled_tick = tick;
     if (!fresh) return;                             /* the same poll frame continues */
     waited = 0;
-    if (replay_end && poll_frames >= replay_end) longjmp(game_exit, 1);
+    if (replay_end && poll_frames >= replay_end && !controlled) longjmp(game_exit, 1);
     poll_frames++;
-    sample_inputs();
+    if (timing_file) {
+        fprintf(timing_file, "%u %u poll", tick, poll_frames);
+        for (int i = 0; i < WORK_KINDS; i++) fprintf(timing_file, " %u", work_done[i]);
+        fputc('\n', timing_file);
+    }
+    if (controlled && poll_frames > replay_end) take_orders();
+    else sample_inputs();
     if (dump_every && poll_frames >= dump_from && (poll_frames - dump_from) % dump_every == 0) dump_state();
+    if (pictures_every && poll_frames % pictures_every == 0) dump_picture();
+    if (replaying) keys_within('b');                /* taken by a later poll of the same poll frame */
 }
 
 /* Every call of the game's input poll passes here first (port_gen: POLL_PASS, one `site` per
@@ -333,6 +445,7 @@ void platform_poll(void)
    waited (Delay, WaitBOVP) is unaffected. */
 void platform_input_pass(uint32_t *site)
 {
+    if (controlled) note_callers(__builtin_frame_address(0));
     if (*site == tick + 1) frame();
     *site = tick + 1;
 }
@@ -370,6 +483,7 @@ static void take_picture(void)
 static void frame(void)
 {
     if (quitting) longjmp(game_exit, 1);
+    if (replaying) keys_within('l');                /* taken while the game waits, before it empties the ring */
     paula_frame();
     if (!forbidden)
         for (int i = 0; i < 4; i++) {
@@ -385,35 +499,35 @@ static void frame(void)
     }
 }
 
+/* The frames the A500 drew in since its last wait (work_time.c). */
+static void work(void)
+{
+    int frames = platform_work_frames();
+    if (timing_file && frames) fprintf(timing_file, "%u %u work %x\n", tick, poll_frames, frames);
+    while (frames--) frame();
+}
+
 /* Delay(ticks) and WaitBOVP: wait for ticks (at least one) frames. */
 void platform_wait_ticks(int ticks)
 {
+    work();
+    if (timing_file) fprintf(timing_file, "%u %u wait %x\n", tick, poll_frames, ticks);
     for (int n = ticks > 0 ? ticks : 1; n > 0; n--) frame();
     waited = 1;
 }
 
-/* WaitBOVP: the end of a loop pass. With a pace set (work_time.c), the pass ends where the
-   A500's work on it would have: pace frames after the previous pass, fractions carried over,
-   and never before the next frame. */
-static double pace, pace_due;
-
-void platform_pace(double frames) { pace = frames; pace_due = tick; }
-
+/* WaitBOVP: the end of a loop pass, at the first frame boundary after the pass's drawing. */
 void platform_wait_pass(void)
 {
-    uint32_t until = tick + 1;
-    if (pace > 0) {
-        pace_due += pace;
-        if (pace_due < tick + 1) pace_due = tick + 1;       /* the game also waited in the pass */
-        until = (uint32_t)(pace_due + 0.5);
-        if (until < tick + 1) until = tick + 1;
-    }
-    platform_wait_ticks((int)(until - tick));
+    work();
+    if (timing_file) fprintf(timing_file, "%u %u pass 1\n", tick, poll_frames);
+    frame();
+    waited = 1;
 }
 
 /* One pass of a busy-wait on interrupt state (port_gen spin_waits): a frame passes, but the
    game did not wait for time itself. */
-void platform_spin_frame(void) { frame(); }
+void platform_spin_frame(void) { work(); frame(); }
 
 /* ---- the game thread ---- */
 extern int16_t _main(int32_t alen, char *aptr);
@@ -429,7 +543,9 @@ static int SDLCALL game_thread(void *user)
 }
 
 /* A replay log, timed in poll frames: "POLL joy|fire|key HEX" (JOY1DAT, fire 0/1, raw key
-   with bit 7 on release; taken at the first poll of that poll frame), "POLL seed HEX" (RNG
+   with bit 7 on release; taken at the first poll of that poll frame), "POLL busy HEX" (a raw
+   key a later poll of the same poll frame took), "POLL late HEX" (one that came while the game
+   waited behind that poll), "POLL seed HEX" (RNG
    seeds, taken in order), "POLL end"; '#' starts a comment line. --record writes the same. */
 static int load_replay(const char *path)
 {
@@ -447,8 +563,9 @@ static int load_replay(const char *path)
                 continue;
             }
             if (replay_count == capacity) replay = realloc(replay, (capacity = capacity * 2 + 64) * sizeof *replay);
-            if (strcmp(word, "joy") && strcmp(word, "fire") && strcmp(word, "key")) continue;   /* events */
-            replay[replay_count++] = (struct input){ at, word[0] == 'j' ? 'j' : word[0] == 'f' ? 'f' : 'k', (uint16_t)value };
+            if (strcmp(word, "joy") && strcmp(word, "fire") && strcmp(word, "key") &&
+                strcmp(word, "busy") && strcmp(word, "late")) continue;   /* events */
+            replay[replay_count++] = (struct input){ at, word[0], (uint16_t)value };
         } else if (sscanf(line, "%u %15s", &at, word) == 2 && !strcmp(word, "end"))
             replay_end = at;
     }
@@ -602,6 +719,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--log")) log_file = stderr;
         else if (!strcmp(argv[i], "--wav") && i + 1 < argc) wav_path = argv[++i];
         else if (!strcmp(argv[i], "--headless")) headless = 1;
+        else if (!strcmp(argv[i], "--control")) controlled = headless = 1;
         else if (!strcmp(argv[i], "--strict")) strict = 1;
         else if (!strcmp(argv[i], "--ticks") && i + 1 < argc) end_tick = (uint32_t)strtoul(argv[++i], NULL, 10);
         else if (!strcmp(argv[i], "--record") && i + 1 < argc) {
@@ -621,6 +739,18 @@ int main(int argc, char **argv)
             snprintf(dump_dir, sizeof dump_dir, "%s", spec);
             dump_from = (uint32_t)strtoul(from, NULL, 10);
             dump_every = (uint32_t)strtoul(every, NULL, 10);
+        } else if (!strcmp(argv[i], "--timing") && i + 1 < argc) {
+            timing_file = fopen(argv[++i], "w");
+        } else if (!strcmp(argv[i], "--pictures") && i + 1 < argc) {
+            pictures_every = (uint32_t)strtoul(argv[++i], NULL, 10);     /* with --dump: into its DIR */
+        } else if (!strcmp(argv[i], "--font") && i + 1 < argc) {
+            /* 256 8x8 glyphs, one byte a row: the reference machine's topaz (tools/topaz_font.py) */
+            FILE *file = fopen(argv[++i], "rb");
+            if (!file || fread(platform_font8x8, 1, sizeof platform_font8x8, file) != sizeof platform_font8x8) {
+                fprintf(stderr, "cannot read %s\n", argv[i]); return 1;
+            }
+            fclose(file);
+            own_font = 1;
         } else if (!strcmp(argv[i], "--shot") && i + 1 < argc && shot_count < 32) {
             /* --shot FILE.bmp:TICK saves the exact 320x200 picture at that tick */
             const char *colon = strrchr(argv[++i], ':');
@@ -632,6 +762,7 @@ int main(int argc, char **argv)
     }
     if (!log_file) log_file = fopen("ducktales.log", "w");
 #ifdef _WIN32
+    if (controlled) { _setmode(_fileno(stdin), _O_BINARY); _setmode(_fileno(stdout), _O_BINARY); }
     SetUnhandledExceptionFilter(crashed);
 #endif
     if (!SDL_Init(headless ? 0 : SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_AUDIO)) { platform_log("SDL_Init: %s", SDL_GetError()); return 1; }
@@ -646,7 +777,7 @@ int main(int argc, char **argv)
         return 1;
     }
     dos_init();
-    {
+    if (!own_font) {
         /* the glyphs come from a software renderer: identical with and without a window */
         SDL_Surface *canvas = SDL_CreateSurface(8 * 96, 8, SDL_PIXELFORMAT_RGBA32);
         SDL_Renderer *software = SDL_CreateSoftwareRenderer(canvas);
@@ -686,6 +817,7 @@ int main(int argc, char **argv)
     }
     SDL_WaitThread(game, NULL);
     if (record_file) { fprintf(record_file, "%u end\n", poll_frames); fclose(record_file); }
+    if (timing_file) fclose(timing_file);
     paula_stop();
     SDL_Quit();
     return failed ? 3 : 0;

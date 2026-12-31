@@ -28,6 +28,6 @@ The 67 scalar members reviewed across seven field contexts produced 43 names; 24
 Suggested comments for hunches, not names:
 
 - “The filename tag jg is not expanded by the recovered code.”
-- “The four copied pointers and difficulty values in ov11_F_21F8 may be shared timing setup; trace consumers before naming them.”
+- `jg_initialize_approaching_object` (ov11_F_21F8) sets up the object that comes when the player stands still; the 350, 200 or 100 passes by difficulty are the idle count that starts it (ov11_F_2272).
 - “The moving-object phase and lookup arrays produce bounded, periodic-looking movement; the formula is visible but its original gameplay label is not.”
 - “State 45 is the contact animation state observed here; this does not establish the original programmer's label.”

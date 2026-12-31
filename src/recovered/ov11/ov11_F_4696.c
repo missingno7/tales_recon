@@ -11,7 +11,7 @@ struct Rect {
 
 extern struct Rect G_h01_34EC[40];
 extern int G_h01_8A3C;
-extern int G_h01_8A3E;
+extern int jg_camera_x;
 
 recovered(x, y, width, height, index)
 int x;
@@ -24,7 +24,7 @@ int index;
 
     rect = &G_h01_34EC[index];
     if (G_h01_8A3C < 2) {
-        x -= G_h01_8A3E;
+        x -= jg_camera_x;
         if (x < 0) {
             width += x;
             if (width <= 0)

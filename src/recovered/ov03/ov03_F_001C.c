@@ -69,11 +69,11 @@ extern int plane_scene();
 extern int invest_run_office_menu();
 extern int invest_update_daily_market();
 extern int advance_rival_turn();
-extern int F_h14_03AE();
-extern int F_h04_1A3A();
-extern int F_h04_1AA2();
+extern int set_rival_journey();
+extern int show_contest_magazine_cover();
+extern int show_contest_ending_scene();
 extern int ui_prompt_play_again();
-extern int F_h04_1D32();
+extern int show_closing_credits();
 
 recovered()
 {
@@ -353,7 +353,7 @@ recovered()
                 if ((unsigned int)mod < (unsigned int)idx) {
                     if (rival_treasure_collected[st].value == 0) {
                         f1f = 1;
-                        F_h14_03AE(current_location, st);
+                        set_rival_journey(current_location, st);
                     }
                 }
 
@@ -526,11 +526,11 @@ recovered()
     }
 
     if (rival_banked_cash > player_banked_cash) {
-        F_h04_1A3A(0);
-        F_h04_1AA2(0);
+        show_contest_magazine_cover(0);
+        show_contest_ending_scene(0);
     } else {
-        F_h04_1A3A(1);
-        F_h04_1AA2(1);
+        show_contest_magazine_cover(1);
+        show_contest_ending_scene(1);
     }
     free_scene_sample_set();
     request_disk(1);
@@ -543,6 +543,6 @@ recovered()
     }
     play_sound(0);
     }
-    F_h04_1D32();
+    show_closing_credits();
     G_h01_46F6--;
 }

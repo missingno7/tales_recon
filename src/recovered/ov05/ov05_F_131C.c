@@ -34,15 +34,15 @@ extern int G_h01_5D0C;
 extern char G_h01_5D3E;
 extern int G_h01_5D76;
 extern int G_h01_5D78;
-extern char G_h01_5E58;
+extern char plane_races_rival;
 extern char G_h01_5E59;
-extern int G_h01_5E40;
-extern int G_h01_5E42;
-extern int G_h01_5E4C;
-extern int G_h01_5E52;
+extern int plane_heading;
+extern int plane_course_segments;
+extern int plane_scroll_offset;
+extern int plane_rival_segment;
 extern int G_h01_5E54;
-extern float G_h01_5E34;
-extern float G_h01_5E38;
+extern float plane_screen_x;
+extern float plane_screen_y;
 extern int SetRast();
 extern int BltBitMap();
 extern int draw_masked_sprite();
@@ -69,8 +69,8 @@ char *p;
     flag = 0;
     SetRast(screen_rast_port, 9L);
     plane_draw_flight_progress();
-    x = -G_h01_5E4C;
-    if (G_h01_5E4C >= 0) {
+    x = -plane_scroll_offset;
+    if (plane_scroll_offset >= 0) {
         i = plane_first_visible_segment;
     } else {
         x -= 80;
@@ -123,9 +123,9 @@ char *p;
                 q++;
             }
         }
-        if (G_h01_5E58) {
-            if (G_h01_5E52 == i) {
-                if (i >= G_h01_5E42 - 3 && G_h01_5C6A < 149)
+        if (plane_races_rival) {
+            if (plane_rival_segment == i) {
+                if (i >= plane_course_segments - 3 && G_h01_5C6A < 149)
                     G_h01_5C6A += 5;
                 G_h01_5C68 = G_h01_5E54 + x;
                 draw_masked_sprite(&G_h01_5C68);
@@ -133,13 +133,13 @@ char *p;
             G_h01_5E54 += 2;
             if (G_h01_5E54 > 79) {
                 G_h01_5E54 = 0;
-                G_h01_5E52++;
+                plane_rival_segment++;
             }
         }
-        if (G_h01_5E42 - 2 == i)
+        if (plane_course_segments - 2 == i)
             k = x;
         x += 80;
-        if (G_h01_5E34 < (float)x) {
+        if (plane_screen_x < (float)x) {
             if (flag == 0) {
                 flag = 1;
                 plane_current_segment = i;
@@ -151,16 +151,16 @@ char *p;
     while (j < i) {
         plane_update_segment_actors(j);
         if (j == plane_current_segment) {
-            if (G_h01_5E40 == 0) {
+            if (plane_heading == 0) {
                 if (p != &G_h01_5B5A && p != &G_h01_58D2 && p != (char *)&G_h01_5C32) {
-                    G_h01_5CD4 = (int)G_h01_5E34;
-                    G_h01_5CD6 = (int)(G_h01_5E38 + 9);
+                    G_h01_5CD4 = (int)plane_screen_x;
+                    G_h01_5CD6 = (int)(plane_screen_y + 9);
                     G_h01_5D08 = G_h01_5E59;
                     draw_masked_sprite(&G_h01_5CD4);
                     if (plane_speed > 3 && plane_speed < 7) {
                         G_h01_5D3E = G_h01_5E59;
-                        G_h01_5D0A = (int)(G_h01_5E34 + -30);
-                        G_h01_5D0C = (int)(G_h01_5E38 + 12);
+                        G_h01_5D0A = (int)(plane_screen_x + -30);
+                        G_h01_5D0C = (int)(plane_screen_y + 12);
                         draw_masked_sprite(&G_h01_5D0A);
                     }
                     G_h01_5E59++;
@@ -171,18 +171,18 @@ char *p;
                 }
             } else {
                 draw_masked_sprite(p);
-                if (G_h01_5E40 == 1) {
+                if (plane_heading == 1) {
                     G_h01_5D3E = G_h01_5E59;
-                    G_h01_5D0A = (int)(G_h01_5E34 + -28);
-                    G_h01_5D0C = (int)(G_h01_5E38 + 18);
+                    G_h01_5D0A = (int)(plane_screen_x + -28);
+                    G_h01_5D0C = (int)(plane_screen_y + 18);
                     draw_masked_sprite(&G_h01_5D0A);
                     G_h01_5E59++;
                     if (G_h01_5E59 > 3)
                         G_h01_5E59 = 0;
-                } else if (G_h01_5E40 == 2) {
+                } else if (plane_heading == 2) {
                     G_h01_5D3E = G_h01_5E59;
-                    G_h01_5D0A = (int)(G_h01_5E34 + -28);
-                    G_h01_5D0C = (int)(G_h01_5E38 + 22);
+                    G_h01_5D0A = (int)(plane_screen_x + -28);
+                    G_h01_5D0C = (int)(plane_screen_y + 22);
                     draw_masked_sprite(&G_h01_5D0A);
                     G_h01_5E59++;
                     if (G_h01_5E59 > 3)
@@ -191,7 +191,7 @@ char *p;
             }
         }
         plane_draw_and_check_segment_objects(j);
-        if (G_h01_5E42 - 2 == j++) {
+        if (plane_course_segments - 2 == j++) {
             G_h01_5D76 = k + 40;
             G_h01_5D78 = 149;
             draw_masked_sprite(&G_h01_5D76);

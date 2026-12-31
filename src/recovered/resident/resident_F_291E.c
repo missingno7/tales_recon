@@ -18,7 +18,7 @@ extern long AllocBM();
 extern long allocate_memory_or_report();
 extern int AllocPlane();
 extern void decode_rle_bitmap();
-extern void F_h00_4184();
+extern void decode_adpcm_samples();
 extern int lzw_decode();
 extern int shutdown_av();
 extern long Read();
@@ -120,7 +120,7 @@ char *destination;
         length = G_h01_A7DC;
         block->length = length;
         block->data = allocate_memory_or_report(&game_memory_header, (unsigned long)length);
-        F_h00_4184(arc_record_stored_length, block->data);
+        decode_adpcm_samples(arc_record_stored_length, block->data);
         break;
     case 6:
         result = 0;

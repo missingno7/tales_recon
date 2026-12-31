@@ -75,9 +75,9 @@ extern int poll_controller_and_keyboard_input();
 extern int play_sound();
 extern int BltBitMap();
 extern int load_opening_animation_assets();
-extern int F_h04_0B50();
-extern int F_h04_0926();
-extern int F_h04_0DBE();
+extern int show_opening_speech_left();
+extern int show_opening_speech_right();
+extern int free_opening_animation_sprites();
 
 recovered()
 {
@@ -188,36 +188,36 @@ frame_test:
     request_disk(1);
     LoadIT(10, &G_h01_51BE);
     poll_controller_and_keyboard_input();
-    F_h04_0B50(1, 5, 8);
-    F_h04_0B50(6, 10, 8);
+    show_opening_speech_left(1, 5, 8);
+    show_opening_speech_left(6, 10, 8);
     LoadIT(16, &G_h01_51F4);
-    F_h04_0926(1, 3, 5);
-    F_h04_0926(4, 6, 4);
+    show_opening_speech_right(1, 3, 5);
+    show_opening_speech_right(4, 6, 4);
     poll_controller_and_keyboard_input();
     if (input_fire_action_pending) {
-        F_h04_0DBE();
+        free_opening_animation_sprites();
         free_bitmap_planes(&G_h01_50F6, G_h01_50EE, G_h01_50F0);
         play_sound(0);
         return;
     }
 
-    F_h04_0B50(11, 14, 6);
-    F_h04_0B50(15, 19, 6);
-    F_h04_0B50(20, 23, 5);
-    F_h04_0B50(24, 26, 5);
+    show_opening_speech_left(11, 14, 6);
+    show_opening_speech_left(15, 19, 6);
+    show_opening_speech_left(20, 23, 5);
+    show_opening_speech_left(24, 26, 5);
     poll_controller_and_keyboard_input();
     if (input_fire_action_pending) {
-        F_h04_0DBE();
+        free_opening_animation_sprites();
         free_bitmap_planes(&G_h01_50F6, G_h01_50EE, G_h01_50F0);
         play_sound(0);
         return;
     }
 
-    F_h04_0926(7, 9, 5);
-    F_h04_0926(10, 12, 5);
-    F_h04_0926(13, 13, 1);
-    F_h04_0926(13, 14, 1);
-    F_h04_0926(13, 15, 1);
-    F_h04_0DBE();
+    show_opening_speech_right(7, 9, 5);
+    show_opening_speech_right(10, 12, 5);
+    show_opening_speech_right(13, 13, 1);
+    show_opening_speech_right(13, 14, 1);
+    show_opening_speech_right(13, 15, 1);
+    free_opening_animation_sprites();
     free_bitmap_planes(&G_h01_50F6, G_h01_50EE, G_h01_50F0);
 }

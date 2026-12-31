@@ -268,6 +268,24 @@ def state_dump(emu, executable, model, frame_number, poll=None):
         index.write(json.dumps(row) + '\n')
 
 
+SCREEN_BITMAPS, SCREEN_INDEX, SCREEN_PALETTE = (0x2EC0, 0x2EE8), 0x5390, 0x5392   # InitAV; switch_display_buffer
+PLANES, PLANE_BYTES = 5, 320 // 8 * 200
+
+
+def picture_dump(emu, poll):
+    """Append the picture on screen to pictures.bin: the 32 colour words the game last set and the
+    five planes of the bitmap switch_display_buffer showed last. The other bitmap is being
+    drawn, perhaps by a blit that still runs, so it is not a finished picture."""
+    data = (RUN / 'state-frame.bin').read_bytes()
+    long = lambda at: int.from_bytes(data[at:at + 4], 'big')
+    shown = SCREEN_BITMAPS[data[SCREEN_INDEX] ^ 1]
+    parts = [emu.dump('picture-part.bin', long(SCREEN_PALETTE), 64)]
+    parts += [emu.dump('picture-part.bin', long(shown + 8 + 4 * plane), PLANE_BYTES) for plane in range(PLANES)]
+    with open(RUN / 'pictures.bin', 'ab') as out, open(RUN / 'pictures-index.jsonl', 'a', encoding='utf-8') as index:
+        index.write(json.dumps(dict(poll=poll, offset=out.tell())) + '\n')
+        out.write(b''.join(parts))
+
+
 RNG_STATE_OFFSET = 0x3AB8  # G_h01_3AB8: the game's 16-bit LFSR state (resident_F_463E)
 
 
@@ -346,6 +364,8 @@ class RngPin:
 
 RNG = None
 POLLS = None
+PICTURES = 0    # --pictures N: also the picture on screen at every N-th poll frame
+WARP = False    # --warp: the poll-driven part runs as fast as the host can
 REPLAY = None   # --replay LOG: inputs at poll frames instead of the frame-stamped --input script
 
 POLL_OFFSET = 0x4376  # poll_controller_and_keyboard_input, the game's one input read (root hunk)
@@ -355,6 +375,7 @@ SOUND_OFFSET = 0x57D2   # play_sound: the game's sound commands (compared as eve
 WAIT_OFFSETS = (0x86A8, 0x8C04)   # the Delay and WaitBOVP glue: the game waits for time
 FRAME_CCK = 227 * 313  # colour clocks in a PAL frame
 POLL_TIMEOUT = 120     # seconds of emulation without any input poll before the run counts as stuck
+KEY_RING_OFFSET = 0xB28C  # input_key_ring: head and tail words, a flag, 128 codes (input_device_event_handler)
 JOYSTICK_EVENTS = {'JOY2_RIGHT': 'right', 'JOY2_LEFT': 'left', 'JOY2_UP': 'up', 'JOY2_DOWN': 'down'}
 
 
@@ -381,6 +402,9 @@ def replay_events(log):
             seeds.append(value)
         elif kind == 'fire':
             rows.append(dict(poll=at, event='JOY2_FIRE_BUTTON', value=value))
+        elif kind in ('key', 'busy', 'late'):
+            rows.append(dict(poll=at, event='KEY_RAW_' + ('UP' if value & 0x80 else 'DOWN'), value=value & 0x7F,
+                             **(dict(late=True) if kind == 'late' else {})))
         elif kind == 'joy':
             now = {d for d, bit in directions if value & bit}
             if bool(value & 1) != ('right' in now):
@@ -402,6 +426,8 @@ def port_replay_log(injected, seeds):
     for at, event in injected:
         if event['event'] == 'JOY2_FIRE_BUTTON':
             lines.append('%d fire %04x' % (at, 1 if event['value'] else 0))
+        elif event['event'] in ('KEY', 'BUSY', 'LATE'):
+            lines.append('%d %s %04x' % (at, event['event'].lower(), event['value']))
         elif event['event'] in JOYSTICK_EVENTS:
             (held.add if event['value'] else held.discard)(JOYSTICK_EVENTS[event['event']])
             lines.append('%d joy %04x' % (at, joy1dat(held)))
@@ -424,16 +450,20 @@ class PollFrames:
         self.seed = self.vblank = self.sound = None
         self.waits, self.waited, self.last_frame = (), False, None
         self.sounds = []                                   # (poll frame, sound command)
+        self.input_frame = 0                               # of the last input sent to the emulator
+        self.ring, self.ring_head = None, None             # the game's key ring, when the log has keys
+        self.end = None                                    # --replay: the log's last poll frame
 
 
-def run_to(emu, *addresses, timeout=POLL_TIMEOUT):
-    """Run until the CPU enters one of `addresses`; the breakpoints are removed again."""
-    for address in addresses:
+def run_to(emu, armed, *addresses, timeout=POLL_TIMEOUT):
+    """Run until the CPU enters one of `addresses`. `armed` is the set of breakpoints the
+    debugger holds: they stay armed between calls and only the changes are sent (`f` toggles
+    one), which halves the console traffic of a long run."""
+    for address in sorted(armed ^ set(addresses)):
         emu.cmd('f %X' % address)
+    armed.clear(); armed.update(addresses)
     before = emu.snap(); emu.cmd('g', wait=False); emu.reconnect_console()
-    text = emu.wait_prompt(before=before, timeout=timeout)
-    emu.cmd('fd')
-    return text
+    return emu.wait_prompt(before=before, timeout=timeout)
 
 
 def poll_driven(emu, polls, start_cck, frames, pending, rng, dump, records):
@@ -448,11 +478,11 @@ def poll_driven(emu, polls, start_cck, frames, pending, rng, dump, records):
     armed, WinUAE's frame steps run past their target line, and its memory watches do not
     fire during frame steps (measured 2026-10-18); debugger stops do not change the
     emulation (the same frames stepped two ways give identical memory)."""
-    after_poll = False
+    after_poll, armed = False, set()
     while True:
         watched = [polls.vblank if after_poll else polls.address] + ([polls.seed] if rng is not None else []) + \
             ([polls.sound] if polls.sound else []) + list(polls.waits)
-        state = trace.cpu(run_to(emu, *watched))
+        state = trace.cpu(run_to(emu, armed, *watched))
         frame = (emulated_cck(emu) - start_cck) // FRAME_CCK
         if frame >= frames:
             return frame
@@ -463,6 +493,12 @@ def poll_driven(emu, polls, start_cck, frames, pending, rng, dump, records):
             after_poll = False
             continue
         if state['pc'] in polls.waits:                   # the game's frame pacing, for timing comparisons
+            if polls.ring:
+                arrived_keys(emu, polls, False)
+            # A key while the game waits behind that poll. WinUAE loses a release in its press's frame.
+            while pending and pending[0].get('late') and pending[0]['poll'] <= polls.count and frame > polls.input_frame + 1:
+                event = pending.pop(0)
+                emu.cmd('I evt %s %d' % (event['event'], event['value']))
             polls.waited = True
             records.append(dict(frame=frame, wait='Delay' if state['pc'] == polls.waits[0] else 'WaitBOVP',
                                 after_poll=polls.count))
@@ -471,6 +507,7 @@ def poll_driven(emu, polls, start_cck, frames, pending, rng, dump, records):
             line = [l for l in emu.cmd('m %X 1' % (state['regs']['A7'] + 4)).splitlines()
                     if re.match(r'\s*[0-9A-Fa-f]{8} [0-9A-Fa-f]{4}', l)][-1]
             polls.sounds.append((polls.count, int(line.split()[1], 16)))
+            records.append(dict(frame=frame, sound=polls.sounds[-1][1], after_poll=polls.count))
             continue
         if state['pc'] != polls.address:
             raise RuntimeError('stopped outside the watched entries at %X' % state['pc'])
@@ -479,17 +516,43 @@ def poll_driven(emu, polls, start_cck, frames, pending, rng, dump, records):
         after_poll = True
         if not fresh:
             continue                                     # the same poll frame continues
+        if polls.end and polls.count >= polls.end:
+            return frame                                 # the end of a replayed log
+        if polls.ring:
+            arrived_keys(emu, polls, True)
         polls.waited = False
-        while pending and (pending[0]['poll'] <= polls.count + 1 if 'poll' in pending[0] else
+        while pending and (pending[0]['poll'] <= polls.count + (not pending[0].get('late')) if 'poll' in pending[0] else
                            pending[0]['frame'] <= frame):
-            event = pending.pop(0)
+            event, polls.input_frame = pending.pop(0), frame
             emu.cmd('I evt ' + event['event'] + ' ' + str(event['value']))
-            polls.injected.append((polls.count + 1, event))
+            if not event['event'].startswith('KEY_RAW_'):        # arrived_keys logs those
+                polls.injected.append((polls.count + 1, event))
         polls.count += 1
         if polls.every and polls.count % polls.every == 0:
             dump(frame, polls.count)
         records.append(dict(frame=frame, poll=polls.count, pc=state['pc'], pc_hex=hex(state['pc']),
                             beam=[state['vpos'], state['hpos']]))
+
+
+def arrived_keys(emu, polls, poll_starts):
+    """A key reaches the game later than the joystick: the keyboard sends it serially, input.device
+    may repeat it, and the game's handler appends what comes to a ring. So the log takes the codes
+    from the ring, at every stop, by who took them out. A code is a `key` of the poll that starts now
+    when it still lies there, `busy` when a later poll of the running poll frame took it (a busy loop
+    polls many times in one), and `late` when it was taken after a wait: then
+    clear_input_direction_and_fire_state dropped it."""
+    ring = emu.dump('key-ring.bin', polls.ring, 5 + 128)
+    head, tail = int.from_bytes(ring[:2], 'big'), int.from_bytes(ring[2:4], 'big')
+    if polls.ring_head is None:
+        polls.ring_head = head
+    waiting = head - tail & 127
+    while polls.ring_head != head:
+        taken = (head - polls.ring_head & 127) > waiting
+        if not taken and not poll_starts:
+            break                                        # who takes it is not known yet
+        kind = 'KEY' if not taken else 'LATE' if polls.waited else 'BUSY'
+        polls.injected.append((polls.count + (not taken), dict(event=kind, value=ring[5 + polls.ring_head])))
+        polls.ring_head = polls.ring_head + 1 & 127
 
 
 def symbol_offset(sym_path, hunk_number, name):
@@ -636,6 +699,13 @@ def boot():
                     POLLS.vblank = entry(VBLANK_OFFSET, '_recon_h00_615E')
                     POLLS.sound = entry(SOUND_OFFSET, '_recon_h00_57D2')
                     POLLS.waits = (entry(WAIT_OFFSETS[0], '_Delay'), entry(WAIT_OFFSETS[1], '_WaitBOVP'))
+                    if any(e['event'].startswith('KEY_RAW_') for e in REPLAY or []):
+                        from game_compare import map_offsets
+                        POLLS.ring = _DUMP['base'] + (KEY_RING_OFFSET if ORIGINAL else
+                                                      map_offsets(GAME_DIR / 'DuckTales.sym', 0)['_G_h01_%04X' % KEY_RING_OFFSET])
+                    if WARP:
+                        # Emulated time is untouched: only the host stops waiting for real time.
+                        emu.cmd('I evt SPC_WARP 1')
                 state = boot_frame(emu)
                 if RNG is not None:
                     RNG.after_frame(emu, frame_number)
@@ -668,8 +738,11 @@ def boot():
                 # The program is loaded: from here on the run is driven by the game's polls.
                 pending = REPLAY or [event for f in sorted(by_frame) if f > frame_number for event in by_frame[f]]
                 try:
-                    poll_driven(emu, POLLS, outcome['start_cck'], FRAMES, pending, RNG if RNG else None,
-                                lambda f, n: state_dump(emu, executable, model, f, poll=n), records)
+                    def dump(at, poll):
+                        state_dump(emu, executable, model, at, poll=poll)
+                        if PICTURES and ORIGINAL and poll % PICTURES == 0:
+                            picture_dump(emu, poll)
+                    poll_driven(emu, POLLS, outcome['start_cck'], FRAMES, pending, RNG if RNG else None, dump, records)
                 except Exception as exc:
                     snapshot = emu.snap(2000)[1]
                     outcome['crash'] = dict(poll_frame=POLLS.count, error=repr(exc), console_tail=snapshot[-5000:])
@@ -743,12 +816,18 @@ if __name__ == '__main__':
     parser.add_argument('--replay', metavar='LOG',
                         help='drive the run by a replay log (port/main.c format): inputs at their poll frames, '
                              'its seeds pinned at seed_random - one log for the original, a build and the port')
+    parser.add_argument('--pictures', type=int, default=0, metavar='N',
+                        help='with --original --poll-dumps: also dump the displayed bitplanes and colours at every '
+                             'N-th poll frame (a multiple of --poll-dumps)')
+    parser.add_argument('--warp', action='store_true',
+                        help='run the poll-driven part at host speed (same emulated run, about ten times faster)')
     parser.add_argument('--rng-record', action='store_true',
                         help='log every reseed of the game RNG (rng-reseeds.json); needs state dumps')
     parser.add_argument('--rng-pin', metavar='RUN',
                         help='write the seeds recorded by RUN at the same reseeds (needs state dumps)')
     args = parser.parse_args()
     INPUT = args.input; INPUT_OFFSET = args.input_offset; DUMP_FROM = args.dump_from; DUMP_EVERY = args.dump_every
+    WARP = args.warp; PICTURES = args.pictures
     GAME_DIR = args.game_dir.resolve(); RUN = ROOT / 'build' / 'trace' / args.run_name; FRAMES = args.frames
     ORIGINAL = args.original; FLOPPY_SPEED = 0 if args.turbo_floppy else 100
     SHOT_FROM = args.screenshot_from; SHOT_EVERY = args.screenshot_every
@@ -760,6 +839,8 @@ if __name__ == '__main__':
         if not args.poll_dumps:
             parser.error('--replay needs --poll-dumps: its inputs are timed in poll frames')
         REPLAY, replay_seeds = replay_events(args.replay)
+        ends = re.findall(r'(?m)^(\d+) end\s*$', Path(args.replay).read_text(encoding='utf-8'))
+        POLLS.end = int(ends[-1]) if ends else None
         INPUT = str(ROOT / 'build' / 'trace' / 'empty-input.json')
         Path(INPUT).write_text('[]\n', encoding='utf-8')
     if args.rng_record or args.rng_pin or args.replay:

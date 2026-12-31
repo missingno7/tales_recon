@@ -157,6 +157,7 @@ int16_t Move(struct RastPort *rp, int32_t x, int32_t y) { rp->cp_x = (int16_t)x;
 
 int16_t Draw(struct RastPort *rp, int32_t x1, int32_t y1)
 {
+    work_done[WORK_LINES]++;
     int x0 = rp->cp_x, y0 = rp->cp_y, dx = abs((int)x1 - x0), dy = -abs((int)y1 - y0);
     int sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
     for (;;) {
@@ -177,11 +178,12 @@ void RectFill(struct RastPort *rp, int32_t x0, int32_t y0, int32_t x1, int32_t y
             rp_plot(rp, x, y, (uint8_t)rp->FgPen);
 }
 
-int16_t WritePixel(struct RastPort *rp, int32_t x, int32_t y) { rp_plot(rp, (int)x, (int)y, (uint8_t)rp->FgPen); return 0; }
+int16_t WritePixel(struct RastPort *rp, int32_t x, int32_t y) { work_done[WORK_LINES]++; rp_plot(rp, (int)x, (int)y, (uint8_t)rp->FgPen); return 0; }
 
 int16_t SetRast(struct RastPort *rp, int32_t pen)
 {
     struct BitMap *bm = rp->BitMap;
+    work_done[WORK_CLEARS]++;
     for (int p = 0; p < bm->Depth; p++)
         if (bm->Planes[p]) memset(bm->Planes[p], pen & (1 << p) ? 0xff : 0, (size_t)bm->BytesPerRow * bm->Rows);
     return 0;
@@ -191,27 +193,37 @@ int16_t SetRast(struct RastPort *rp, int32_t pen)
 /* Minterm with A = 1 (the mask channel): result = bit (4 + 2*B + C) of the minterm. */
 static int minterm_bit(int minterm, int b, int c) { return (minterm >> (4 + 2 * b + c)) & 1; }
 
+/* BltBitMap does not clip: the blitter adds the row's modulo to an address, so what lies past
+   the right edge is the start of the next row. The jungle's background restore copies eight
+   pixels too many there (ov11_F_4696), which redraws the left edge one row lower. Only memory
+   outside the plane is left alone. */
+static uint8_t *plane_byte(struct BitMap *bm, int plane, int x, int y)
+{
+    int at = y * bm->BytesPerRow + (x >> 3);
+    return plane < bm->Depth && bm->Planes[plane] && at >= 0 && at < bm->BytesPerRow * bm->Rows ? &bm->Planes[plane][at] : NULL;
+}
+
 int16_t BltBitMap(struct BitMap *src, int32_t sx, int32_t sy, struct BitMap *dst, int32_t dx, int32_t dy,
                   int32_t w, int32_t h, int32_t minterm, int32_t mask, int32_t temp)
 {
     (void)temp;
+    work_done[WORK_BLITS]++;
     for (int p = 0; p < dst->Depth && p < 8; p++) {
         uint8_t *row;
         if (!(mask & (1 << p)) || !dst->Planes[p]) continue;
+        work_done[WORK_BLIT_WORDS] += (uint32_t)(((dx & 15) + w + 15) / 16 * h);
         row = malloc((size_t)w * (size_t)h);
         for (int y = 0; y < h; y++)                              /* read first: overlapping copies */
             for (int x = 0; x < w; x++) {
-                int X = (int)sx + x, Y = (int)sy + y;
-                row[y * w + x] = p < src->Depth && src->Planes[p] && X >= 0 && Y >= 0 && X < src->BytesPerRow * 8 && Y < src->Rows
-                    && (src->Planes[p][Y * src->BytesPerRow + (X >> 3)] & (0x80 >> (X & 7)));
+                int X = (int)sx + x;
+                const uint8_t *b = plane_byte(src, p, X, (int)sy + y);
+                row[y * w + x] = b && (*b & (0x80 >> (X & 7)));
             }
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) {
-                int X = (int)dx + x, Y = (int)dy + y;
-                uint8_t *b, bit;
-                if (X < 0 || Y < 0 || X >= dst->BytesPerRow * 8 || Y >= dst->Rows) continue;
-                b = &dst->Planes[p][Y * dst->BytesPerRow + (X >> 3)];
-                bit = (uint8_t)(0x80 >> (X & 7));
+                int X = (int)dx + x;
+                uint8_t *b = plane_byte(dst, p, X, (int)dy + y), bit = (uint8_t)(0x80 >> (X & 7));
+                if (!b) continue;
                 if (minterm_bit((int)minterm, row[y * w + x], (*b & bit) != 0)) *b |= bit; else *b &= (uint8_t)~bit;
             }
         free(row);
@@ -242,6 +254,8 @@ int16_t F_h00_4692(struct BitMap *src, int32_t sx, int32_t sy, struct RastPort *
     struct BitMap *dst = rp->BitMap;
     int mod = (int)(((src->BytesPerRow * 8) + 15) >> 4) << 1;     /* the mask is as wide as the source */
     dx += origin_x(rp); dy += origin_y(rp);
+    work_done[WORK_SPRITES]++;
+    work_done[WORK_SPRITE_WORDS] += (uint32_t)(((dx & 15) + w + 15) / 16 * h * dst->Depth);
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
             int X = (int)sx + x, Y = (int)sy + y, DX = (int)dx + x, DY = (int)dy + y;
@@ -273,6 +287,7 @@ int16_t SetFont(struct RastPort *rp, struct TextFont *font)
 int16_t Text(struct RastPort *rp, const char *text, int32_t count)
 {
     int top = rp->cp_y - rp->TxBaseline;
+    work_done[WORK_CHARACTERS] += (uint32_t)count;
     for (int i = 0; i < count; i++) {
         const uint8_t *glyph = platform_font8x8[(uint8_t)text[i]];
         for (int y = 0; y < 8; y++)

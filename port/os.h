@@ -16,6 +16,12 @@ void paula_frame(void);                                     /* one frame of soun
 void paula_record(const char *path);                        /* also write it to a WAV file */
 void paula_stop(void);
 
+/* What a loop pass asked of the 68000 and the blitter (work_time.c). Words are 16 pixels of
+   one plane. */
+enum { WORK_BLITS, WORK_BLIT_WORDS, WORK_SPRITES, WORK_SPRITE_WORDS, WORK_MASK_WORDS, WORK_CHARACTERS,
+       WORK_CLEARS, WORK_LINES, WORK_BYTES_READ, WORK_KINDS };
+extern uint32_t work_done[WORK_KINDS];
+
 /* An exec struct Interrupt: is_Data and is_Code are what a server is called with. */
 #pragma pack(push, 2)
 struct Interrupt {

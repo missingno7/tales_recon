@@ -48,6 +48,18 @@
       "name": "load_opening_animation_assets",
       "evidence": "Loads the opening bitmap and four animation records, assigns their initial coordinates, and initializes their animation state; it is called by the pre-difficulty startup sequence (src/recovered/ov04/ov04_F_07CA.c; src/recovered/ov04/ov04_F_1302.c)."
     },
+    "ov04_F_0926": {
+      "name": "show_opening_speech_right",
+      "evidence": "Shows story lines first..last of the table at G_h01_0320 with the balloon G_h01_51F4 at x 128 and alternates the speaker frames 3 and 2 for the given rounds; fire leaves (src/recovered/ov04/ov04_F_0926.c)."
+    },
+    "ov04_F_0B50": {
+      "name": "show_opening_speech_left",
+      "evidence": "Shows story lines first..last of the table at G_h01_0398 with the balloon G_h01_51BE at x 0 and alternates the sprites 5260 and 5296 for the given rounds; fire leaves (src/recovered/ov04/ov04_F_0B50.c)."
+    },
+    "ov04_F_0DBE": {
+      "name": "free_opening_animation_sprites",
+      "evidence": "Frees the planes of the seven sprites run_opening_animation_sequence loaded (src/recovered/ov04/ov04_F_0DBE.c)."
+    },
     "ov04_F_0E44": {
       "name": "run_opening_animation_sequence",
       "evidence": "Advances and draws the loaded startup animation records in timed phases, returning early when the captured fire action is set (src/recovered/ov04/ov04_F_0E44.c; called by src/recovered/ov04/ov04_F_1302.c before difficulty selection)."
@@ -64,9 +76,25 @@
       "name": "expand_center_bitmap_to_screen",
       "evidence": "Copies successively larger centered rectangles from the scratch bitmap to the active bitmap until the full 320-by-200 screen is copied (src/recovered/ov04/ov04_F_1822.c)."
     },
+    "ov04_F_18A6": {
+      "name": "show_credit_lines",
+      "evidence": "Draws the 24 lines of the credits table G_h01_06FE one after another on the bottom row until fire (src/recovered/ov04/ov04_F_18A6.c; data provider resident_data_06FE)."
+    },
+    "ov04_F_1A3A": {
+      "name": "show_contest_magazine_cover",
+      "evidence": "Shows scene graphic 13 for a won and 14 for a lost contest, the magazine cover, until fire (src/recovered/ov04/ov04_F_1A3A.c; picture on the route contest-won)."
+    },
+    "ov04_F_1AA2": {
+      "name": "show_contest_ending_scene",
+      "evidence": "Shows scene graphic 12 with one of three voices after a won and 11 with one of two after a lost contest (src/recovered/ov04/ov04_F_1AA2.c; picture on the route contest-won)."
+    },
     "ov04_F_1B94": {
       "evidence": "Displays PLAY AGAIN? with YES/NO choices and updates the game flow from the selection (src/recovered/ov04/ov04_F_1B94.c).",
       "name": "ui_prompt_play_again"
+    },
+    "ov04_F_1D32": {
+      "name": "show_closing_credits",
+      "evidence": "Shows the developer screen with the credit lines, then the producer screen; called when the player stops playing or quits (src/recovered/ov04/ov04_F_1D32.c, resident_F_0A44.c)."
     },
     "ov04_F_1E36": {
       "evidence": "Original name: every failure message this function raises starts with \"InitAV:\" while it opens graphics, intuition and layers, allocates Layer_Info and opens the font (src/recovered/ov04/ov04_F_1E36.c).",
@@ -236,6 +264,10 @@
       "name": "load_grid_archive_records",
       "evidence": "Reads DT2:mt.arc records 5 through 15 into successive 54-byte records in G_h01_6F40 (src/recovered/ov08/ov08_F_3DF4.c)."
     },
+    "ov08_F_3F70": {
+      "name": "free_grid_archive_records",
+      "evidence": "Frees the planes of the ten sprite records load_grid_archive_records fills (src/recovered/ov08/ov08_F_3F70.c, ov08_F_3DF4.c)."
+    },
     "ov08_F_3FC0": {
       "name": "reset_grid_entity_activity_for_life",
       "evidence": "Clears the active byte for 25 table entries of kinds 4 and 6 and resets G_h01_12B5/G_h01_12BB between life attempts (src/recovered/ov08/ov08_F_3FC0.c)."
@@ -336,6 +368,10 @@
       "name": "draw_cave_cell_scene",
       "evidence": "Draws the cave background, cell-dependent sprites and nearby connection effects, then copies the completed bitmap to the display (src/recovered/ov10/ov10_F_2FA0.c)."
     },
+    "ov10_F_320C": {
+      "name": "draw_cave_closed_walls",
+      "evidence": "Draws one of four wall sprites for every passage bit the cell does not have (src/recovered/ov10/ov10_F_320C.c)."
+    },
     "ov10_F_3288": {
       "name": "play_cave_timeout_sequence",
       "evidence": "Loads the scene records and advances their drawing states with timed waits; the cave entry point calls it on the time-limit exit path (src/recovered/ov10/ov10_F_3288.c; src/recovered/ov10/ov10_F_0000.c)."
@@ -391,6 +427,10 @@
     "ov11_F_20F2": {
       "name": "jg_parse_l_section_records",
       "evidence": "Parses seven values per L-section row into entity dispatch records (src/recovered/ov11/ov11_F_20F2.c)."
+    },
+    "ov11_F_21F8": {
+      "name": "jg_initialize_approaching_object",
+      "evidence": "Resets the object that approaches an idle player: its four frames, its state and the idle count 350, 200 or 100 by difficulty that starts it (src/recovered/ov11/ov11_F_21F8.c, ov11_F_2272.c)."
     },
     "ov11_F_2272": {
       "name": "jg_update_timed_approaching_object",
@@ -492,6 +532,10 @@
       "name": "jg_finish_event_animation",
       "evidence": "Copies terminal frame into current frame and sets completed draw mode (src/recovered/ov11/ov11_F_407C.c)."
     },
+    "ov11_F_40AE": {
+      "name": "jg_board_event",
+      "evidence": "Runs when the player lands on an event record: clears the height the event track is measured from, waits five frames and plays sound 91 (src/recovered/ov11/ov11_F_40AE.c, ov11_F_0D8E.c, ov11_F_415A.c)."
+    },
     "ov11_F_40E0": {
       "name": "jg_set_event_draw_state",
       "evidence": "Sets event draw state/mode and queues a rectangle for mode 6 (src/recovered/ov11/ov11_F_40E0.c)."
@@ -507,6 +551,10 @@
     "ov11_F_4474": {
       "name": "jg_advance_animation_sequence",
       "evidence": "Counts down, advances descriptor, and loops/sounds at boundaries (src/recovered/ov11/ov11_F_4474.c)."
+    },
+    "ov11_F_45EC": {
+      "name": "jg_animation_is_at_last_step",
+      "evidence": "Returns whether animation_index has reached animation_limit - 1 of the record it is given (src/recovered/ov11/ov11_F_45EC.c, ov11_F_4474.c)."
     },
     "ov11_F_4610": {
       "name": "jg_advance_scheduled_sprite_motion",
@@ -748,6 +796,10 @@
       "name": "advance_rival_turn",
       "evidence": "Chooses an unclaimed treasure destination using difficulty-specific first, nearest, highest-value, or value-to-travel-cost rules, advances rival travel time, records stolen treasure and carried value, and banks carried value when no target is available (src/recovered/ov14/ov14_F_0000.c)."
     },
+    "ov14_F_03AE": {
+      "name": "set_rival_journey",
+      "evidence": "Stores its two arguments as rival_current_location and rival_destination_location (src/recovered/ov14/ov14_F_03AE.c)."
+    },
     "ov14_F_03C2": {
       "name": "find_first_unclaimed_treasure_location",
       "evidence": "Scans location indices 1 through 34 for the first location other than the excluded index with neither player nor rival treasure flag set, returning 35 if none is found (src/recovered/ov14/ov14_F_03C2.c)."
@@ -804,6 +856,10 @@
       "name": "squared_distance",
       "evidence": "Returns the sum of the squared horizontal and vertical coordinate differences (src/recovered/resident/resident_F_08FC.c)."
     },
+    "resident_F_0976": {
+      "name": "copy_text_line",
+      "evidence": "Copies one line without its carriage return into the buffer, ends it and returns the start of the next line (src/recovered/resident/resident_F_0976.c)."
+    },
     "resident_F_09C0": {
       "name": "draw_decimal_value",
       "evidence": "Builds base-ten digits from a long value, optionally shifts x for right alignment, and passes the text to the text drawing routine (src/recovered/resident/resident_F_09C0.c)."
@@ -843,6 +899,30 @@
     "resident_F_2DBA": {
       "evidence": "Called by arc_read_index per offset; reads 4 bytes via Read and reverses them (little-endian u32; formats/arc.md).",
       "name": "read_le32"
+    },
+    "resident_F_2E30": {
+      "name": "create_named_list_node",
+      "evidence": "Allocates an exec list node with type, priority and a copy of the name (src/recovered/resident/resident_F_2E30.c)."
+    },
+    "resident_F_2EAC": {
+      "name": "counted_string_to_c_string",
+      "evidence": "Shifts a length-prefixed string down over its length byte and ends it with zero (src/recovered/resident/resident_F_2EAC.c)."
+    },
+    "resident_F_2EE8": {
+      "name": "free_named_list_node",
+      "evidence": "Frees a node of create_named_list_node with the length of its name (src/recovered/resident/resident_F_2EE8.c)."
+    },
+    "resident_F_2F24": {
+      "name": "collect_mounted_volume_names",
+      "evidence": "Walks the DOS device list and adds a named node for every volume or directory entry with a task (src/recovered/resident/resident_F_2F24.c)."
+    },
+    "resident_F_2FE2": {
+      "name": "free_named_node_list",
+      "evidence": "Removes and frees every node of a list (src/recovered/resident/resident_F_2FE2.c)."
+    },
+    "resident_F_3008": {
+      "name": "is_volume_mounted",
+      "evidence": "Compares the given name with every collected volume name and returns whether one is equal (src/recovered/resident/resident_F_3008.c); request_disk asks for the disk until it is."
     },
     "resident_F_307C": {
       "name": "switch_display_buffer",
@@ -951,6 +1031,10 @@
     "resident_F_411E": {
       "evidence": "Returns the next byte of a 0x400-byte buffer, refilling it with Read from G_h01_46DA and failing with error 8000 via 3674 (BEHAVIORAL_CHAR_RETURN).",
       "name": "arc_next_byte"
+    },
+    "resident_F_4184": {
+      "name": "decode_adpcm_samples",
+      "evidence": "Expands four-bit codes to eight-bit samples with an adaptive step table and predictor, two samples a byte (src/recovered/resident/resident_F_4184.c)."
     },
     "resident_F_435E": {
       "name": "clear_input_direction_and_fire_state",
@@ -1458,6 +1542,10 @@
       "name": "cave_exploring_guide_intro_text",
       "evidence": "The clue-screen routine draws this string for argument 4 before calling show_random_clue (src/recovered/data/resident_data_06DB.c; src/recovered/resident/resident_F_033E.c)."
     },
+    "G_h01_06FE": {
+      "name": "credit_lines",
+      "evidence": "24 lines of 26 characters that show_credit_lines draws (resident_data_06FE.c, ov04_F_18A6.c)."
+    },
     "G_h01_096E": {
       "name": "sound_toggle_state",
       "evidence": "The S key case of the input poll (resident_F_4376) toggles this word between 0 and 1 and sends sound command 0x7F or 0x7E through play_sound."
@@ -1529,6 +1617,14 @@
     "G_h01_10EE": {
       "name": "grid_background_bitmap",
       "evidence": "The entry point loads archive record 0 here, and the map renderer copies its rows as the background source (src/recovered/ov08/ov08_F_0000.c; src/recovered/ov08/ov08_F_1C30.c)."
+    },
+    "G_h01_12FE": {
+      "name": "jg_level_finished",
+      "evidence": "Set when the player touches the end trigger; ends the level loop and is its result (ov11_F_70DC.c, ov11_F_0000.c)."
+    },
+    "G_h01_1300": {
+      "name": "jg_camera_stops",
+      "evidence": "Camera target x for each 104 pixels of the player position; jg_update_camera_scroll scrolls by eight until it is reached (ov11_F_0558.c). Cells 13 to 15 are three percentages of the actors (ov11_F_2A3A.c, ov11_F_2EEA.c)."
     },
     "G_h01_1424": {
       "name": "rival_current_location",
@@ -2018,6 +2114,34 @@
       "name": "plane_object_bitmaps",
       "evidence": "ov05_F_3B6C loads records 0 through 16 here, ov05_F_131C indexes them for drawing and ov05_F_0000 frees each with free_bitmap."
     },
+    "G_h01_5E34": {
+      "name": "plane_screen_x",
+      "evidence": "Float x of the plane on the screen, moved by heading and speed and held between 80 and 90 while the course scrolls (ov05_F_1860.c)."
+    },
+    "G_h01_5E38": {
+      "name": "plane_screen_y",
+      "evidence": "Float y of the plane on the screen, 0 at the top, 139 on the runway (ov05_F_1860.c, ov05_F_0000.c)."
+    },
+    "G_h01_5E40": {
+      "name": "plane_heading",
+      "evidence": "Heading 0 to 15 that indexes plane_heading_vectors; up and down input turn it (ov05_F_1860.c)."
+    },
+    "G_h01_5E42": {
+      "name": "plane_course_segments",
+      "evidence": "Length of the course: 42 segments a travel day (ov05_F_0000.c)."
+    },
+    "G_h01_5E4C": {
+      "name": "plane_scroll_offset",
+      "evidence": "Pixels scrolled into the first visible 80-pixel segment (ov05_F_1860.c, ov05_F_131C.c)."
+    },
+    "G_h01_5E52": {
+      "name": "plane_rival_segment",
+      "evidence": "Course segment of the rival plane, counted up every 80 pixels of 5E54 (ov05_F_131C.c, ov05_F_318E.c)."
+    },
+    "G_h01_5E58": {
+      "name": "plane_races_rival",
+      "evidence": "Second argument of plane_scene: draws and advances the rival plane, whose arrival ends the flight with result 2 (ov05_F_0000.c, ov05_F_131C.c, ov05_F_318E.c)."
+    },
     "G_h01_6EAC": {
       "name": "investment_saved_arc_file",
       "evidence": "Saves and restores arc_file around trading and stock news (src/recovered/ov07/ov07_F_0612.c and ov07_F_1424.c)."
@@ -2106,6 +2230,18 @@
       "name": "cave_movement_animation_pending",
       "evidence": "The main loop sets this flag after a successful movement, animates while it is nonzero, and clears it after the movement display finishes (src/recovered/ov10/ov10_F_0000.c)."
     },
+    "G_h01_8A3E": {
+      "name": "jg_camera_x",
+      "evidence": "Left edge of the 320-pixel view in world pixels: subtracted from every world x before drawing and moved by jg_update_camera_scroll (ov11_F_0558.c, ov11_F_4610.c)."
+    },
+    "G_h01_8A42": {
+      "name": "jg_camera_is_scrolling",
+      "evidence": "Set while jg_update_camera_scroll moves the view to its target, cleared on arrival (ov11_F_0558.c)."
+    },
+    "G_h01_8A4A": {
+      "name": "jg_camera_target_x",
+      "evidence": "The camera stop jg_update_camera_scroll is scrolling to (ov11_F_0558.c)."
+    },
     "G_h01_8A66": {
       "name": "jg_entity_row_dispatch_records",
       "evidence": "L rows fill seven values and main dispatches nonzero values to entity routines (src/recovered/ov11/ov11_F_20F2.c; src/recovered/ov11/ov11_F_0000.c)."
@@ -2121,6 +2257,54 @@
     "G_h01_940C": {
       "name": "jg_tile_reward_available_flags",
       "evidence": "Renderer draws flagged rewards; overlap clears flag and adds 50 cash (src/recovered/ov11/ov11_F_55B8.c; src/recovered/ov11/ov11_F_0BB6.c)."
+    },
+    "G_h01_94AC": {
+      "name": "jg_attempt_number",
+      "evidence": "Set by jg_begin_attempt, compared with 3 before another attempt starts (ov11_F_14BA.c, ov11_F_0000.c)."
+    },
+    "G_h01_94AE": {
+      "name": "jg_player_state",
+      "evidence": "Selects the case of jg_update_player_state and the animation of jg_select_player_animation (ov11_F_0D8E.c, ov11_F_4B0C.c)."
+    },
+    "G_h01_94B0": {
+      "name": "jg_player_faces_right",
+      "evidence": "1 after right, 0 after left input; selects the right or left descriptors (ov11_F_063A.c, ov11_F_4B0C.c)."
+    },
+    "G_h01_94B4": {
+      "name": "jg_player_on_platform",
+      "evidence": "Set when a platform takes the player, cleared on release; then the platform moves the player (ov11_F_5D14.c, ov11_F_0B4C.c)."
+    },
+    "G_h01_94B6": {
+      "name": "jg_player_on_event",
+      "evidence": "Set when the player lands on an event record, which then carries the player (ov11_F_0D8E.c, ov11_F_0B4C.c)."
+    },
+    "G_h01_94BA": {
+      "name": "jg_player_column",
+      "evidence": "Player x plus eight or four, divided by the 53-pixel column width (ov11_F_063A.c, ov11_F_0D8E.c)."
+    },
+    "G_h01_94BC": {
+      "name": "jg_player_row",
+      "evidence": "Player y minus 16, divided by the 32-pixel row height (ov11_F_063A.c, ov11_F_0D8E.c)."
+    },
+    "G_h01_94BE": {
+      "name": "jg_player_x",
+      "evidence": "World x of the player: movement adds to it and the camera follows it (ov11_F_0D8E.c, ov11_F_0558.c)."
+    },
+    "G_h01_94C0": {
+      "name": "jg_player_y",
+      "evidence": "Screen y of the player: falling adds 16 a step (ov11_F_0D8E.c)."
+    },
+    "G_h01_94D4": {
+      "name": "jg_ridden_event_index",
+      "evidence": "Event record that carries the player, passed to jg_advance_event_track (ov11_F_0D8E.c, ov11_F_0B4C.c)."
+    },
+    "G_h01_94D6": {
+      "name": "jg_ridden_platform_index",
+      "evidence": "Platform record that carries the player, passed to jg_follow_moving_platform (ov11_F_5D14.c, ov11_F_0B4C.c)."
+    },
+    "G_h01_94D8": {
+      "name": "jg_held_vine_index",
+      "evidence": "Moving object the player hangs on in state 8, passed to jg_get_moving_object_positions (ov11_F_0D8E.c, ov11_F_063A.c)."
     },
     "G_h01_94EC": {
       "name": "jg_player_move_right_descriptors",

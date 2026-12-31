@@ -1,6 +1,6 @@
 struct Record { int unused0, unused2; int left, right, top, bottom; int initial_x, initial_y, offset_y; int x, y, flags; int unused24, unused26, unused28; int step, active; };
-extern int G_h01_94AE;
-extern int G_h01_94D8;
+extern int jg_player_state;
+extern int jg_held_vine_index;
 extern struct Record jg_moving_object_records[10];
 extern int play_sound();
 extern int jg_queue_background_restore_rectangle();
@@ -19,12 +19,12 @@ int index;
     record->flags += record->unused28;
     if (record->flags > record->unused26) {
         record->unused28 *= -1;
-        if (G_h01_94AE == 8 && index == G_h01_94D8)
+        if (jg_player_state == 8 && index == jg_held_vine_index)
             play_sound(0x5a);
     } else {
         if (record->flags < record->unused24) {
             record->unused28 *= -1;
-            if (G_h01_94AE == 8 && index == G_h01_94D8)
+            if (jg_player_state == 8 && index == jg_held_vine_index)
                 play_sound(0x5d);
         }
     }

@@ -132,7 +132,7 @@ const struct View *platform_view(void);          /* the View the game loaded (Lo
 void platform_set_view(const struct View *view);
 void platform_wait_ticks(int ticks);             /* DOS Delay: 50 Hz ticks */
 void platform_wait_pass(void);                   /* WaitBOVP: a loop pass ends (work_time.c) */
-void platform_pace(double frames);               /* A500 frames per pass; 0: none */
+int platform_work_frames(void);                  /* A500 frames of the drawing since the last call */
 void platform_poll(void);                        /* the game reads its input: a poll frame */
 void platform_spin_frame(void);                   /* one pass of a busy-wait (port_gen) */
 void platform_fault(const char *what);           /* a verification failure; ends a --strict run */

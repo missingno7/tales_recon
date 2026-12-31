@@ -38,6 +38,30 @@ python tools/game_trace.py decode title-to-money-bin-a 5000 --all
 
 Checkpoints contain original memory. Keep `.uss` files inside ignored `build/trace/<RUN>/` directories; never add them to a patch or commit. Each run has a private INI, config, TMP/TEMP, ROM copy and read-only disk copies. The checked-in input covers a title-to-Money-Bin scenario; its exact frame count is 6,000.
 
+## Routes in poll frames
+
+`evidence/trace/NAME.poll` holds a played route: inputs, seeds and sound commands at the poll
+frame that read or issued them, written by `tools/game_boot.py` from the original. The kinds are
+`joy` (JOY1DAT), `fire`, `key` (raw key code a poll of that frame takes from the game's ring),
+`busy` (one that a later poll of the same frame takes, in a loop that polls without waiting),
+`late` (a raw key that came while the game waited behind that poll, before it emptied its ring),
+`seed`, `sound` and `end`.
+
+```powershell
+python tools/route_check.py                     # the port on every route: sounds, and state and pictures where the dumps are
+python tools/route_check.py --record NAME       # the original first: dumps into build/trace/original-NAME
+python tools/route_timing.py                    # frames of the original and the port, pass by pass
+python tools/route_coverage.py --missing        # which functions and blocks the routes run
+```
+
+`--record` repeats joystick and fire exactly. Keys it cannot: the log holds what arrived in the
+game's ring, after the serial line and the repeat of input.device, so `office-keys` stays a
+recording to compare with, not one to record again.
+
+`--warp` lets WinUAE run a route about three times faster. It changes nothing in the emulated
+machine: 30,000 frames gave the same dumps, events and logs with and without it. `--pictures N`
+dumps the shown bitplanes and colours; it needs no rendering.
+
 ## Emulator settings
 
 Runs are headless (`headless=true`, `gfx_api=directdraw`): no Direct3D, no GPU

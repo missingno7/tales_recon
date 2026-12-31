@@ -1,7 +1,7 @@
 /* Direct reconstruction candidate for ov05_F_3AF6. */
 struct Lookup { int index; int pad; };
 struct Record { char pad[4]; int value; char pad2[8]; };
-extern int G_h01_5E42;
+extern int plane_course_segments;
 extern struct Lookup G_h01_5E66[16];
 extern struct Record G_h01_606C[16];
 extern int G_h01_5500;
@@ -15,7 +15,7 @@ recovered()
     struct Record *record;
     int value;
 
-    record = &G_h01_606C[G_h01_5E66[G_h01_5E42].index];
+    record = &G_h01_606C[G_h01_5E66[plane_course_segments].index];
     value = record->value;
     for (i = 0; i < 26; i++) {
         G_h01_5500 = value - 2;

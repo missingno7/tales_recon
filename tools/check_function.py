@@ -141,7 +141,7 @@ def regression_receipt(full=None):
                     full_pass=dict(output_sha256=stamp.get('output_sha256'),input_sha256=stamp.get('input_sha256')))
     if importlib.util.find_spec('pytest') is not None and importlib.util.find_spec('xdist') is not None:
         commands=[
-            [sys.executable,'-m','pytest','-n','16','-q','-p','no:cacheprovider',
+            [sys.executable,'-m','pytest','-n',os.environ.get('TALES_GATE_WORKERS','16'),'-q','-p','no:cacheprovider',
              '--dist=loadscope','-m','not regression_serial','tests'],
             [sys.executable,'-m','pytest','-q','-p','no:cacheprovider',
              '-m','regression_serial','tests'],

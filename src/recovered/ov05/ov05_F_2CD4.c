@@ -14,7 +14,7 @@ extern struct Pos G_h01_5862;
 extern struct Pos G_h01_5AEE;
 extern struct Pos G_h01_5D40;
 extern char G_h01_5D74;
-extern float G_h01_5E34;
+extern float plane_screen_x;
 extern int G_h01_2F10;
 extern int G_h01_2F14;
 extern int G_h01_2F16;
@@ -81,7 +81,7 @@ int arg;
             break;
         case 42:
             r = F_h00_463E() % 100;
-            dxv = (int)(G_h01_5E34 - (float)p->x);
+            dxv = (int)(plane_screen_x - (float)p->x);
             if (p->d == 0 && p[1].d == 0 && r < 10 && dxv > -96 && dxv < 96) {
                 play_sound(54);
                 p->d = p->d + 1;

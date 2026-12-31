@@ -2,9 +2,9 @@
    local ring structure initialised by two callees, then calls the 7AC0 stub
    per entry until a hit is recorded. Callees use their mechanical F_h00 names. */
 extern int NewList();
-extern int F_h00_2F24();
+extern int collect_mounted_volume_names();
 extern int strcmp();
-extern int F_h00_2FE2();
+extern int free_named_node_list();
 
 struct Entry {
     struct Entry *next;
@@ -28,13 +28,13 @@ long x;
 
     done = 0;
     NewList(&s);
-    F_h00_2F24(&s);
+    collect_mounted_volume_names(&s);
     if (s.last != (struct Entry *)&s) {
         for (p = s.head; p->next != 0 && !done; p = p->next) {
             if (!strcmp(p->data, x))
                 done = 1;
         }
     }
-    F_h00_2FE2(&s);
+    free_named_node_list(&s);
     return done;
 }

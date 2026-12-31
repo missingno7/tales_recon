@@ -17,9 +17,9 @@ extern int F_h00_463E();
 extern int jg_set_event_draw_state();
 extern struct Event jg_event_records[1];
 extern int G_h01_8A3C;
-extern int G_h01_8A3E;
-extern int G_h01_8A42;
-extern int G_h01_94C0;
+extern int jg_camera_x;
+extern int jg_camera_is_scrolling;
+extern int jg_player_y;
 extern int G_h01_A150;
 extern int G_h01_A152;
 extern int G_h01_A154;
@@ -34,12 +34,12 @@ recovered()
     int i;
     int index;
 
-    if (G_h01_8A42)
+    if (jg_camera_is_scrolling)
         G_h01_A15A = 3;
     else if (G_h01_A15A <= 0)
         G_h01_A15A = 2;
     --G_h01_A15A;
-    quotient = G_h01_8A3E / 128;
+    quotient = jg_camera_x / 128;
     base = (G_h01_A158 + quotient) % G_h01_A152;
     for (i = 0; i < 5; ++i) {
         event = &jg_event_records[(base + i) % G_h01_A152];
@@ -65,7 +65,7 @@ recovered()
             }
             jg_set_event_draw_state(index, 6);
         }
-        if ((G_h01_94C0 + 16) >> 5 >= 3)
+        if ((jg_player_y + 16) >> 5 >= 3)
             jg_set_event_draw_state(index, 10);
         else if (G_h01_8A3C)
             jg_set_event_draw_state(index, 6);

@@ -10,8 +10,8 @@ struct Event {
     char tail[16];
 };
 
-extern int G_h01_94B0;
-extern int G_h01_94BE;
+extern int jg_player_faces_right;
+extern int jg_player_x;
 extern int G_h01_A152;
 extern int G_h01_A154;
 extern int G_h01_A158;
@@ -36,7 +36,7 @@ int a;
     event=&jg_event_records[index];
     if (event->value4==1 && event->valueC<event->valueE)
         if (integer_within_inclusive_range(event->valueC+screen_x+10,
-                        (8>>G_h01_94B0)+G_h01_94BE,
+                        (8>>jg_player_faces_right)+jg_player_x,
                         event->value8+screen_x))
             result=index;
     return result;

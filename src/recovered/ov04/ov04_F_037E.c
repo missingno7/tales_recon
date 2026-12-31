@@ -24,7 +24,7 @@ extern long Open();
 extern int arc_read_index();
 extern unsigned int F_h00_463E();
 extern long LoadIT();
-extern long F_h00_0976();
+extern long copy_text_line();
 extern int sscanf();
 extern int free_text_block();
 extern int Close();
@@ -84,7 +84,7 @@ again:
         result = 0;
         result = LoadIT(value, result);
         name = ((struct Object *)result)->name;
-        name = F_h00_0976(name, buffer);
+        name = copy_text_line(name, buffer);
         sscanf(buffer, "%d", slot->text);
         slot->value = value;
         free_text_block(result);

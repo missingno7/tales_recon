@@ -5,19 +5,24 @@
 #include <stdint.h>
 #include <stddef.h>
 
+/* Aztec's float and double: a Motorola fast floating point number, its 32 bits as the 68000
+   holds them (port/ffp.c). tools/aztec_int.py writes float arithmetic out as these calls. */
+typedef uint32_t ffp_t;
+ffp_t ffp_add(ffp_t a, ffp_t b);
+ffp_t ffp_sub(ffp_t a, ffp_t b);
+ffp_t ffp_mul(ffp_t a, ffp_t b);
+ffp_t ffp_div(ffp_t a, ffp_t b);
+ffp_t ffp_neg(ffp_t x);
+int ffp_cmp(ffp_t a, ffp_t b);                      /* below, at or above 0 */
+ffp_t ffp_from_int(int32_t value);
+int32_t ffp_to_int(ffp_t x);                        /* towards 0 */
+
 /* A narrower view of a scalar - `((char *)&i)[1]`, the low byte of a 16-bit i on the 68000 -
    names the same value bits on a little-endian host when its index is counted from the
    other end. Structures, arrays and views as wide as the object are left as they are.
    port_gen.py rewrites every `((T *)&x)[k]` of the game code to BE_VIEW(T, x, k). */
 /* the platform clock (port/main.c): busy-waits on interrupt state wait one frame per pass */
 void platform_wait_ticks(int ticks);
-/* Each measured loop carries its own fractional work across passes. */
-#define PACED_DELAY(ticks, work) do { \
-    static int fraction = 50; \
-    fraction += (work); \
-    platform_wait_ticks((ticks) + fraction / 100); \
-    fraction %= 100; \
-} while (0)
 void platform_spin_frame(void);
 /* every call of the input poll: a loop pass that polls without waiting waits one frame */
 void platform_input_pass(uint32_t *site);
@@ -26,6 +31,7 @@ void platform_input_pass(uint32_t *site);
 uint16_t amiga_read16(uint32_t address);
 
 #define BE_SCALAR(x) _Generic((x), int16_t: 1, uint16_t: 1, int32_t: 1, uint32_t: 1, default: 0)
-#define BE_VIEW(T, x, k) (((T *)&(x))[BE_SCALAR(x) && sizeof(T) < sizeof(x) \
-                                      ? (int)(sizeof(x) / sizeof(T)) - 1 - (k) : (k)])
+#define be_view(size, x, k) ((char *)&(x) + (int)(size) * \
+    (BE_SCALAR(x) && (size) < sizeof(x) ? (int)(sizeof(x) / (size)) - 1 - (k) : (k)))
+#define BE_VIEW(T, x, k) (*(T *)be_view(sizeof(T), x, k))   /* tools/aztec_int.py writes be_view */
 #endif

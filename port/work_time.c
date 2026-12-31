@@ -1,73 +1,43 @@
-/* work_time.c - the frames a loop pass cost on the A500, where that cost paces the game.
+/* work_time.c - the frames the A500 spends on drawing.
 
-   Some loops have no timer: each pass computes, draws, swaps the display buffer
-   (switch_display_buffer -> WaitBOVP) and polls the joystick, so their speed is the time the
-   68000 and the blitter spend on a pass. The port spends none of it, and WaitBOVP returns
-   after one frame. For these loops the port charges the measured A500 time instead: WaitBOVP
-   returns at the frame where the pass would have ended (platform_wait_pass in main.c).
+   Most loops of the game have no clock of their own: a pass draws, swaps the bitmaps
+   (switch_display_buffer -> WaitBOVP) and polls, so the game runs as fast as the 68000 and the
+   blitter draw. The port draws in no time, so it counts what a pass asked for and charges the
+   time the reference A500 took for it. platform_work_frames gives the whole frames; the game's
+   next wait then starts where the machine's would have.
 
-   Each loop is entered through its scene function, which the linker wraps (--wrap, in
-   CMakeLists.txt) so that the pace is set for the scene's duration. The numbers are frames
-   per pass of the reference A500 (WinUAE, 68000, OCS, KS1.3), measured by
-   tools/game_boot.py over a replay (docs/sdl3-port.md, "Work time"). */
+   The costs are one least-squares fit over the 12,301 passes without a delay or a file read on
+   eight routes, in every scene (tools/route_timing.py --fit: the original's frame of every poll
+   against the port's counts). They leave a spread of 0.4 frames, about what rounding to whole
+   frames costs. The rate of a plain blit was held at 5.7 colour clocks a word, the best of four
+   tried. Four routes that took no part in the fit come out 3 to 6 per cent fast
+   (docs/sdl3-port.md, "Work time"). Loading is not charged: the drive of an emulator says
+   nothing about the player's machine. */
 #include "amiga.h"
+#include "os.h"
 
-/* plane_scene (ov05): the flight loop, 4.6-5.2 frames per pass over 1,500 passes of a
-   flight to the Congo, mean 4.9 (its takeoff and landing animations: 4.4-5.0). */
-extern int16_t __real_plane_scene(int16_t a, char b);
-int16_t __wrap_plane_scene(int16_t a, char b)
-{
-    int16_t result;
-    platform_pace(4.9);
-    result = __real_plane_scene(a, b);
-    platform_pace(0);
-    return result;
-}
+uint32_t work_done[WORK_KINDS];
 
-/* jg_run (ov11): the jungle, 4.56 frames per pass over 729 buffer swaps of the same replay
-   (mostly 4 or 5). */
-extern int16_t __real_jg_run(int16_t arg);
-int16_t __wrap_jg_run(int16_t arg)
-{
-    int16_t result;
-    platform_pace(4.56);
-    result = __real_jg_run(arg);
-    platform_pace(0);
-    return result;
-}
+static const double frames_each[WORK_KINDS] = {
+    [WORK_BLITS] = 0.0377,          /* a BltBitMap call */
+    [WORK_BLIT_WORDS] = 8.0e-5,     /* 16 pixels of one plane */
+    [WORK_SPRITES] = 0.327,         /* a draw_masked_sprite call, with its two allocations */
+    [WORK_SPRITE_WORDS] = 2.46e-4,  /* four blitter channels, five bitplanes on screen */
+    [WORK_MASK_WORDS] = 8.18e-5,    /* build_sprite_mask, over all frames of the sprite */
+    [WORK_CHARACTERS] = 0.0208,
+    [WORK_CLEARS] = 1.54,           /* a SetRast of the whole picture */
+    [WORK_LINES] = 0.0227,          /* a line or a pixel */
+};
 
-/* run_timed_event_minigame (ov09, photography): 7.34 frames per pass over 549 buffer swaps
-   (5-11, rising as the scene fills). */
-extern int16_t __real_run_timed_event_minigame(int16_t arg);
-int16_t __wrap_run_timed_event_minigame(int16_t arg)
+/* Whole frames of work since the last call. The rest is lost, as on the machine: every wait
+   ends at a frame's end, and the next work starts there. */
+int platform_work_frames(void)
 {
-    int16_t result;
-    platform_pace(7.34);
-    result = __real_run_timed_event_minigame(arg);
-    platform_pace(0);
-    return result;
-}
-
-/* run_cave_maze_minigame (ov10, caves): 9.29 frames per pass over 84 buffer swaps (9 or 10;
-   the party standing, no input). */
-extern int16_t __real_run_cave_maze_minigame(int16_t arg);
-int16_t __wrap_run_cave_maze_minigame(int16_t arg)
-{
-    int16_t result;
-    platform_pace(9.29);
-    result = __real_run_cave_maze_minigame(arg);
-    platform_pace(0);
-    return result;
-}
-
-/* run_grid_movement_minigame (ov08, mountains): 5.47 frames per pass over 432 buffer swaps
-   (5-7; passes containing the game's own Delay left out). */
-extern int16_t __real_run_grid_movement_minigame(int16_t P);
-int16_t __wrap_run_grid_movement_minigame(int16_t P)
-{
-    int16_t result;
-    platform_pace(5.47);
-    result = __real_run_grid_movement_minigame(P);
-    platform_pace(0);
-    return result;
+    static uint32_t charged[WORK_KINDS];
+    double frames = 0;
+    for (int i = 0; i < WORK_KINDS; i++) {
+        frames += frames_each[i] * (work_done[i] - charged[i]);
+        charged[i] = work_done[i];
+    }
+    return (int)frames;
 }

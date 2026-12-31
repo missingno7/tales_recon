@@ -133,7 +133,7 @@ class FakeEmulator:
     def cmd(self, text, wait=True, timeout=10):
         self.commands.append(text)
         if text.startswith('f '):
-            self.armed.add(int(text[2:], 16))
+            self.armed ^= {int(text[2:], 16)}            # `f ADDRESS` toggles a breakpoint
         if text == 'fd':
             self.armed.clear()
         if text == 'c':
@@ -198,3 +198,57 @@ def test_sound_commands_compare_in_order_and_poll_frame(tmp_path):
     assert compare.compare_events(compare.events(a, 'sound'), compare.events(b, 'sound')) is None
     b.write_text('12 sound 0001\n42 sound 0024\n')                 # one poll frame later
     assert compare.compare_events(compare.events(a, 'sound'), compare.events(b, 'sound'))[0] == 1
+
+
+def test_keys_are_logged_as_the_games_ring_receives_them(tmp_path):
+    boot = load('game_boot')
+    log = tmp_path / 'keys.log'
+    log.write_text('24 key 0019\n27 key 0099\n30 joy 0003\n40 end\n')
+    rows, _ = boot.replay_events(log)
+    assert rows[:2] == [dict(poll=24, event='KEY_RAW_DOWN', value=0x19), dict(poll=27, event='KEY_RAW_UP', value=0x19)]
+    log.write_text('24 key 0019\n24 late 0099\n40 end\n')      # released while the game waits behind poll 24
+    assert boot.replay_events(log)[0][1] == dict(poll=24, event='KEY_RAW_UP', value=0x19, late=True)
+
+    class Ring:                                           # head, tail, a flag byte, 128 codes
+        head, tail, codes = 0, 0, bytearray(128)
+
+        def dump(self, name, address, size):
+            return self.head.to_bytes(2, 'big') + self.tail.to_bytes(2, 'big') + b'\0' + bytes(self.codes)
+    emu, polls = Ring(), boot.PollFrames(5)
+    polls.ring, polls.count = 0x20000, 24
+    boot.arrived_keys(emu, polls, True)
+    boot.arrived_keys(emu, polls, True)
+    assert polls.injected == []                           # still on its way over the serial line
+    emu.codes[0:3], emu.head = b'\x19\x19\x99', 1
+    boot.arrived_keys(emu, polls, True)                   # to be read by the poll frame that starts now
+    polls.count, emu.head, emu.tail = 27, 2, 2            # a repeat, taken by a busy loop's poll in frame 27
+    boot.arrived_keys(emu, polls, False)
+    polls.waited, emu.head = True, 3                      # the release comes during the wait: whose is it?
+    boot.arrived_keys(emu, polls, False)
+    assert len(polls.injected) == 2
+    emu.tail = 3                                          # the game emptied the ring before it polled again
+    boot.arrived_keys(emu, polls, True)
+    assert boot.port_replay_log(polls.injected, []).splitlines()[1:] == ['25 key 0019', '27 busy 0019', '27 late 0099']
+
+
+def test_words_without_a_type_are_compared_under_one_byte_order():
+    compare = load('game_compare')
+    layout = dict(data_base=0x20000, data_size=64, regions=[(0x400, 0x80000)], arena=None)
+    port = dict(data_base=0x400000, data_size=64, regions=[(0x500000, 0x600000)], arena=None)
+
+    def pair(word, byte, long, float_, pointer, constant, wrong):
+        big = word.to_bytes(2, 'big') + bytes([byte, 7]) + long.to_bytes(4, 'big') + float_.to_bytes(4, 'big') + \
+            (0x20010 if pointer else 0).to_bytes(4, 'big') + constant[0].to_bytes(2, 'big') + wrong[0].to_bytes(2, 'big')
+        host = word.to_bytes(2, 'little') + bytes([byte, 7]) + long.to_bytes(4, 'little') + float_.to_bytes(4, 'little') + \
+            (0x400010 if pointer else 0).to_bytes(4, 'little') + constant[1].to_bytes(2, 'little') + wrong[1].to_bytes(2, 'little')
+        return big, host
+    a = [pair(1, 2, 3, 0, False, (9, 0), (5, 5)), pair(300, 4, 70000, 0x80000041, True, (9, 0), (6, 8))]
+    original, built = {5: a[0][0], 10: a[1][0]}, {5: a[0][1], 10: a[1][1]}
+    words, differing, opaque, constant = compare.uncovered_words(original, built, [5, 10], bytearray(20), 20, layout, port)
+    assert len(words) == 10 and differing == {16: 5, 18: 10} and constant == {16} and not opaque
+
+
+def test_a_float_reads_as_the_same_number_in_ieee_form():
+    compare = load('game_compare')
+    assert compare.ffp_value(bytes.fromhex('800000 41')) == 1.0 and compare.ffp_value(bytes.fromhex('e66667c0')) < -0.9
+    assert 'float high' in compare.readings(bytes.fromhex('80000041'), bytes.fromhex('0000803f'), 0, None, None)

@@ -11,8 +11,8 @@ extern struct Top *G_h01_A98E;
 extern int Forbid();
 extern int Permit();
 extern int movmem();
-extern int F_h00_2EAC();
-extern long F_h00_2E30();
+extern int counted_string_to_c_string();
+extern long create_named_list_node();
 extern int AddTail();
 
 recovered(x)
@@ -34,8 +34,8 @@ long x;
             if (node->flag != 0 && (node->name << 2) != 0L) {
                 name = (char *)(node->name << 2);
                 movmem(name, buf, *name + 1);
-                F_h00_2EAC(buf);
-                if ((rec = (struct Rec *)F_h00_2E30(buf, 0, 0)) != 0)
+                counted_string_to_c_string(buf);
+                if ((rec = (struct Rec *)create_named_list_node(buf, 0, 0)) != 0)
                     AddTail(x, rec);
             }
         }

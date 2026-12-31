@@ -22,10 +22,15 @@ find_package(Python3 COMPONENTS Interpreter REQUIRED)
 find_package(SDL3 CONFIG REQUIRED)
 
 # ---- the game: translated at configure time from the staged Amiga build ----
+# The generator parses the game's C to keep its 16-bit int (tools/aztec_int.py).
+execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import pycparser" RESULT_VARIABLE PYCPARSER_MISSING ERROR_QUIET)
+if(PYCPARSER_MISSING)
+  message(FATAL_ERROR "${Python3_EXECUTABLE} has no pycparser: install it, or name a Python that has it with -DPython3_EXECUTABLE=")
+endif()
 execute_process(
   COMMAND "${Python3_EXECUTABLE}" -B "${REPO_ROOT}/tools/port_gen.py"
           --source "${REPO_ROOT}/build/game" --output "${PORT_GEN_DIR}"
-          --override-dir "${CMAKE_CURRENT_SOURCE_DIR}/override"
+          --override-dir "${CMAKE_CURRENT_SOURCE_DIR}/override" --cpp "${CMAKE_C_COMPILER}"
   RESULT_VARIABLE PORT_GEN_RESULT)
 if(NOT PORT_GEN_RESULT EQUAL 0)
   message(FATAL_ERROR "tools/port_gen.py failed (run tools/game_build.py --build first)")
@@ -50,7 +55,8 @@ set(PLATFORM_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/asm_ports.c"
   "${CMAKE_CURRENT_SOURCE_DIR}/m68k.c"
   "${CMAKE_CURRENT_SOURCE_DIR}/paula.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/work_time.c")
+  "${CMAKE_CURRENT_SOURCE_DIR}/work_time.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/ffp.c")
 set_source_files_properties(${PLATFORM_SOURCES} PROPERTIES
   COMPILE_OPTIONS "-O2;-Wall;-fwrapv;-fno-strict-aliasing")
 
@@ -61,10 +67,6 @@ if(MINGW)
   # A fixed image base: the game stores addresses (DATA hunk, heap arena) in its state, so
   # without address randomization a run's state dumps are byte-identical (docs/sdl3-port.md).
   target_link_options(ducktales PRIVATE -static-libgcc -Wl,--disable-dynamicbase)
-  # Scenes paced by their A500 work time (work_time.c).
-  target_link_options(ducktales PRIVATE -Wl,--wrap=plane_scene -Wl,--wrap=jg_run
-    -Wl,--wrap=run_timed_event_minigame -Wl,--wrap=run_cave_maze_minigame
-    -Wl,--wrap=run_grid_movement_minigame)
 endif()
 set_target_properties(ducktales PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 add_custom_command(TARGET ducktales POST_BUILD

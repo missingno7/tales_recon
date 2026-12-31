@@ -12,7 +12,7 @@ extern int free_bitmap_planes();
 extern int request_disk();
 extern int arc_read_index();
 extern int clear_input_direction_and_fire_state();
-extern int F_h04_1D32();
+extern int show_closing_credits();
 extern int shutdown_av();
 extern long palette_cycle_callback_index;
 extern char palette_cycle_countdown_step;
@@ -78,7 +78,7 @@ recovered()
         request_disk(1);
         arc_file = main_arc_file_handle;
         arc_read_index(arc_file);
-        F_h04_1D32();
+        show_closing_credits();
         shutdown_av("");
     } else {
         BltBitMap(&G_h01_A7A4, 0L, 0L, active_screen_bitmap, 32L, 80L, 248L, 32L, 192L, 255L, 0L);

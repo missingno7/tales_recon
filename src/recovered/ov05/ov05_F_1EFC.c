@@ -30,8 +30,8 @@ extern int G_h01_5E64[1][2];
 extern int draw_masked_sprite();
 extern int play_sound();
 extern unsigned int F_h00_463E();
-extern float G_h01_5E34;
-extern float G_h01_5E38;
+extern float plane_screen_x;
+extern float plane_screen_y;
 extern char G_h01_0A8A;
 extern char G_h01_567A;
 extern char G_h01_5BFA;
@@ -99,15 +99,15 @@ int idx;
         case 17:
             G_h01_55A4 = p->w2;
             t0 = p->w4 + p->w10;
-            if (G_h01_5E38 > (t0 + 6))
+            if (plane_screen_y > (t0 + 6))
                 p->w4++;
-            else if (G_h01_5E38 < (t0 - 6))
+            else if (plane_screen_y < (t0 - 6))
                 p->w4--;
             G_h01_55A6 = p->w4;
             draw_masked_sprite(&G_h01_55A4);
-            t0 = (int)(G_h01_5E34 - p->w2);
+            t0 = (int)(plane_screen_x - p->w2);
             t1 = p->w4 + p->w10;
-            if (p->b13 == 0 && t0 > -100 && t0 < 100 && G_h01_5E38 > t1) {
+            if (p->b13 == 0 && t0 > -100 && t0 < 100 && plane_screen_y > t1) {
                 if (p->w38 + 12 < 160 - p->w38) {
                     p->b40 = 2;
                     p->b13 = 1;
@@ -236,8 +236,8 @@ int idx;
                 ((char *)p)[-1] = 3;
             G_h01_5C30 = ((char *)p)[-8];
             draw_masked_sprite(&G_h01_5BFC);
-            t0 = (int)(G_h01_5E34 - (float)*(int *)((char *)p - 12));
-            if (t0 < -128 || t0 > 128 || G_h01_5E38 > 134) {
+            t0 = (int)(plane_screen_x - (float)*(int *)((char *)p - 12));
+            if (t0 < -128 || t0 > 128 || plane_screen_y > 134) {
                 if (p->b13 == 0)
                     {
                     p = (struct Obj *)((char *)p + 14);
@@ -267,7 +267,7 @@ int idx;
                     continue;
                 }
             }
-            if (p->w4 < G_h01_5E38 && p->b13 < 3) {
+            if (p->w4 < plane_screen_y && p->b13 < 3) {
                 play_sound(0x31);
                 ((char *)p)[-8] = 0;
                 p->b13 = 3;
@@ -315,8 +315,8 @@ int idx;
             }
             break;
         case 46:
-            t0 = (int)(G_h01_5E34 - p->w2);
-            if (G_h01_5E38 < (160 - (G_h01_5A1C + G_h01_5ABE)) || t0 < -120 || t0 > 120) {
+            t0 = (int)(plane_screen_x - p->w2);
+            if (plane_screen_y < (160 - (G_h01_5A1C + G_h01_5ABE)) || t0 < -120 || t0 > 120) {
                 if (p->b13 == 0)
                     {
                     p = (struct Obj *)((char *)p + 14);
@@ -414,9 +414,9 @@ int idx;
             break;
         case 29:
             t0 = p->w4 + p->w10;
-            if (G_h01_5E38 > (t0 + 6))
+            if (plane_screen_y > (t0 + 6))
                 p->w4 += 2;
-            else if (G_h01_5E38 < (t0 - 6))
+            else if (plane_screen_y < (t0 - 6))
                 p->w4 -= 2;
             t0 = 176 - G_h01_590E - p->w10;
             if (p->w4 < -52)
@@ -430,10 +430,10 @@ int idx;
             p->w16 = G_h01_5908;
             G_h01_590A = G_h01_589E + G_h01_58A2 - 11;
             p->w18 = G_h01_590A;
-            if ((G_h01_5E38 > G_h01_590A
-                 && G_h01_5E38 < (G_h01_590A + G_h01_590E)
-                 && G_h01_5E34 < (p->w8 + G_h01_589C + 16)
-                 && G_h01_5E34 > (G_h01_589C - 16)
+            if ((plane_screen_y > G_h01_590A
+                 && plane_screen_y < (G_h01_590A + G_h01_590E)
+                 && plane_screen_x < (p->w8 + G_h01_589C + 16)
+                 && plane_screen_x > (G_h01_589C - 16)
                  && F_h00_463E() % 100 > 5)
                 || G_h01_0A8A > 0) {
                 draw_masked_sprite(&G_h01_5908);

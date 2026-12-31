@@ -2,23 +2,23 @@ extern int G_h01_1708;
 extern int G_h01_170A;
 extern int G_h01_170C;
 extern int G_h01_170E;
-extern int G_h01_94AC;
-extern int G_h01_94AE;
-extern int G_h01_94B0;
+extern int jg_attempt_number;
+extern int jg_player_state;
+extern int jg_player_faces_right;
 extern int G_h01_94B2;
-extern int G_h01_94B4;
-extern int G_h01_94B6;
-extern int G_h01_94BA;
-extern int G_h01_94BC;
-extern int G_h01_94BE;
-extern int G_h01_94C0;
+extern int jg_player_on_platform;
+extern int jg_player_on_event;
+extern int jg_player_column;
+extern int jg_player_row;
+extern int jg_player_x;
+extern int jg_player_y;
 extern int G_h01_94C2;
 extern int G_h01_94C4;
 extern int G_h01_94C6;
 extern int G_h01_94C8;
-extern int G_h01_94D4;
-extern int G_h01_94D6;
-extern int G_h01_94D8;
+extern int jg_ridden_event_index;
+extern int jg_ridden_platform_index;
+extern int jg_held_vine_index;
 extern int copy_palette_to_copper_lists();
 extern int jg_find_initial_occupied_cell();
 extern int jg_select_player_animation();
@@ -28,11 +28,11 @@ int flag;
 {
     int selector;
     if (flag)
-        G_h01_94AC = 1;
+        jg_attempt_number = 1;
     else
-        G_h01_94AC++;
+        jg_attempt_number++;
 
-    selector = 3 - G_h01_94AC + 1;
+    selector = 3 - jg_attempt_number + 1;
     switch (selector) {
     case 3:
         G_h01_1708 = 0x62;
@@ -55,21 +55,21 @@ int flag;
     }
 
     copy_palette_to_copper_lists(0);
-    G_h01_94AE = 5;
-    G_h01_94B0 = 1;
+    jg_player_state = 5;
+    jg_player_faces_right = 1;
     G_h01_94B2 = 0;
-    G_h01_94B6 = 0;
-    G_h01_94B4 = 0;
-    G_h01_94D4 = 0;
-    G_h01_94D6 = 0;
-    G_h01_94D8 = 0;
-    jg_find_initial_occupied_cell(&G_h01_94BA, &G_h01_94BC);
-    G_h01_94BE = G_h01_94BA * 53 + 8;
-    G_h01_94C0 = (G_h01_94BC << 5) + 16;
-    G_h01_94C2 = G_h01_94C6 = G_h01_94BE - (G_h01_94B0 ? 16 : 0);
-    G_h01_94C8 = G_h01_94C0;
-    G_h01_94C4 = G_h01_94C0;
-    jg_select_player_animation(G_h01_94AE);
+    jg_player_on_event = 0;
+    jg_player_on_platform = 0;
+    jg_ridden_event_index = 0;
+    jg_ridden_platform_index = 0;
+    jg_held_vine_index = 0;
+    jg_find_initial_occupied_cell(&jg_player_column, &jg_player_row);
+    jg_player_x = jg_player_column * 53 + 8;
+    jg_player_y = (jg_player_row << 5) + 16;
+    G_h01_94C2 = G_h01_94C6 = jg_player_x - (jg_player_faces_right ? 16 : 0);
+    G_h01_94C8 = jg_player_y;
+    G_h01_94C4 = jg_player_y;
+    jg_select_player_animation(jg_player_state);
 }
 
 

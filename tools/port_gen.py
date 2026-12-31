@@ -210,6 +210,10 @@ def generate_data_hunk(plan, guest, root=ROOT, moved=None):
                 bounds['G_h01_' + symbol[-4:] if not symbol.startswith('G_h01_') else symbol] = \
                     (offset, (offsets[i + 1][0] if i + 1 < len(offsets) else start + size) - offset)
         for d in definitions:
+            if d['type'].strip() == 'float':             # the FFP bits, as the hunk holds them
+                import aztec_int
+                d = dict(d, type='ffp_t', init=re.sub(r'(-?)(\d+\.\d+)', lambda m: '0x%08Xu' % (
+                    aztec_int.ffp_literal(m[2]) | (0x80 if m[1] else 0)), d['init']))
             offset, size = bounds[d['name']]
             if offset != int(d['name'][6:], 16):
                 raise ValueError('provider offset differs from its name: ' + d['name'])
@@ -351,6 +355,45 @@ WORD_BYTE_PAIRS = {
     ('Holder', 'pad0', 'state'): 'ov11 animation descriptor (word4)',
     ('Source', 'pad0', 'value'): 'ov11 animation descriptor (word4)',
 }
+# The same for a byte that ends a run of padding: function -> (structure, padding, byte, word).
+WORD_BYTE_TAILS = {
+    'ov11_F_6C3A': ('Record', 'pad1', 'state', "ov11 moving object: the low byte of the word at 30, which 6CFE and 69A4 write"),
+}
+
+
+# Reads past a local array whose value on the 68000 is known: function -> (pattern, port text). Reviewed.
+FRAME_READS = {
+    # The first photograph finds c == 32 from the loop before it: flags lies at -30(a5), so flags[32]
+    # is the third byte of the saved a5, a stack address 00C0A6xx on the reference machine: not zero.
+    'ov09_F_0000': (r'else if \(flags\[c\] != 0\)(\s*\w+\(0x6b\);)', r'else if (c >= 12 || flags[c] != 0)\1'),
+}
+
+
+def move_word_tail(text, tag, padding, name, why):
+    """`char padding[n]; char name;` with name at an odd offset: name moves to the word's host low byte."""
+    found = re.search(r'(struct\s+%s\s*\{[^{}]*?)char\s+%s\s*\[(\d+)\]\s*;(\s*)char\s+%s\s*;' % (tag, padding, name), text)
+    if not found:
+        raise ValueError('no %s.%s after %s to move' % (tag, name, padding))
+    size = int(found[2])
+    return text[:found.start()] + '%schar %s[%d];%schar %s; char %s_high; /* big-endian word: %s */' % (
+        found[1], padding, size - 1, found[3], name, name, why) + text[found.end():]
+
+
+# Functions that receive an int word's address as `char *` and test its low byte by index,
+# reviewed once: (parameter, 68000 index, bytes of the word). The host keeps the low byte first.
+WORD_BYTE_INDEXES = {
+    'ov10_F_2FA0': ('p', 1, 2),              # cave cell word: the passage bits
+}
+
+
+def word_byte_indexes(text, parameter, index, size):
+    """`parameter[index]` of a big-endian word -> the same value bits on a little-endian host."""
+    out, count = re.subn(r'\b%s\[%d\]' % (parameter, index), '%s[%d]' % (parameter, size - 1 - index), text)
+    if not count:
+        raise ValueError('no %s[%d] left to translate' % (parameter, index))
+    return out, count
+
+
 AGGREGATE = re.compile(r'\b(?:struct|union)\s+(\w+)\s*\{')
 
 
@@ -598,34 +641,7 @@ def unit_override(text, override_dir, root=None):
     return candidate if candidate.is_file() else None
 
 
-# Extra work in hundredths of a PAL tick at specific loop delays. The preceding
-# buffer swap already costs one tick. See docs/sdl3-port.md, Work time.
-DELAY_WORK = {
-    'ov13_F_02BE': {1: 642},                 # office choice, 8.42 ticks per pass
-    'ov13_F_0190': {5: 260},                 # walk to the Money Bin
-    'ov12_F_0000': {20: 300, 10: 300, 5: 250},
-    'ov15_F_0000': {2: 536},                 # map
-    'ov15_F_0C12': {1: 233},                 # location details
-}
-
-
-def paced_delays(text, work):
-    """Charge only the measured literal Delay statements in one staged function."""
-    statement = re.compile(r'\bF_h00_86A8\s*\(\s*(\d+)L\s*\)\s*;')
-    code = code_only(text)
-    out, at, seen = [], 0, set()
-    for match in statement.finditer(code):
-        delay = int(match[1])
-        if delay in work:
-            out.extend((text[at:match.start()], 'PACED_DELAY(%d, %d);' % (delay, work[delay])))
-            seen.add(delay)
-            at = match.end()
-    if seen != set(work):
-        raise ValueError('missing measured Delay calls: %s' % sorted(set(work) - seen))
-    return ''.join(out) + text[at:]
-
-
-def generate(source, output, override_dir=None):
+def generate(source, output, override_dir=None, cpp=None):
     """Translate every C unit of the Amiga build's compile plan; list its assembly units
     (each needs a port version: a CODE-data table, a reconstructed-assembly module or a
     link-materialization file)."""
@@ -645,6 +661,7 @@ def generate(source, output, override_dir=None):
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import asm_port
+    import aztec_int
     asm_report = asm_port.generate(source, output, data_hunk)
     data_hunk += '__asm__(\n%s);\n' % ''.join('    ".globl %s\\n.set %s, _amiga_data_hunk+0x%X\\n"\n' % (l, l, at)
                                               for l, at in asm_report.pop('data_aliases'))
@@ -691,9 +708,20 @@ def generate(source, output, override_dir=None):
         if spins:
             report.setdefault('spin_waits', {})[name] = spins
         key = unit_key(text)
-        if not override and key in DELAY_WORK:
-            target_text = paced_delays(target_text, DELAY_WORK[key])
-            report.setdefault('paced_delays', {})[key] = DELAY_WORK[key]
+        if not override and key in FRAME_READS:
+            target_text, count = re.subn(*FRAME_READS[key], target_text)
+            if count != 1:
+                raise ValueError('reviewed frame read not found in ' + key)
+            report.setdefault('frame_reads', []).append(key)
+        if not override and key in WORD_BYTE_TAILS:
+            target_text = move_word_tail(target_text, *WORD_BYTE_TAILS[key])
+            report['byte_order'].setdefault('word_byte_tails', []).append(key)
+        if not override and key in WORD_BYTE_INDEXES:
+            target_text, count = word_byte_indexes(target_text, *WORD_BYTE_INDEXES[key])
+            report['byte_order'].setdefault('word_byte_indexes', {})[key] = count
+        if cpp and not override and not name.startswith('link_stub_'):
+            target_text, casts = aztec_int.sixteen_bit(target_text, cpp)
+            report['sixteen_bit_casts'] = report.get('sixteen_bit_casts', 0) + casts
         (output / name).write_text(target_text, encoding='latin-1', newline='\n')
         report['units'] += 1
     stub_cells += sorted(runtime.items(), key=lambda kv: kv[1])
@@ -734,8 +762,9 @@ def main(argv=None):
                     help='game_build.py output (compile-plan.json, guest_source/)')
     ap.add_argument('--output', type=Path, default=ROOT / 'build/port-gen')
     ap.add_argument('--override-dir', type=Path, default=ROOT / 'port/override')
+    ap.add_argument('--cpp', type=Path, help='gcc for the preprocessor: write 16-bit int arithmetic out as casts (tools/aztec_int.py)')
     args = ap.parse_args(argv)
-    report = generate(args.source, args.output, args.override_dir)
+    report = generate(args.source, args.output, args.override_dir, args.cpp)
     print('C units:', report['units'], 'overridden:', len(report['overridden']),
           'needing an override:', len(report['needs_override']), 'assembly units:', len(report['assembly']))
     for name, reasons in sorted(report['needs_override'].items()):

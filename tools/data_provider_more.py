@@ -9,7 +9,7 @@ from common import require,sha256
 from repo_paths import canonical_path
 from audio_sequence_data import payload
 
-ROUTES={'PALETTE_SLICE','PALETTE_COPY32','FRAME_COORDINATES','FFP_COORDINATES32','FFP_SPEED','LZW_MASKS4','INDEXED_WORD_SUFFIX','SCALAR_CELL','ABSOLUTE_SCALAR','LOCATION_OPTION_ROWS','CALLBACK_CYCLE_RECORDS','CALLBACK_CYCLE_WORDS'}
+ROUTES={'PALETTE_SLICE','PALETTE_COPY32','FRAME_COORDINATES','FFP_COORDINATES32','FFP_SPEED','LZW_MASKS4','INDEXED_WORD_SUFFIX','CAMERA_STOPS13','SCALAR_CELL','ABSOLUTE_SCALAR','LOCATION_OPTION_ROWS','CALLBACK_CYCLE_RECORDS','CALLBACK_CYCLE_WORDS'}
 WIDTHS={'char':1,'unsigned char':1,'short':2,'unsigned short':2,'int':2,'unsigned int':2,'long':4,'unsigned long':4,'float':4}
 
 def ffp(text):
@@ -53,6 +53,7 @@ def shape(f):
     elif route=='FFP_SPEED':require(o['start']==0xa7e and not dims and d['type']=='float','scalar speed')
     elif route=='LZW_MASKS4':require(o['start']==0x1e26 and dims==[4] and d['type']=='unsigned short','LZW9..12 bits')
     elif route=='INDEXED_WORD_SUFFIX':require(o['start']==0x131a and dims==[3] and d['type']=='int','explicit13..15 word cells only')
+    elif route=='CAMERA_STOPS13':require(o['start']==0x1300 and dims==[13] and d['type']=='int','jungle camera stops below the explicit13..15 cells')
     else:require(not dims and d['type']!='float','direct scalar access only')
     for v in vals:
         if d['type']=='float':ffp(v)
@@ -180,6 +181,15 @@ def typed_evidence(root,f,analysis,ledger,promotions):
         pr=a['ov11_F_2A3A'][1];ids=[b.get('identity') for b in pr['comparison']['relocation_proof'] if b.get('kind')=='A4_D16_SYMBOL']
         for i in (13,14,15):require(any(x and x.get('symbol')=='_G_h01_1300' and x.get('hunk')==1 and x.get('offset')==0x1300+2*i and x.get('addend')==2*i for x in ids),'indexed word lacks canonical named binding')
         details=dict(base=0x1300,indices=[13,14,15],element_width=2,capacity_claim=False)
+    elif route=='CAMERA_STOPS13':
+        # The table ends where index 13 begins: that cell has its own constant writer and another use.
+        require(set(a)=={'ov11_F_0558','ov11_F_2A3A'},'camera target reader and the writer that bounds the table')
+        c=a['ov11_F_0558'][0];fragments(c,'extern int G_h01_1300[16];','G_h01_8A3E += 8;','G_h01_8A3E -= 8;')
+        require(c.count('G_h01_8A4A = G_h01_1300[G_h01_94BE / 104 - 1];')==2 and c.count('G_h01_1300')==3,'both scroll directions read one camera stop per 104 pixels')
+        fragments(a['ov11_F_2A3A'][0],'G_h01_1300[13] = 50;')
+        binding(a['ov11_F_0558'],n,o['start'])
+        vals=d['initializer'];require(vals[0]==0 and all(x<y for x,y in zip(vals,vals[1:])) and all(v%8==0 for v in vals),'camera steps by eight reach every ascending stop exactly')
+        details=dict(base=0x1300,index_expression='player x / 104 - 1',indices=list(range(13)),element_width=2,capacity_claim=False)
     elif route=='ABSOLUTE_SCALAR':
         expected={0x96e:'int',0x970:'int',0x1e2e:'unsigned short',0x1f34:'int'}
         require(o['start'] in expected and d['type']==expected[o['start']] and len(a)==1,'closed absolute scalar identity/type')

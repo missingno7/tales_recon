@@ -43,6 +43,16 @@ verified Amiga build compiles) so the C stays Aztec C 3.6:
 * OS glue calls (`F_h00_8A46` = BltBitMap ...) bind to the platform functions of the same
   OS names; c.lib runtime members (`strcpy`, `sprintf` ...) bind to host libc or to
   `port/` equivalents where Aztec semantics differ (16-bit `int` in `printf` formats);
+* `int` arithmetic is written out in 16 bits (`tools/aztec_int.py`, with pycparser). The host
+  promotes `int16_t` and `uint16_t` to its own signed 32-bit int, so `r - 10` of an unsigned 1
+  is -9 there and 65527 on the 68000. Every width- or sign-sensitive result gets a cast to its
+  Aztec type; the rules are the pinned compiler's, probed in `tests/test_aztec_int.py`;
+* `float` is a Motorola FFP number, its 32 bits as the 68000 holds them. Operators become calls
+  of `port/ffp.c`, which gives the results of the ROM's `mathffp.library` bit for bit
+  (`tools/ffp_check.py` ran 6.4 million operations of both side by side);
+* a call without a declaration yields the low 16 bits, as Aztec takes D0.W;
+* a local `char` array has eight spare bytes on both sides. The game writes one byte past a line
+  buffer, which on the 68000 hits a zero byte or a hole of the frame;
 * typed CODE-data assembly (audio scores, envelopes, selectors) becomes C byte arrays with
   the same big-endian bytes and a relocation list for its pointers.
 
@@ -68,6 +78,11 @@ leave the game as data:
 | separate name inside a scalar | the LZW decoder stores a 16-bit code in `G_h01_A9C2` and reads `G_h01_A9C3`; `A7D8` = low word of the long `A7D6` (7 names) | `access_widths` + `interior_aliases`: every unit's extern declarations give each name's access width; a name inside a wider scalar is placed at the host position of its bits in `data_hunk.c` |
 | cast of a scalar's address | `((char *)&i)[1]`, `((int16_t *)&b)[0]` | `scalar_views` -> `BE_VIEW(T, x, k)` (`aztec.h`): `_Generic` flips the index only when `x` is an integer scalar wider than `T` |
 | structure naming one byte of a word | ov10 cave cells `{char pad; char bits;}` over an int; ov11 animation descriptors read byte +5 of the int `word4` | `WORD_BYTE_PAIRS` (reviewed list): the two byte members are swapped |
+| `char *` to a word, tested by index | `draw_cave_cell_scene` tests `p[1] & 1` of a cell word: no warning of the neighbouring pit | `WORD_BYTE_INDEXES`: the index moves to the host byte |
+| byte behind padding inside a word | `jg_draw_moving_object_segment` reads the vine's colour at +31, the low byte of the word at +30: black vines | `WORD_BYTE_TAILS`: the byte member moves before the padding's end |
+
+  The last two were missed by the audit and found on the routes of 2026-12-31. An override in
+  `port/override/` is not translated, so it has to apply these rules itself.
 
   Reviewed and left alone: byte arrays used only by address (`motion`, `prefix`, `pad18`
   passed to functions), record tables viewed through different structures with the same
@@ -154,6 +169,79 @@ not fire during frame steps; debugger stops do not change the emulation.) With `
 frame-stamped script) a run writes `port-replay.log`; with `--replay LOG` it is driven by a log,
 so one log drives the original, a build and the port.
 
+## Replay checkpoint 2026-12-31
+
+`python tools/route_check.py` replays every route of `evidence/trace` and compares it with the
+original. A route file holds the inputs, seeds and sound commands as the locked game wrote them
+in WinUAE. With the run's dumps in `build/trace` the state and the pictures are compared too;
+`--record` makes those dumps again.
+
+| Route | Poll frames | PAL frames of the original | Sound commands | States | Pictures | What happens |
+|---|---:|---:|---:|---:|---:|---|
+| `money-bin` | 1,082 | 5,995 | 23 | 43 | - | title, office, Money Bin |
+| `jungle` | 3,905 | 25,996 | 1,759 | 390 | - | flight to the Congo, idle there |
+| `caves` | 3,912 | 29,994 | 1,680 | 39 | - | flight to the Siberian caves, idle |
+| `photography` | 4,081 | 29,991 | 1,776 | 40 | - | flight, no photograph taken |
+| `mountains` | 4,127 | 29,998 | 1,687 | 41 | - | flight, idle on the mountain |
+| `first-journeys` | 1,115 | 30,208 | 727 | 223 | - | coin bonus, a cave and a photograph session won |
+| `contest-won` | 2,396 | 114,166 | 1,072 | 479 | - | hard: shares, transmitter and its failure, caves, both settlements, won, credits |
+| `contest-middle` | 4,649 | 107,101 | 3,772 | 929 | 464 | standard: shares, seven flights, caves, photographs, won 20,537 to 14,000 |
+| `contest-lost` | 4,721 | 83,698 | 2,100 | 944 | 472 | easy: crashes, race with the rival, lost games, contest lost, a new one begun |
+| `jungle-won` | 1,106 | 14,466 | 550 | 221 | 110 | the Congo crossed |
+| `jungle-won-short` | 1,055 | 14,736 | 358 | 211 | 105 | the Okeefadokie Swamp crossed |
+| `jungle-lost` | 662 | 13,950 | 321 | 132 | 66 | three falls, past the right end of the level |
+| `mountain-won` | 2,190 | 22,087 | 1,072 | 438 | - | the Valley of Gold climbed |
+| `mountain-lost` | 2,418 | 21,735 | 1,123 | 483 | 241 | three falls there |
+| `office-keys` | 336 | 3,326 | 8 | 67 | 33 | keyboard: sound switch, pause reopened by the held key |
+| `quit-by-keys` | 269 | 3,962 | 9 | 53 | 26 | keyboard: pause and back, Esc answered N, then Y, credits |
+| `random-play-1` | 3,283 | 48,675 | 2,163 | 656 | 328 | standard, random inputs: a cave, a mountain |
+| `random-play-2` | 3,456 | 40,469 | 2,069 | 691 | 345 | hard, random inputs: mountains |
+| `random-play-3` | 3,006 | 75,728 | 1,610 | 601 | 300 | easy, random inputs: mountain, cave, photographs |
+| `random-play-4` | 3,146 | 49,195 | 2,719 | 629 | 314 | hard, random inputs: jungles |
+| `random-play-5` | 3,216 | 44,144 | 2,372 | 643 | 321 | standard, random inputs: jungles |
+| all | 54,131 | 809,620 | 28,970 | 7,953 | 3,125 | |
+
+Every sound command came at the same poll frame. At every state no game value differs, and
+every picture is identical in all five planes and 32 colours.
+
+* **State** is the whole DATA hunk, 46,044 bytes. Typed values are compared by type, floats by
+  their FFP bits. Every other word must read the same under one byte order that holds for the
+  whole route. Before this date only the typed 8,139 bytes were compared, and the report did
+  not say so. Reported apart: what interrupts step once a frame (audio driver, colour cycle, tick),
+  addresses outside the DATA hunk, file handles, runtime cells, and 526 words of initial data
+  that are not recovered, so the port has zero there. They never change, and no route showed an
+  effect; the camera stops were found among them because a route did.
+* **Pictures** are the bitplanes and colours of the displayed bitmap at every tenth poll frame.
+  The port draws text with the reference machine's topaz for this (`tools/topaz_font.py`,
+  `--font`); without it the port draws SDL's font.
+* **Not compared:** heap objects other than the two bitmaps, the mixed sound, and the time
+  between two polls. The sprite of the mouse pointer and the border are not modelled.
+
+How far this reaches: the routes run 258 of the 288 translated functions and 8,477 of 9,621 basic
+blocks, 88 per cent (`tools/route_coverage.py`; the five older routes alone: 199 functions and
+50 per cent). A block no route runs is recovered code nobody has compared. What is left is the
+start and exit code, memory reports and error messages, disk changing, and rarer cases of the
+jungle's actors, the photographs and the mountains (`--missing` lists them).
+
+The routes were found by letting a program play the port (`tools/route_pilot.py`, `ducktales
+--control`), which runs a contest in ten seconds. The five random plays were chosen from 81 for
+the code they add. Its log then drove the original, and only the
+original's own log and dumps are the reference. WinUAE runs these with `--warp`: the same emulated
+run (30,000 frames byte-identical with and without) in a third of the time.
+
+What the new routes found in the port, each fixed at its cause:
+
+| Seen on the original | Cause in the port |
+|---|---|
+| another plane course, from the first random number on | 32-bit `int` promotion (above) |
+| the plane's speed off in the last bit | IEEE floats instead of FFP |
+| falling off the log in the jungle | an undeclared function's undefined upper register half |
+| no camera scroll in the jungle: the player walks out of the picture | the 26-byte table of camera stops at 1300 was missing from the recovered DATA; now `resident_data_1300` |
+| no warning beside a cave's pit, black vines | byte order (above) |
+| a hint missing from the guide's page | a line buffer written one byte too far |
+| the background's left edge in the jungle | `BltBitMap` clipped where the blitter runs into the next row |
+| a crash behind the end of the jungle | `ov11_F_4610` loads through a record that was never started |
+
 ## Verification: what is proven, and how to find the first divergence
 
 Measured 2026-10-18 with `evidence/trace/title-to-money-bin.json` (title, office, Money Bin,
@@ -207,36 +295,52 @@ in the original is the reference: its log is the input the other two must reprod
 
 ## Work time: loops paced by the A500's speed
 
-Some loops have no timer: a pass computes, draws, swaps the display buffer
-(`switch_display_buffer` -> `WaitBOVP`) and polls, so the game's speed there is the time the
-68000 and the blitter spend on a pass. The port spends none, and `WaitBOVP` returned after one
-frame: the plane flew five times too fast (user report 2026-10-19). Measured on the reference
-A500 (2026-10-19, `game_boot.py` records the frame of every `Delay`/`WaitBOVP` with the poll
-frame it follows; replay of a route title -> office -> map -> the Congo -> plane -> jungle):
+Most loops have no timer: a pass computes, draws, swaps the display buffer
+(`switch_display_buffer` -> `WaitBOVP`) and polls, so the game's speed is the time the 68000
+and the blitter spend drawing. The port draws in no time. It therefore counts what the game
+asks for - blits and their words, sprites, mask words, characters, clears, lines - and
+`port/work_time.c` charges the A500's time for it before the next wait. Poll frames do not
+change, so replays and checkpoints are unaffected.
 
-| Loop | A500 frames per buffer swap | Port before |
-|---|---|---|
-| plane flight (`plane_scene`) | 4.9 over 1,490 swaps (5: 1,091, 4: 274, 6: 124); takeoff/landing 4.4-5.0 | 1 |
-| jungle (`jg_run`) | 4.56 over 729 swaps (mostly 4 or 5) | 1 |
-| mountains (`run_grid_movement_minigame`) | 5.47 over 432 swaps (5-7) | 1 |
-| photography (`run_timed_event_minigame`) | 7.34 over 549 swaps (5-11, rising as the scene fills) | 1 |
-| caves (`run_cave_maze_minigame`) | 9.29 over 84 swaps (9-10; the party standing) | 1 |
-| map (`map_select_destination`) | 9.0 over 841 swaps, each pass with `Delay(1)` | 2 |
-| office, Money Bin, map animations | 8-9, of which the loop's own `Delay(5)` is 5 | 6 |
+The costs come from one fit (`tools/route_timing.py --fit`, 2026-12-31): the original's frame of
+every poll on eight routes against the port's counts, 12,301 passes without a delay or a file
+read, spread 0.4 frames. They replace seven measured scene averages and the hundredths added to
+`Delay` in the office, Money Bin and map, which were wrong as soon as a scene drew more or less
+than on the day it was measured:
 
-`port/work_time.c` charges the measured time: the linker wraps each paced scene function
-(`--wrap`), which sets the pace for the scene's duration, and `WaitBOVP` then returns where the
-A500's pass would have ended (fractions carried over, at least one frame). Poll frames are
-unchanged, so replays and checkpoints are unaffected. The four location games were measured on
-2026-10-19 over scripted routes (map up-right 12 polls: mountains, up 10: photography, up-right
-16: caves), each idle after the flight. Still fast: the map (9 frames per pass on the A500,
-2 here) and the office and Money Bin loops; the map's location-details screen (about 5) is in
-the same object as the map loop, so a link-time wrap cannot pace them apart - that needs a pace
-per loop. A pass containing the game's own `Delay` adds no work time here, so death and
-message sequences inside a paced game run slightly quick (mountains: 7% over a stretch with
-deaths). Measurement note: while another fleet's Codex workers ran on this host, text they
-typed reached WinUAE's debugger console and broke runs; `commands.json` shows it. A native game keeps these numbers as each scene's update
-rate.
+| What | A500 | Port with scene averages | Port with counted work |
+|---|---:|---:|---:|
+| mountains, a pass that scrolls a row | 79.9 | 27.4 | 78.2 |
+| jungle, a pass while the camera scrolls | 15.1 | 4.6 | 14.8 |
+| jungle, plain pass | 4.6 | 4.6 | 4.4 |
+| caves, plain pass | 9.3 | 9.3 | 9.1 |
+
+Whole routes, passes without a file read, port frames over original frames: 0.92 to 1.01. The
+routes that took no part in the fit (the four older flights, the five random plays, the second
+contest, the two keyboard routes) lie between 0.94 and 1.01, so the costs hold beyond the
+passes they were fitted to. The port is still a few per cent fast. What is missing is
+the computation of the 68000, which is not counted.
+
+**Channel 0 as a clock.** The game waits for sounds with `while (audio_channel_0_stream != 0)`.
+Measured from `play_sound` to the next thing the game does, on nine routes (2026-12-31): sound
+0x71 (the guide's page) 182 frames on the original, 183 once, and 182 in the port, 17 times;
+sound 0x21 (a change of scene) 243 in both, 35 times, once 244; the title's music ends 3,296
+frames after its start in both, to the frame before or after. When a file is read between the
+sound and the wait, the original waits less, because the sound plays on while it loads: sound 5
+in front of the map ends after 66 frames of loading and 20 of waiting there, after 86 of
+waiting in the port. So the driver and the emulated Paula keep the original's time, reloads
+included. One place turns this time into state: the
+idle title polls once a frame while the music plays, and the port enters that loop four
+frames early, because the computing in `expand_center_bitmap_to_screen` is not counted. An
+idle title therefore plays its opening four poll frames late. The next reseed, at the difficulty
+choice, ends the difference.
+
+**Not modelled: loading.** Passes that read a file take 2 to 4 times as long on the original
+(WinUAE with turbo floppy). The time belongs to the drive, no rule reads it, and the port keeps
+its fast loading.
+
+Measurement note: while other workers ran on this host, text they typed reached WinUAE's
+debugger console and broke runs; `commands.json` shows it.
 
 ## From compatibility port to native game
 

@@ -1,1 +1,1 @@
-int G_h01_12FE = 0;
+int jg_level_finished = 0;

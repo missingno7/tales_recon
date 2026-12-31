@@ -13,9 +13,9 @@ struct Obj14 {
 };
 extern struct Lookup G_h01_5E66[16];
 extern struct Obj14 G_h01_606C[16];
-extern char G_h01_5E58;
-extern int G_h01_5E52;
-extern int G_h01_5E42;
+extern char plane_races_rival;
+extern int plane_rival_segment;
+extern int plane_course_segments;
 extern int G_h01_5C68;
 extern int plane_reward_contact_pending;
 extern int plane_reward_already_collected;
@@ -32,11 +32,11 @@ extern int G_h01_2F12;
 extern int G_h01_2F14;
 extern int G_h01_2F16;
 extern long total_money;
-extern float G_h01_5E34;
-extern float G_h01_5E38;
+extern float plane_screen_x;
+extern float plane_screen_y;
 extern int G_h01_5E3C;
 extern int G_h01_5E3E;
-extern int G_h01_5E40;
+extern int plane_heading;
 extern int G_h01_5E44;
 extern int G_h01_5E46;
 extern int G_h01_5E48;
@@ -59,22 +59,22 @@ recovered()
     int y_a;
     int y_b;
 
-    if (G_h01_5E58 && G_h01_5E52 >= G_h01_5E42 && G_h01_5C68 > 288)
+    if (plane_races_rival && plane_rival_segment >= plane_course_segments && G_h01_5C68 > 288)
         return 2;
     if (plane_contact_suppression_segment != plane_current_segment)
         plane_contact_suppression_segment = 0;
-    x0 = (int)(G_h01_5E34 + 16);
-    y0 = (int)(G_h01_5E38 + 16);
+    x0 = (int)(plane_screen_x + 16);
+    y0 = (int)(plane_screen_y + 16);
     k = plane_current_segment;
     if (G_h01_5E66[k].index == -1)
         return 0;
     p = (struct Obj14 *)&G_h01_606C[G_h01_5E66[k].index];
     while (p->id == k) {
         if (plane_reward_contact_pending != 0) {
-            if (G_h01_5E40 < 4 || G_h01_5E40 > 12)
-                G_h01_5E40 = 0;
+            if (plane_heading < 4 || plane_heading > 12)
+                plane_heading = 0;
             else
-                G_h01_5E40 = 8;
+                plane_heading = 8;
             if (plane_reward_already_collected == 0) {
                 plane_reward_contact_pending = 0;
                 play_sound(57);
@@ -178,8 +178,8 @@ recovered()
         switch (p->b12) {
         case 0x2a:
         case 0x2b:
-            G_h01_5E38 = 136.0;
-            G_h01_5E40 = (F_h00_463E() & 1) ? 8 : 0;
+            plane_screen_y = 136.0;
+            plane_heading = (F_h00_463E() & 1) ? 8 : 0;
             G_h01_0A90 = 1;
             plane_contact_suppression_segment = k;
             plane_contact_suppression_kind = p->b12;
@@ -205,45 +205,45 @@ recovered()
             plane_collision_recovery_pending = 1;
             break;
         case 0x1b:
-            G_h01_5E34 = 288.0;
+            plane_screen_x = 288.0;
             return 1;
         case 0x21:
         case 0x22:
         case 0x28:
         case 0x29:
             plane_play_heading_spin_effect();
-            if (G_h01_5E40 > 8 && G_h01_5E40 < 16)
+            if (plane_heading > 8 && plane_heading < 16)
                 plane_speed = 1.0;
             G_h01_0A90 = 1;
             plane_contact_suppression_segment = k;
             plane_contact_suppression_kind = p->b12;
             return 0;
         case 0x1c:
-            G_h01_5E40 = (G_h01_5E40 + 8) & 15;
+            plane_heading = (plane_heading + 8) & 15;
             play_sound(53);
             return 0;
         case 0x23:
         case 0x24:
-            G_h01_5E40 = (G_h01_5E40 + 8) & 15;
+            plane_heading = (plane_heading + 8) & 15;
             play_sound(50);
             return 0;
         case 0x31:
             if (G_h01_2F14 > x_a && G_h01_2F16 < x_b) {
                 if (G_h01_2F10 < y_a) {
-                    if (G_h01_5E40 > 8)
-                        G_h01_5E40 = 16 - G_h01_5E40;
-                    else if (G_h01_5E40 == 0)
-                        G_h01_5E40 = 2;
-                    else if (G_h01_5E40 == 8)
-                        G_h01_5E40 = 6;
+                    if (plane_heading > 8)
+                        plane_heading = 16 - plane_heading;
+                    else if (plane_heading == 0)
+                        plane_heading = 2;
+                    else if (plane_heading == 8)
+                        plane_heading = 6;
                 } else {
-                    if (G_h01_5E40 < 4 || G_h01_5E40 > 12)
-                        G_h01_5E40 = 0;
+                    if (plane_heading < 4 || plane_heading > 12)
+                        plane_heading = 0;
                     else
-                        G_h01_5E40 = 8;
+                        plane_heading = 8;
                 }
             } else {
-                G_h01_5E40 = (G_h01_5E40 + 8) & 15;
+                plane_heading = (plane_heading + 8) & 15;
             }
             G_h01_0A90 = 1;
             play_sound(50);
@@ -252,14 +252,14 @@ recovered()
             play_sound(66);
             break;
         }
-        G_h01_5E40 = F_h00_463E() & 15;
+        plane_heading = F_h00_463E() & 15;
         plane_contact_suppression_segment = k;
         plane_contact_suppression_kind = p->b12;
         G_h01_0A90 = 1;
-        if (G_h01_5E40 > 8 && G_h01_5E40 < 16)
+        if (plane_heading > 8 && plane_heading < 16)
             plane_speed = 1.0;
-        if (G_h01_5E38 >= 144)
-            G_h01_5E40 = 0;
+        if (plane_screen_y >= 144)
+            plane_heading = 0;
         }
         p++;
     }

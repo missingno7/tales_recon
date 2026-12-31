@@ -1,4 +1,4 @@
-extern int G_h01_5E40;
+extern int plane_heading;
 extern char G_h01_5E41;
 extern char G_h01_5482;
 extern int G_h01_544E;
@@ -14,8 +14,8 @@ recovered()
     int cur;
     int flag;
 
-    saved = G_h01_5E40;
-    cur = G_h01_5E40;
+    saved = plane_heading;
+    cur = plane_heading;
     flag = 1;
     play_sound(46);
     for (i = 0; i < 6 || flag; i++) {
@@ -26,14 +26,14 @@ recovered()
             if (i >= 6)
                 i = 0;
         }
-        G_h01_5E40 += 2;
-        if (G_h01_5E40 > 15)
-            G_h01_5E40 = 0;
+        plane_heading += 2;
+        if (plane_heading > 15)
+            plane_heading = 0;
         G_h01_5482 = G_h01_5E41;
         plane_draw_scrolling_frame(&G_h01_544E);
         switch_display_buffer();
     }
     if (cur == 4)
         cur = 5;
-    G_h01_5E40 = cur;
+    plane_heading = cur;
 }

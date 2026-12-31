@@ -35,11 +35,14 @@ ducktales.exe = game + emulated Amiga (port/*.c) + SDL3
 | `asm_ports.c` | kprintf (the one assembly routine with a hand-written port version) |
 | `override/*.c` | port versions of the few game functions the port cannot run as recovered: the Aztec startup and exit (inline assembly), the blitter plane union, two little-endian file-field readers. Hardware register reads are translated (`port_gen.py hardware_reads`), not overridden |
 | `include/aztec.h` | the Aztec C data model for the generated game code |
+| `ffp.c` | the 68000's `float`: Motorola FFP with the results of the ROM's mathffp.library (`tools/ffp_check.py`) |
+| `work_time.c` | the time the A500 spends on drawing, charged from counts of the drawing |
 
 ## Build
 
 MinGW-w64 **i686** gcc and CMake (`C:/msys64/mingw32`), SDL3 3.4.16 MinGW package
-(`SDL3_ROOT` in `CMakeLists.txt`). The Amiga build must have been staged first:
+(`SDL3_ROOT` in `CMakeLists.txt`), and a Python with `pycparser` for the
+generator (`tools/aztec_int.py` writes Aztec's 16-bit arithmetic out). The Amiga build must have been staged first:
 
 ```
 python tools/game_build.py --build
@@ -54,6 +57,7 @@ Put `ducktales.exe` and `SDL3.dll` next to the two original disk images (`*.adf`
 ```
 ducktales.exe [--data DIR] [--log] [--wav FILE] [--headless] [--strict] [--ticks N]
               [--record FILE] [--replay FILE] [--dump DIR:FROM:EVERY] [--shot FILE.bmp:TICK ...]
+              [--pictures N] [--font FILE] [--timing FILE] [--control]
 ```
 
 Arrow keys move the joystick; Space, Ctrl or Enter is fire; the other keys reach the
@@ -67,16 +71,20 @@ frames (the steps of the game's input reading); `--replay FILE` plays such a log
 `tools/game_boot.py` recorded from the original in WinUAE. `--headless` runs without window,
 sound device or real-time pacing, `--ticks N` ends after N frames, `--dump DIR:FROM:EVERY`
 dumps the DATA/BSS hunk at poll frames for `tools/game_compare.py --port`, `--shot
-FILE.bmp:TICK` saves the picture at a tick. A guest memory access outside the game's memory
+FILE.bmp:TICK` saves the picture at a tick. `--pictures N` adds the shown bitplanes and colours
+at every Nth poll frame to the dumps, `--font FILE` draws text with glyphs taken from the
+reference ROM (`tools/topaz_font.py`; ignored folder only), `--timing FILE` writes the tick of
+every poll, wait and sound with the drawing counted so far, `--control` lets a program play over
+stdin and stdout (`tools/route_pilot.py`). A guest memory access outside the game's memory
 is a fault: logged, exit status 3, and `--strict` stops the run at the first. A host crash
 is logged (`CRASH:` with the tick and poll frame) and ends the `--record` log with a `crash`
 line; the log is written unbuffered, so it survives.
 
 ## Status
 
-Plays the title (with its music) and the office scenes with the original graphics,
-sprites, palette, text and sound; record and replay are exact (2026-10-18). 2026-10-19: a
-replayed route through the map, the plane, the Siberian caves and the Congo jungle runs, and
-the plane and all four location games (jungle, mountains, photography, caves) run at the
-A500's speed (work_time.c); Esc quits through the original's credits. Pending: the A500 speed
-of the map, office and Money Bin loops.
+Plays the whole contest: title, office, investments, map, flight, the four location games, the
+Money Bin, bank settlement, rival, both endings and the credits. The recorded routes agree with
+the original in every sound command, game value and compared picture
+([checkpoint](../docs/sdl3-port.md#replay-checkpoint-2026-12-31)); check a build with
+`python tools/route_check.py`. Speed follows the A500 to a few per cent, loading is faster.
+Open: the mixed sound has not been compared with the original's.

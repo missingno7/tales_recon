@@ -9,8 +9,8 @@ struct Source {
     int y;
 };
 
-extern int G_h01_94BE;
-extern int G_h01_94C0;
+extern int jg_player_x;
+extern int jg_player_y;
 extern struct Destination *G_h01_94DA;
 extern int G_h01_94DE;
 extern int G_h01_94E0;
@@ -26,8 +26,8 @@ recovered()
         if (G_h01_94DE < G_h01_94E0)
             if (G_h01_94E8 != 0) {
                 G_h01_94E8++;
-                G_h01_94BE += G_h01_94E8->x;
-                G_h01_94C0 += G_h01_94E8->y;
+                jg_player_x += G_h01_94E8->x;
+                jg_player_y += G_h01_94E8->y;
                 G_h01_94DA = G_h01_94E8->destination;
                 G_h01_94DA->value = G_h01_94E8->value;
                 G_h01_94E4 = G_h01_94E8->delay;

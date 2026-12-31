@@ -29,7 +29,7 @@ struct TableCell {
 
 extern struct Record jg_actor_records[1];
 extern int G_h01_7A92;
-extern int G_h01_8A3E;
+extern int jg_camera_x;
 extern struct TableCell G_h01_8A68[1];
 extern int G_h01_A14E;
 extern int jg_start_animation_sequence();
@@ -50,7 +50,7 @@ int index;
         goto state_update;
     if (record->field48 != 0)
         goto state_update;
-    if (record->field50 > G_h01_8A3E - 16)
+    if (record->field50 > jg_camera_x - 16)
         goto upper;
 
     record->field44 = 13;
@@ -61,7 +61,7 @@ int index;
     goto position_join;
 
 upper:
-    if (record->field50 < G_h01_8A3E + 320)
+    if (record->field50 < jg_camera_x + 320)
         goto adjust;
     record->field46 = 0;
     goto position_join;

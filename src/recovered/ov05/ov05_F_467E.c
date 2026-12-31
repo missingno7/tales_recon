@@ -5,7 +5,7 @@ struct Record { char pad[4]; int value; char pad2[8]; };
 struct Pos { int x; int y; };
 struct Ent { int x; int y; char rest[50]; };
 extern char difficulty_level;
-extern int G_h01_5E42;
+extern int plane_course_segments;
 extern int G_h01_5E64[1][2];
 extern struct Lookup G_h01_5E66[16];
 extern struct Record G_h01_606C[16];
@@ -333,10 +333,10 @@ int n;
         total += count;
     }
 
-    if (G_h01_5E66[G_h01_5E42].index == -1)
-        G_h01_5E66[G_h01_5E42].index = total;
-    plane_append_object_record(G_h01_5E42, 0xb0 - G_h01_5504 - 8, 0x1b, 0, G_h01_5502 << sh, G_h01_5504,
+    if (G_h01_5E66[plane_course_segments].index == -1)
+        G_h01_5E66[plane_course_segments].index = total;
+    plane_append_object_record(plane_course_segments, 0xb0 - G_h01_5504 - 8, 0x1b, 0, G_h01_5502 << sh, G_h01_5504,
                rp++, &count);
-    plane_append_object_record(G_h01_5E42, 0xb0 - G_h01_5D46 - 0x24, 0x3a, 0xffff, G_h01_5D44 << sh,
+    plane_append_object_record(plane_course_segments, 0xb0 - G_h01_5D46 - 0x24, 0x3a, 0xffff, G_h01_5D44 << sh,
                G_h01_5D46, rp++, &count);
 }

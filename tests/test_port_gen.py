@@ -3,6 +3,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 SOURCE = Path(__file__).resolve().parents[1] / 'tools' / 'port_gen.py'
 spec = importlib.util.spec_from_file_location('port_gen_under_test', SOURCE)
 port_gen = importlib.util.module_from_spec(spec)
@@ -102,6 +104,20 @@ def test_reviewed_byte_of_a_word_is_swapped_into_the_host_low_byte():
     assert 'struct Other { char pad; char bits; };' in out
 
 
+def test_reviewed_byte_behind_padding_moves_to_the_host_low_byte():
+    text = 'struct Record {\n    int16_t y2;\n    char pad1[9];\n    char state;\n    char pad2[2];\n};\n'
+    out = port_gen.move_word_tail(text, 'Record', 'pad1', 'state', 'why')
+    assert 'char pad1[8];\n    char state; char state_high; /* big-endian word: why */\n    char pad2[2];' in out
+
+
+def test_reviewed_index_of_a_words_low_byte_moves_to_the_host_position():
+    text = 'if (*((uint16_t *)(p + 2)) & 0x40 && (p[1] & 2)) f(p[10]);'
+    out, count = port_gen.word_byte_indexes(text, 'p', 1, 2)
+    assert out == 'if (*((uint16_t *)(p + 2)) & 0x40 && (p[0] & 2)) f(p[10]);' and count == 1
+    with pytest.raises(ValueError):
+        port_gen.word_byte_indexes('q[1]', 'p', 1, 2)
+
+
 def test_names_inside_wider_scalars_move_to_the_host_position_of_their_bits():
     units = ['extern int16_t G_h01_A9C2;\nf() { G_h01_A9C2 = g(); }\n',
              'extern unsigned char G_h01_A9C3;\nextern int32_t G_h01_A7D6;\nextern int16_t G_h01_A7D8;\n'
@@ -167,13 +183,3 @@ def test_staged_view_is_scoped_to_its_source_and_requires_one_code_use():
         fix(prefix + other, rules)
     with pytest.raises(ValueError, match='review word view'):
         fix(prefix + 'obj->bytes[7] + obj->bytes[7];', rules)
-
-
-def test_pacing_charges_only_the_measured_delay_argument():
-    import pytest
-    prefix = ('extern int16_t F_h00_86A8(); /* F_h00_86A8(1L); */\n'
-              'puts("F_h00_86A8(1L);"); F_h00_86A8(5L); F_h00_86A8(t);\n')
-    text = prefix + 'if (running) F_h00_86A8(1L);'
-    assert port_gen.paced_delays(text, {1: 230}) == prefix + 'if (running) PACED_DELAY(1, 230);'
-    with pytest.raises(ValueError, match='missing measured Delay'):
-        port_gen.paced_delays(prefix, {1: 230})

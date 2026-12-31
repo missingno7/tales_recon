@@ -1,7 +1,7 @@
 struct InitRecord { char prefix[0x2c]; int value2c; int value2e; int value30; int value32; };
 extern struct InitRecord jg_platform_records[1];
-extern int G_h01_94B4;
-extern int G_h01_94D6;
+extern int jg_player_on_platform;
+extern int jg_ridden_platform_index;
 extern int G_h01_37EE;
 extern int G_h01_37F0;
 extern int jg_set_platform_render_state();
@@ -14,8 +14,8 @@ int index;
 
     record=&jg_platform_records[index];
     record->value30=1;
-    G_h01_94B4=0;
-    G_h01_94D6=0;
+    jg_player_on_platform=0;
+    jg_ridden_platform_index=0;
     G_h01_37F0=0;
     G_h01_37EE=0;
     jg_set_platform_render_state(index,3);

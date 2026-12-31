@@ -173,8 +173,9 @@ def alias_view_expression(view, base_symbol, addend, dimensions=()):
     dimensions=tuple(int(n) for n in dimensions)
     base_name=base_symbol[1:] if base_symbol.startswith('_') else base_symbol
     if dimensions:
-        pointer_type=base+' *' if len(dimensions)==1 else base+' (*)'+''.join('[%d]'%n for n in dimensions[1:])
-        expression='(('+pointer_type+')((char *)&'+base_name+' + '+str(addend)+'))'
+        # an array lvalue: the source indexes it, takes its address and passes it, all unchanged
+        pointer_type=base+' (*)'+''.join('[%d]'%n for n in dimensions)
+        expression='(*('+pointer_type+')((char *)&'+base_name+' + '+str(addend)+'))'
     else:
         expression='(*('+base+' *)((char *)&'+base_name+' + '+str(addend)+'))'
     return expression,dimensions
@@ -985,7 +986,6 @@ def main():
     node_objects = collections.defaultdict(list)
     source_manifest = []
     source_view_alias_records = []
-    source_view_array_address_adjustments = []
     staging_identifier_renames = []
     macro_unhandled = []
     # Define only the inventory-selected objects. Joined members are materialized as one TU.
@@ -1106,7 +1106,8 @@ def main():
                     return re.compile(r'(?:extern[ \t]+)?(?P<type>[A-Za-z_]\w*(?:[ \t]+[A-Za-z_]\w*)*(?:[ \t]*\*)*)[ \t]+'
                                       + re.escape(name) + r'(?P<dims>(?:[ \t]*\[[ \t]*\d+[ \t]*\])*)[ \t]*;')
                 ap = decl_pattern(alias_name)
-                alias_decls = list(ap.finditer(text))
+                # The view is the unit's own declaration, or the one the preamble supplies above.
+                alias_decls = list(ap.finditer(text)) or list(ap.finditer(preamble))
                 if not alias_decls:
                     raise SystemExit('C interior alias has no TU-local declaration/view: ' + obj['object'] + ' ' + alias_symbol)
                 views = {(m.group('type').strip(), tuple(re.findall(r'\[\s*(\d+)\s*\]', m.group('dims')))) for m in alias_decls}
@@ -1114,20 +1115,13 @@ def main():
                     raise SystemExit('C interior alias has conflicting TU-local views: ' + obj['object'] + ' ' + alias_symbol + ' ' + repr(views))
                 view_type, dimensions = next(iter(views))
                 expression, dimensions = alias_view_expression(view_type, base_symbol, addend, dimensions)
-                text = ap.sub('', text)
+                text, preamble = ap.sub('', text), ap.sub('', preamble)
                 base_name = base_symbol.lstrip('_')
                 bp = decl_pattern(base_name)
                 base_already_declared = bool(bp.search(preamble + text))
                 if not base_already_declared and not re.search(r'(?m)^\s*#\s*define\s+' + re.escape(base_name) + r'\b', preamble + text):
                     alias_base_declarations.append('extern char %s;\n' % base_name)
                 alias_macro_lines.append('#define %s %s\n' % (alias_name, expression))
-                if dimensions:
-                    address_pattern = re.compile(r'(\(\s*char\s*\*\s*\)\s*)&\s*' + re.escape(alias_name) + r'\b')
-                    text, address_replacements = address_pattern.subn(lambda m: m.group(1) + alias_name, text)
-                    if address_replacements:
-                        source_view_array_address_adjustments.append(dict(object=obj['object'], source=rows[0]['source'],
-                            alias_symbol=alias_symbol, replacements=address_replacements,
-                            rewrite='(char *)&ARRAY_VIEW to (char *)ARRAY_VIEW because the source view macro is a pointer expression'))
                 source_view_alias_records.append(dict(object=obj['object'], source=rows[0]['source'],
                     alias_symbol=alias_symbol, base_symbol=base_symbol, addend=addend, view_type=view_type,
                     array_dimensions=[int(x) for x in dimensions], declaration_removed=len(alias_decls),
@@ -1531,7 +1525,6 @@ def main():
         accepted_asm_providers=[dict(key=key,source=row['source'],definitions=row['definitions'],object=accepted_asm_names.get(key),proof=row.get('proof'),proof_category=row.get('proof_category')) for key,row in accepted_asm_rows.items()],
         accepted_asm_symbol_remaps=accepted_asm_symbol_remaps,
         source_view_aliases=source_view_alias_records,
-        source_view_array_address_adjustments=source_view_array_address_adjustments,
         aliases_retained_for_asm=sorted(assembler_alias_references),
         staging_identifier_renames=staging_identifier_renames,
         measured_reservations=measured_reservations,
@@ -1542,7 +1535,7 @@ def main():
     write_json(STAGE/'compile-plan.json',compile_entries)
     print('HEAD',head,'inventory base',inv.get('base_head'),'ledger sha256',ledger_hash)
     print('Production:',len(obj_rows),'source-level TUs from',selected_inventory_source_record_count,'selected inventory source records (',len(overlap_provider_paths),'provider duplicates excluded; accepted extra ASM',len(accepted_asm_rows),') +',len(data_manifest),'current DATA provider objects')
-    print('C interior aliases remapped to source views:',len(source_view_alias_records),'across',len({x['object'] for x in source_view_alias_records}),'objects; array address adjustments',sum(x['replacements'] for x in source_view_array_address_adjustments),'; retained ASM EQU aliases',len(assembler_alias_references))
+    print('C interior aliases remapped to source views:',len(source_view_alias_records),'across',len({x['object'] for x in source_view_alias_records}),'objects; retained ASM EQU aliases',len(assembler_alias_references))
     print('LINK_ONLY_STUBS:',collections.Counter(x['cause'] for x in stub_objects),'typed storage symbols',len(stub_items),'deferred untyped',len(deferred),'functions',len(function_rows),'measured reservations',len(measured_reservations))
     print('LINK_MATERIALIZATION data aliases:',len(emitted_data_aliases),'(source-view interiors',len(interior_aliases),', storage-plan aliases',len(storage_plan_aliases),') link inputs',len(link_lines))
     proof_counts = collections.Counter(x.get('proof_category') for x in source_manifest)

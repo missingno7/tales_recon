@@ -10,7 +10,7 @@ extern int fade_palette_to_black();
 extern int BltBitMap();
 extern int switch_display_buffer();
 extern int fade_palette_to_target();
-extern int F_h04_18A6();
+extern int show_credit_lines();
 extern int wait_for_fire_input();
 extern int free_scene_sample_set();
 
@@ -28,7 +28,7 @@ recovered()
     fade_palette_to_target(G_h01_1826);
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap,
         0L, 0L, 320L, 200L, 192L, 255L, 0L);
-    F_h04_18A6();
+    show_credit_lines();
     LoadIT(0, archive_image_bitmap);
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap,
         0L, 0L, 320L, 200L, 192L, 255L, 0L);

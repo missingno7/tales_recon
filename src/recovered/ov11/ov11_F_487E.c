@@ -5,8 +5,8 @@ extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern long jg_scrolling_bitmap;
 extern int G_h01_8A6E[1];
-extern int G_h01_8A3E;
-extern int G_h01_94AE;
+extern int jg_camera_x;
+extern int jg_player_state;
 extern int G_h01_A45E;
 
 recovered(x,y,width,height)
@@ -31,13 +31,13 @@ int x,y,width,height;
     last=x/104;
     column=(x+320)/104;
     for (;last<=column;last++) {
-        if (*((int *)((char *)G_h01_8A6E+((long)last*14))) && G_h01_94AE!=45)
+        if (*((int *)((char *)G_h01_8A6E+((long)last*14))) && jg_player_state!=45)
             jg_advance_hazard_motion(*((int *)((char *)G_h01_8A6E+((long)last*14))));
     }
     if (height) {
         BltBitMap((long)active_screen_bitmap,(long)y,(long)0,
             (long)archive_image_bitmap,(long)y,(long)0,(long)width,
             (long)200,(long)192,(long)255,(long)0);
-        G_h01_A45E=G_h01_8A3E;
+        G_h01_A45E=jg_camera_x;
     }
 }

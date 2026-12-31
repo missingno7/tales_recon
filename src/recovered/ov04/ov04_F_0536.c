@@ -16,7 +16,7 @@ extern int request_disk();
 extern long Open();
 extern int arc_read_index();
 extern long LoadIT();
-extern long F_h00_0976();
+extern long copy_text_line();
 extern int sscanf();
 extern int F_h00_463E();
 extern int free_text_block();
@@ -54,9 +54,9 @@ recovered()
         name = item->text;
         id = item->length;
         item->text[item->length - 1] = 0;
-        name = (char *)F_h00_0976(name,
+        name = (char *)copy_text_line(name,
             (char *)&investment_company_table + (long)i * 46L);
-        name = (char *)F_h00_0976(name, buffer);
+        name = (char *)copy_text_line(name, buffer);
         sscanf(buffer, "%d %d",
             (int *)((char *)&investment_market_state + (long)i * 46L),
             (int *)((char *)&G_h01_4D88 + (long)i * 46L));
@@ -81,7 +81,7 @@ recovered()
         id = item->length;
         j = 0;
         do {
-            name = (char *)F_h00_0976(name, buffer);
+            name = (char *)copy_text_line(name, buffer);
             sscanf(buffer, "%d", &value);
             *((char *)&market_price_history + (long)i * 31L + j) = ((char *)&value)[1];
             ++j;

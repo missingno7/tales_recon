@@ -182,7 +182,7 @@ extern char G_h01_05D6[1];
 extern long audio_channel_0_stream;
 extern long palette_cycle_callback_index;
 extern char palette_cycle_countdown_step;
-extern long F_h00_0976();
+extern long copy_text_line();
 extern int request_disk();
 extern int wait_for_fire_input();
 extern int arc_read_index();
@@ -270,7 +270,7 @@ int arg;
     bitmap = LoadIT(arg, 0L);
     text = *(char **)(bitmap + 2);
     for (i = 0; i < 64; i += 8) {
-        text = (char *)F_h00_0976(text, line);
+        text = (char *)copy_text_line(text, line);
         sscanf(line, "%d %d %d %d %d %d %d %d",
                    &cave_cell_words[i], &cave_cell_words[i + 1], &cave_cell_words[i + 2], &cave_cell_words[i + 3],
                    &cave_cell_words[i + 4], &cave_cell_words[i + 5], &cave_cell_words[i + 6], &cave_cell_words[i + 7]);

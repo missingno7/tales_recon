@@ -11,7 +11,7 @@ struct GridRecord {
 };
 
 extern int G_h01_37F2;
-extern int G_h01_8A3E;
+extern int jg_camera_x;
 extern int G_h01_8A3C;
 extern int jg_grid_tile_indices[41][4];
 extern int jg_platform_records[1];
@@ -43,7 +43,7 @@ recovered()
             }
         }
     }
-    base=(G_h01_8A3E-12)/53;
+    base=(jg_camera_x-12)/53;
     base=(base<0)?0:base;
     for (row=6;row>=0;row--) {
         for (column=2;column>=0;column--) {
@@ -52,7 +52,7 @@ recovered()
                 object=(struct GridRecord *)((char *)jg_platform_records+((long)tile*52));
                 if (G_h01_8A3C) jg_set_platform_record_state(tile,2);
                 if (object->duration>0 && !object->code) {
-                    G_h01_9F5E[0]=object->vertical-G_h01_8A3E;
+                    G_h01_9F5E[0]=object->vertical-jg_camera_x;
                     G_h01_9F5E[1]=object->horizontal;
                     *((char *)G_h01_9F5E+0x34)=object->prefix[7];
                     draw_masked_sprite(G_h01_9F5E);
@@ -63,7 +63,7 @@ recovered()
         }
     }
     for (row=6;row>=0;row--) {
-        vertical=(row+base)*53-G_h01_8A3E;
+        vertical=(row+base)*53-jg_camera_x;
         for (column=2;column>=0;column--) {
             tile=jg_grid_tile_indices[base+row][column];
             if (tile) {

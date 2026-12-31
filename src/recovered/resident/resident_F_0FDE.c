@@ -1,7 +1,7 @@
 /* Structured candidate for resident_F_0FDE: name-independent control flow,
    mechanical callee and global names, no original code bytes. */
 extern int strcpy();
-extern int F_h00_3008();
+extern int is_volume_mounted();
 extern int AllocPlane();
 extern int fade_palette_to_black();
 extern int switch_display_buffer();
@@ -38,7 +38,7 @@ int a;
         strcpy(buf, "DT1");
     else
         strcpy(buf, "DT2");
-    if (F_h00_3008(buf) == 0) {
+    if (is_volume_mounted(buf) == 0) {
         palette_cycle_countdown_step = 0;
         palette_cycle_callback_index = 0;
         G_h01_A7A4 = 16;
@@ -73,7 +73,7 @@ int a;
         switch_display_buffer();
         Delay(25L);
         clear_input_direction_and_fire_state();
-        while (F_h00_3008(buf) == 0)
+        while (is_volume_mounted(buf) == 0)
             Delay(20L);
         switch_display_buffer();
         BltBitMap(&G_h01_A7A4, 0L, 0L, active_screen_bitmap, 100L, 80L, 120L, 24L, 192L, 255L, 0L);

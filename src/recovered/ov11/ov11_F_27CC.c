@@ -10,9 +10,9 @@ extern char game_day;
 extern long total_money;
 extern char *G_h01_5370;
 extern int G_h01_8A3C;
-extern int G_h01_94AE;
-extern int G_h01_94AC;
-extern int G_h01_94C0;
+extern int jg_player_state;
+extern int jg_attempt_number;
+extern int jg_player_y;
 extern long G_h01_9F92;
 extern long G_h01_9F96;
 extern long G_h01_9F9A;
@@ -34,8 +34,8 @@ void recovered()
     bottom = 0xb0;
     redraw = 0;
     saved = *G_h01_5370;
-    if (G_h01_94AE == 6 ||
-        integer_within_inclusive_range(bottom, G_h01_94C0 + 0x20, 0xb0))
+    if (jg_player_state == 6 ||
+        integer_within_inclusive_range(bottom, jg_player_y + 0x20, 0xb0))
         redraw = 1;
 
     if (redraw || G_h01_8A3C) {
@@ -59,7 +59,7 @@ void recovered()
         ((struct DrawRecord *)G_h01_9F92)->x = 0xd8;
         ((struct DrawRecord *)G_h01_9F92)->y = 0xba;
         i = 0;
-        for (; i <= 3 - G_h01_94AC; ++i) {
+        for (; i <= 3 - jg_attempt_number; ++i) {
             draw_masked_sprite(G_h01_9F92);
             ((struct DrawRecord *)G_h01_9F92)->pen--;
             ((struct DrawRecord *)G_h01_9F92)->x += 0x20;

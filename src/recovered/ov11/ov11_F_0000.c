@@ -1,7 +1,7 @@
 /* Plain structured transcription of ov11_F_0000 (worker haiku-fn-ov11_F_0000). */
 struct Record { int ignored; int value1; int value2; int value3; int value4; int value5; int value6; };
 
-extern int G_h01_12FE;
+extern int jg_level_finished;
 extern long palette_cycle_callback_index;
 extern char palette_cycle_countdown_step;
 extern long screen_rast_port;
@@ -11,16 +11,16 @@ extern char *palette_fade_target;
 extern long arc_file;
 extern int G_h01_7A94;
 extern int G_h01_8A3C;
-extern int G_h01_8A3E;
-extern int G_h01_8A42;
+extern int jg_camera_x;
+extern int jg_camera_is_scrolling;
 extern struct Record jg_entity_row_dispatch_records[1];
 extern int jg_grid_tile_indices[41][4];
 extern short jg_tile_reward_available_flags[1];
-extern int G_h01_94AC;
-extern int G_h01_94AE;
+extern int jg_attempt_number;
+extern int jg_player_state;
 extern int G_h01_94B8;
-extern int G_h01_94BA;
-extern int G_h01_94BC;
+extern int jg_player_column;
+extern int jg_player_row;
 extern int G_h01_94E6;
 extern long jg_saved_arc_file;
 extern char jungle_scene_palette[1];
@@ -58,14 +58,14 @@ int arg;
     jg_initialize_p_section_objects();
     jg_initialize_moving_objects();
     jg_initialize_events();
-    F_h11_21F8();
+    jg_initialize_approaching_object();
     jg_initialize_hazards();
     jg_initialize_end_triggers();
     jg_begin_attempt(1);
     palette_cycle_callback_index = 0;
     palette_cycle_countdown_step = 0;
     fade_palette_to_black();
-    G_h01_12FE = 0;
+    jg_level_finished = 0;
     SetRast(screen_rast_port, 0L);
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 0x140L, 0xC8L, 0xC0L, 0xFFL, 0L);
     jg_initialize_platform_map(1);
@@ -73,23 +73,23 @@ int arg;
     request_disk(2);
     load_scene_sample_set(8);
     play_sound(0x5C);
-    jg_tile_reward_available_flags[jg_grid_tile_indices[G_h01_94BA][G_h01_94BC]] = 0;
+    jg_tile_reward_available_flags[jg_grid_tile_indices[jg_player_column][jg_player_row]] = 0;
     G_h01_94B8 = 0;
     clear_input_direction_and_fire_state();
 
-    while (G_h01_12FE == 0) {
+    while (jg_level_finished == 0) {
         if (G_h01_8A3C == 0) {
             jg_prepare_player_redraw();
         }
         G_h01_94E6 = 0;
         jg_handle_player_input();
         jg_collect_tile_reward_and_check_fall();
-        if (G_h01_12FE != 0) continue;
-        if (G_h01_94AE == 7) {
+        if (jg_level_finished != 0) continue;
+        if (jg_player_state == 7) {
             play_sound(0);
             Delay(0x32L);
             fade_palette_to_black();
-            if (G_h01_94AC < 3) {
+            if (jg_attempt_number < 3) {
                 G_h01_8A3C = 3;
                 flag = 1;
                 jg_reset_camera_scroll();
@@ -98,7 +98,7 @@ int arg;
                 jg_initialize_actor_states();
                 jg_initialize_platform_map(0);
                 jg_initialize_events();
-                F_h11_21F8();
+                jg_initialize_approaching_object();
                 Delay(0x64L);
                 G_h01_94B8 = 0;
                 play_sound(0x5C);
@@ -107,11 +107,11 @@ int arg;
             }
         }
         jg_update_camera_scroll();
-        if (G_h01_8A42) {
+        if (jg_camera_is_scrolling) {
             G_h01_8A3C = 3;
         }
-        j = G_h01_8A3E / 104;
-        lim = (G_h01_8A42 ? 4 : 3) + j;
+        j = jg_camera_x / 104;
+        lim = (jg_camera_is_scrolling ? 4 : 3) + j;
 
         for (i = j; i < lim; i++) {
             p = &jg_entity_row_dispatch_records[i];
@@ -150,7 +150,7 @@ int arg;
             jg_clear_background_restore_queue();
         }
         if (G_h01_8A3C > 0) {
-            jg_redraw_scrolled_scene_region(G_h01_8A3E, 0, 0x140, G_h01_8A3C == 1);
+            jg_redraw_scrolled_scene_region(jg_camera_x, 0, 0x140, G_h01_8A3C == 1);
             G_h01_8A3C--;
         } else {
             jg_restore_background_rectangles();
@@ -183,7 +183,7 @@ int arg;
                     jg_draw_moving_object_segment(p->value3);
                 }
             }
-            if (p->value4 && G_h01_94AE == 45) {
+            if (p->value4 && jg_player_state == 45) {
                 jg_advance_hazard_motion(p->value4);
             }
             if (p->value6) {
@@ -214,5 +214,5 @@ int arg;
     arc_read_index(arc_file);
     play_sound(0);
     free_scene_sample_set();
-    return G_h01_12FE;
+    return jg_level_finished;
 }

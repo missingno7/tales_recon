@@ -21,9 +21,9 @@ struct ClusterRecord {
 extern int G_h01_37EE;
 extern int G_h01_37F0;
 extern struct ClusterRecord jg_platform_records[1];
-extern int G_h01_94B0;
-extern int G_h01_94BE;
-extern int G_h01_94C0;
+extern int jg_player_faces_right;
+extern int jg_player_x;
+extern int jg_player_y;
 
 recovered(index)
 int index;
@@ -33,17 +33,17 @@ int index;
     int shift;
 
     record = &jg_platform_records[index];
-    delta = (int)(((float)G_h01_94BE - (float)record->value2c)
+    delta = (int)(((float)jg_player_x - (float)record->value2c)
                   * (float)record->ref34[4] / 104.0);
     shift = 0;
     if (record->ref34[2] == 2) {
-        if ((8 >> G_h01_94B0) + G_h01_94BE - G_h01_37F0 - record->value2c > 45) {
+        if ((8 >> jg_player_faces_right) + jg_player_x - G_h01_37F0 - record->value2c > 45) {
             delta += 5;
             shift = -5;
         }
     }
-    G_h01_94C0 += delta - G_h01_37EE;
-    G_h01_94BE += shift - G_h01_37F0;
+    jg_player_y += delta - G_h01_37EE;
+    jg_player_x += shift - G_h01_37F0;
     G_h01_37EE = delta;
     G_h01_37F0 = shift;
 }

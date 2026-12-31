@@ -6,7 +6,7 @@ extern long active_screen_bitmap;
 extern struct Controller *G_h01_9F5A;
 extern long jg_scrolling_bitmap;
 extern int G_h01_A45E;
-extern int G_h01_8A3E;
+extern int jg_camera_x;
 extern int SetRast();
 extern int BltBitMap();
 extern int draw_masked_sprite();
@@ -25,5 +25,5 @@ recovered()
     BltBitMap(active_screen_bitmap, 56L, 0L, jg_scrolling_bitmap,
         0L, 0L, 104L, 176L, 192L, 255L, 0L);
     G_h01_A45E = 0;
-    G_h01_8A3E = 0;
+    jg_camera_x = 0;
 }

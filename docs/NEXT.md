@@ -1,4 +1,4 @@
-# Current state and next work — 2026-12-12
+# Current state and next work — 2026-12-31
 
 The deliverable is readable game source with trustworthy behavior. Exact
 matching is the preferred verification technique. Keep matched source in
@@ -33,8 +33,8 @@ separates the following CODE hunk categories.
 | Unresolved | 1,419 |
 
 Of the unresolved bytes, 1,409 are resident and ten are terminal gaps in
-ov06, ov10, ov11, ov13 and ov14. DATA accounts for 9,043 typed, 588 runtime
-and 2,325 raw bytes. The two unresolved amounts total 3,744 initialized bytes.
+ov06, ov10, ov11, ov13 and ov14. DATA accounts for 9,069 typed, 588 runtime
+and 2,299 raw bytes. The two unresolved amounts total 3,718 initialized bytes.
 Structural file debt (6,680 bytes) and the 34,092-byte zero-fill tail are
 separate. Raw bytes are accounting only. Never copy them into the build.
 
@@ -49,11 +49,13 @@ separate. Raw bytes are accounting only. Never copy them into the build.
   unrooted. Find a real consumer before attempting that span. Keep the four
   byte-return routines behavioral until an independent compiler or ABI lead
   changes the experiment. [Blockers](blockers.json) retain the failed trials.
-* **Readability.** The [name registry](../recovery/names.json) contains 358
-  functions including OS/runtime entries and 240 globals. The December pass
-  added nine functions and 24 globals. Use `tools/rename.py` with a one-line
-  local use per name. The data model has 1,016 fully typed, seven partially
-  typed and 14 unknown entries. Keep unproven fields mechanical. Many
+* **Readability.** The [name registry](../recovery/names.json) contains 379
+  functions including OS/runtime entries and 265 globals. The pass of
+  2026-12-31 added 21 functions and 25 globals along the played routes.
+  Use `tools/rename.py` with a one-line local use per name. The data model
+  has 160 whole sprite records and several game tables in place of 574
+  cells inside them; the 15 entries left unknown are views into a larger
+  record or tables without a proven length. Keep unproven fields mechanical. Many
   per-function files still define `recovered()`. Consolidate only with
   positive object evidence, following [the map module](../src/map/map.c).
 
@@ -61,25 +63,25 @@ separate. Raw bytes are accounting only. Never copy them into the build.
 
 [A — behavior, B — recovery support, C — historical reproduction](VISION.md)
 are independent. Keep category C off the critical path. The current [route
-results](sdl3-port.md#replay-checkpoint-2026-12-12) use WinUAE recordings of
-the locked game. All five port runs finish on the recorded poll with the
-same sound requests. The nine differing globals are driver state. External
-addresses with no common identity are reported separately.
+results](sdl3-port.md#replay-checkpoint-2026-12-31) use WinUAE recordings of
+the locked game, among them a won and a lost contest, both endings and every
+location game. State, pictures and sound commands agree. Run
+`python tools/route_check.py` after every change of the port or the generator.
 
-1. **Audio and timing (A).** Trace the Money Bin channel-zero sample lifetime
-   against DMA reloads. Compare the original driver writes and mixed output.
-   Delay loops now include measured work for the office, Money Bin, map and
-   details. Check death and message sequences separately.
-2. **Wider play (A).** Extend [the poll logs](../evidence/trace/) past scene
-   entry and idle play. Cover travel, investments, wins, losses, settlement
-   and both endings. Use a single headless WinUAE session per question.
-   Compare the first differing global and verify its writer against the
-   original with `tools/difftest.py`. Trace completion defines coverage.
-3. **Comparisons and typing (A/B).** The port uses DATA offsets. Build
-   comparisons accept exact unique DATA symbol starts from the link map.
-   Add interior targets only with independently bounded records. Resolve
-   remaining extern conflicts by actual access width. Prefer a typed provider
-   for a whole proven aggregate over many cells.
+1. **Sound (A).** The sound commands and the length of every sound the game
+   waits for agree ([channel 0](sdl3-port.md#work-time-loops-paced-by-the-a500s-speed)).
+   The mixed output has not been compared. Record Paula's register writes of
+   the original next to the port's, one frame at a time.
+2. **The rest of the code (A).** `python tools/route_coverage.py --missing`
+   lists the functions and blocks no route has run. Extend the routes there,
+   with `tools/route_pilot.py` to find the inputs. 258 of 288 functions and
+   88 per cent of the blocks have run. The rest of the game proper is rare
+   cases of the jungle's actors, the photographs and the mountains, and the
+   untouched opening.
+3. **Native preparation (A).** [native-ready.md](native-ready.md) sorts each
+   module into rule and hardware. The computation of the 68000 is not in the
+   [work time](sdl3-port.md#work-time-loops-paced-by-the-a500s-speed); the port
+   runs 1 to 8 per cent fast. Loading is not modelled on purpose.
 4. **Build history (B/C).** Keep the known layout constraints in the build
    materializer. `hybrid_image.py --refresh-all` previously exposed recipe
    drift at `resident_F_291E` (its retained unit predates ASM dependency

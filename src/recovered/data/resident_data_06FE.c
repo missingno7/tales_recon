@@ -1,4 +1,4 @@
-char G_h01_06FE[24][26] = {
+char credit_lines[24][26] = {
   "      Directed by:       ",
   "     Bill Zielinski      ",
   "    Art Direction by:    ",

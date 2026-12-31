@@ -78,9 +78,8 @@ code). Because the seed depends on the beam position, two runs differ unless it 
 
 ## Open questions
 
-- With the build's selector table, S sends 0x7F (sound off) and 0x7E (an empty score), so
-  sound could not be switched back on; 0x80 is "sound on". The table's first 8 bytes are
-  still unrecovered (RAW_ORACLE_DEBT), which may shift these indexes - check against the
-  original before naming the toggle further.
+- S sends 0x7F (sound off) and, pressed again, 0x7E (an empty score); 0x80 would be "sound on".
+  The original sends the same two commands (WinUAE, the route `office-keys`). Whether later
+  sounds are heard there after the second press has not been recorded.
 - `resident_F_1306` waits for bit 0x40 of the poll result; what that bit means is not shown.
 - Channel record offsets 0x40 and 0x47, and the VBlank record's data target `G_h01_B27E`.

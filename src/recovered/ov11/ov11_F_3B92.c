@@ -25,7 +25,7 @@ extern struct Event jg_event_records[1];
 extern struct Sprite *G_h01_9F66;
 extern struct Sprite *G_h01_9F8A;
 extern int G_h01_7A92;
-extern int G_h01_8A3E;
+extern int jg_camera_x;
 extern int G_h01_A152;
 extern int G_h01_A154;
 extern int G_h01_A158;
@@ -41,7 +41,7 @@ recovered()
     int screen_x;
     int screen_y;
 
-    quotient = G_h01_8A3E / 128;
+    quotient = jg_camera_x / 128;
     base = (G_h01_A158 + quotient) % G_h01_A152;
     for (i = 0; i < 4; ++i) {
         event = &jg_event_records[(base + i) % G_h01_A152];
@@ -56,14 +56,14 @@ recovered()
             switch (event->kind) {
             case 18:
                 G_h01_9F66->value34 = ((unsigned char *)&event->value12)[1] + 0;
-                G_h01_9F66->x = screen_x - G_h01_8A3E;
+                G_h01_9F66->x = screen_x - jg_camera_x;
                 G_h01_9F66->y = screen_y;
                 if (G_h01_9F66->x < 320)
                     draw_masked_sprite(G_h01_9F66);
                 break;
             case 17:
                 G_h01_9F8A->value34 = ((unsigned char *)&event->value12)[1] + 0;
-                G_h01_9F8A->x = screen_x - G_h01_8A3E;
+                G_h01_9F8A->x = screen_x - jg_camera_x;
                 G_h01_9F8A->y = screen_y;
                 if (G_h01_9F8A->x < 320)
                     draw_masked_sprite(G_h01_9F8A);

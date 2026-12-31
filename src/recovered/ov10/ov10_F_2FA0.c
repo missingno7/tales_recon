@@ -28,7 +28,7 @@ extern unsigned short G_h01_74CE;
 extern unsigned short cave_player_to_finish_distance;
 extern unsigned short cave_player_cell_index;
 extern int BltBitMap();
-extern int F_h10_320C();
+extern int draw_cave_closed_walls();
 extern int request_disk();
 extern int LoadIT();
 extern int draw_masked_sprite();
@@ -42,7 +42,7 @@ char flag;
 {
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L,
                0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
-    F_h10_320C(p);
+    draw_cave_closed_walls(p);
     request_disk(2);
 
     if ((*((unsigned short *)p) & 0x40) == 0x40) {

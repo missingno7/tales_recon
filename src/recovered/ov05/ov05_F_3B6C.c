@@ -3,7 +3,7 @@ struct Lookup { int index; int f2; };
 struct Record { char b0[4]; int value; char rest[8]; };
 struct Pos { int x; int y; };
 
-extern int G_h01_5E42;
+extern int plane_course_segments;
 extern int G_h01_5E64[1][2];
 extern struct Lookup G_h01_5E66[16];
 extern struct Record G_h01_606C[16];
@@ -11,7 +11,7 @@ extern char G_h01_5E5F;
 extern char G_h01_5E60;
 extern char G_h01_5E61;
 extern char G_h01_5E62;
-extern char G_h01_5E58;
+extern char plane_races_rival;
 extern long plane_object_bitmaps[17];
 extern struct Pos *G_h01_55A0;
 extern struct Pos *G_h01_5898;
@@ -80,7 +80,7 @@ recovered()
         G_h01_606C[j].rest[6] = -1;
     }
     cursor = 0;
-    delta = G_h01_5E42 / 4;
+    delta = plane_course_segments / 4;
     kind = F_h00_463E() % 100;
     if (kind < 8)
         kind = 7;
@@ -139,8 +139,8 @@ recovered()
 
     G_h01_5E64[0][0] = 15;
     G_h01_5E66[0].f2 = 16;
-    G_h01_5E64[G_h01_5E42 - 1][0] = 15;
-    G_h01_5E64[G_h01_5E42][0] = 16;
+    G_h01_5E64[plane_course_segments - 1][0] = 15;
+    G_h01_5E64[plane_course_segments][0] = 16;
 
     for (j = 0; j < 17; j++)
         plane_object_bitmaps[j] = 0;
@@ -200,7 +200,7 @@ recovered()
         G_h01_5E60 = 1;
     }
 
-    if (G_h01_5E58 != 0) {
+    if (plane_races_rival != 0) {
         LoadIT(0x3b, &G_h01_5C68);
         LoadIT(0x3c, &G_h01_5C9E);
     } else if (F_h00_463E() % 100 < 90) {
@@ -232,5 +232,5 @@ recovered()
     LoadIT(0x38, &G_h01_5BFC);
     LoadIT(0x39, &G_h01_5C32);
     LoadIT(0x3a, &G_h01_5D40);
-    plane_populate_course_objects(G_h01_5E42);
+    plane_populate_course_objects(plane_course_segments);
 }

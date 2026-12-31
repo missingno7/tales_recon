@@ -20,7 +20,7 @@ extern char G_h01_9D9C[1];
 extern char G_h01_9E5C[1];
 extern long G_h01_9F6A;
 extern struct Record jg_actor_records[1];
-extern int G_h01_1300[16];
+extern int jg_camera_stops[16];
 extern int G_h01_34D8[16];
 
 extern int G_h01_9D30;
@@ -135,15 +135,15 @@ recovered()
         G_h01_34D8[8] = 6;
         break;
     case 1:
-        G_h01_1300[13] = 50;
-        G_h01_1300[14] = 75;
-        G_h01_1300[15] = 75;
+        jg_camera_stops[13] = 50;
+        jg_camera_stops[14] = 75;
+        jg_camera_stops[15] = 75;
         G_h01_34D8[8] = 3;
         break;
     case 2:
-        G_h01_1300[13] = 75;
-        G_h01_1300[14] = 75;
-        G_h01_1300[15] = 85;
+        jg_camera_stops[13] = 75;
+        jg_camera_stops[14] = 75;
+        jg_camera_stops[15] = 85;
         G_h01_34D8[8] = 2;
         break;
     }

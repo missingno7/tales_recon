@@ -12,12 +12,12 @@ struct ClusterRecord {
 extern int G_h01_7A92;
 extern int G_h01_8A3C;
 extern struct ClusterRecord jg_platform_records[1];
-extern int G_h01_94AE;
-extern int G_h01_94B4;
-extern int G_h01_94B6;
-extern int G_h01_94BA;
-extern int G_h01_94C0;
-extern int G_h01_94D6;
+extern int jg_player_state;
+extern int jg_player_on_platform;
+extern int jg_player_on_event;
+extern int jg_player_column;
+extern int jg_player_y;
+extern int jg_ridden_platform_index;
 extern int G_h01_37EE;
 extern int G_h01_37F0;
 extern int point_inside_rectangle();
@@ -38,20 +38,20 @@ int index;
 
     switch (record->state30) {
     case 1:
-        if (((G_h01_94C0 + 14) >> 5) == ((int *)record)[1] &&
-            ((int *)record)[0] == G_h01_94BA) {
-            G_h01_94B4 = 1;
-            G_h01_94D6 = index;
+        if (((jg_player_y + 14) >> 5) == ((int *)record)[1] &&
+            ((int *)record)[0] == jg_player_column) {
+            jg_player_on_platform = 1;
+            jg_ridden_platform_index = index;
             state = 3;
             update = 1;
         }
         break;
     case 3:
-        if ((((int *)record)[0] != G_h01_94BA && G_h01_94AE != 18) ||
-            G_h01_94B6) {
+        if ((((int *)record)[0] != jg_player_column && jg_player_state != 18) ||
+            jg_player_on_event) {
             state = 1;
-            G_h01_94B4 = 0;
-            G_h01_94D6 = 0;
+            jg_player_on_platform = 0;
+            jg_ridden_platform_index = 0;
             G_h01_37F0 = 0;
             G_h01_37EE = 0;
             update = 1;

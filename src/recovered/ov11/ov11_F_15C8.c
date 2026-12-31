@@ -3,11 +3,11 @@ struct Descriptor { long object; int word4; int type; int word8; int word10; int
 struct Controller { int x; int y; char f4[48]; char state; };
 struct Object { char f0[52]; char state; };
 struct Header { int count; char *data; };
-extern int G_h01_12FE;
+extern int jg_level_finished;
 extern int G_h01_7A94;
 extern struct Header *G_h01_7A96;
 extern char G_h01_7A9A[1];
-extern int G_h01_8A3A; extern int G_h01_8A3C; extern int G_h01_8A3E; extern int G_h01_8A40; extern int G_h01_8A42;
+extern int G_h01_8A3A; extern int G_h01_8A3C; extern int jg_camera_x; extern int G_h01_8A40; extern int jg_camera_is_scrolling;
 extern long archive_image_bitmap; extern long arc_file; extern long jg_saved_arc_file;
 extern long G_h01_9F4E; extern long G_h01_9F52; extern long G_h01_9F56;
 extern long G_h01_9F5E; extern long G_h01_9F62; extern long G_h01_9F6A; extern long G_h01_9F82; extern long G_h01_9F7E;
@@ -31,11 +31,11 @@ int arg;
 {
     int i;
 
-    G_h01_8A3E = 0;
+    jg_camera_x = 0;
     G_h01_8A40 = 0;
-    G_h01_8A42 = 0;
+    jg_camera_is_scrolling = 0;
     G_h01_8A3C = 3;
-    G_h01_12FE = 0;
+    jg_level_finished = 0;
     if (arg) {
         jg_saved_arc_file = arc_file;
         request_disk(2);

@@ -15,12 +15,12 @@ struct Object {
     char pad3e[2];
 };
 
-extern int G_h01_94AE;
-extern int G_h01_94B0;
-extern int G_h01_94B6;
-extern int G_h01_94BE;
-extern int G_h01_94C0;
-extern int G_h01_94D4;
+extern int jg_player_state;
+extern int jg_player_faces_right;
+extern int jg_player_on_event;
+extern int jg_player_x;
+extern int jg_player_y;
+extern int jg_ridden_event_index;
 extern struct Object jg_actor_records[1];
 extern int rectangles_intersect();
 extern int jg_start_animation_sequence();
@@ -36,8 +36,8 @@ int index;
     struct Object *object;
     int hit;
 
-    left = (8 >> G_h01_94B0) + G_h01_94BE;
-    top = G_h01_94C0 + 16;
+    left = (8 >> jg_player_faces_right) + jg_player_x;
+    top = jg_player_y + 16;
     object = &jg_actor_records[index];
     hit = 0;
     if (object->gate2e != 0) {
@@ -50,11 +50,11 @@ int index;
             object->state2c = 0x12;
             jg_start_animation_sequence(2, (char *)object + 2, 0x12,
                        object->value1e, object->value20);
-        } else if (G_h01_94B6 != 0) {
-            jg_finish_event_animation(G_h01_94D4);
-            G_h01_94B6 = 0;
+        } else if (jg_player_on_event != 0) {
+            jg_finish_event_animation(jg_ridden_event_index);
+            jg_player_on_event = 0;
         }
-        G_h01_94AE = 2;
+        jg_player_state = 2;
         jg_select_player_animation(2);
         object->gate2e = 0;
         jg_queue_background_restore_rectangle(object->value38, object->value3c, 0x18, 0x10,

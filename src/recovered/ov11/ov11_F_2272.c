@@ -1,11 +1,11 @@
-extern int G_h01_8A3E;
-extern int G_h01_94AE;
-extern int G_h01_94B0;
-extern int G_h01_94B6;
+extern int jg_camera_x;
+extern int jg_player_state;
+extern int jg_player_faces_right;
+extern int jg_player_on_event;
 extern int G_h01_94B8;
-extern int G_h01_94BE;
-extern int G_h01_94C0;
-extern int G_h01_94D4;
+extern int jg_player_x;
+extern int jg_player_y;
+extern int jg_ridden_event_index;
 extern int G_h01_9F4C;
 extern int G_h01_9FAA;
 extern int G_h01_9FC0;
@@ -31,8 +31,8 @@ recovered()
     case 0:
         if (G_h01_94B8 > G_h01_9F4C) {
             G_h01_9FCC = 1;
-            G_h01_9FC0 = G_h01_8A3E + 318;
-            G_h01_9FC2 = G_h01_94C0 + 12;
+            G_h01_9FC0 = jg_camera_x + 318;
+            G_h01_9FC2 = jg_player_y + 12;
             G_h01_9FC4 = G_h01_9FC0;
             G_h01_9FC6 = G_h01_9FC2;
             G_h01_9FC8 = G_h01_9FC4;
@@ -44,9 +44,9 @@ recovered()
         break;
 
     case 1:
-        x = (8 >> G_h01_94B0) + G_h01_94BE;
-        y = G_h01_94C0 + 16;
-        switch (G_h01_94AE) {
+        x = (8 >> jg_player_faces_right) + jg_player_x;
+        y = jg_player_y + 16;
+        switch (jg_player_state) {
         case 19:
             y += 8;
             break;
@@ -59,16 +59,16 @@ recovered()
         if (rectangles_intersect(x - 4, y - 6, x + 4, y + 6,
                 G_h01_9FC0 + 8, G_h01_9FC2 + 8,
                 G_h01_9FC0 + 18, G_h01_9FC2 + 20) &&
-            G_h01_94AE != 2 && G_h01_94AE != 45) {
-            if (G_h01_94B6) {
-                jg_finish_event_animation(G_h01_94D4);
-                G_h01_94B6 = 0;
+            jg_player_state != 2 && jg_player_state != 45) {
+            if (jg_player_on_event) {
+                jg_finish_event_animation(jg_ridden_event_index);
+                jg_player_on_event = 0;
             }
-            G_h01_94AE = 2;
+            jg_player_state = 2;
             jg_select_player_animation(2);
         }
 
-        if (G_h01_9FC0 + 32 < G_h01_8A3E) {
+        if (G_h01_9FC0 + 32 < jg_camera_x) {
             G_h01_9FCC = 0;
             G_h01_94B8 = 0;
         } else {

@@ -64,7 +64,7 @@ class GameBuildPureTests(unittest.TestCase):
 
     def test_typed_alias_views_keep_array_address_semantics(self):
         expr, dims = game_build.alias_view_expression('unsigned char [6]', '_G_h01_4528', 3, (6,))
-        self.assertEqual(expr, '((unsigned char *)((char *)&G_h01_4528 + 3))')
+        self.assertEqual(expr, '(*(unsigned char (*)[6])((char *)&G_h01_4528 + 3))')   # & and [] both apply
         self.assertEqual(dims, (6,))
         scalar, dims = game_build.alias_view_expression('unsigned short', '_G_h01_1234', 2)
         self.assertEqual(scalar, '(*(unsigned short *)((char *)&G_h01_1234 + 2))')

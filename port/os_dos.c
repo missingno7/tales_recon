@@ -91,6 +91,7 @@ int32_t Read(int32_t fh, int32_t buffer, int32_t length)
     n = f->size - f->pos < (uint32_t)length ? f->size - f->pos : (uint32_t)length;
     memcpy((void *)(intptr_t)buffer, f->data + f->pos, n);
     f->pos += n;
+    work_done[WORK_BYTES_READ] += n;
     return (int32_t)n;
 }
 

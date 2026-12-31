@@ -2,7 +2,7 @@
    expression, so the null test reads the value still held in d0 instead of
    reloading it from the pointer register. */
 extern long RemTail();
-extern int F_h00_2EE8();
+extern int free_named_list_node();
 
 recovered(arg)
 char *arg;
@@ -12,6 +12,6 @@ char *arg;
 	for (;;) {
 		if ((p = (char *)RemTail(arg)) == 0)
 			break;
-		F_h00_2EE8(p);
+		free_named_list_node(p);
 	}
 }

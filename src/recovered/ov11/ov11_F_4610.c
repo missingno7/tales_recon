@@ -24,7 +24,7 @@ struct Motion {
     struct Holder *holder;
 };
 
-extern int G_h01_8A3E;
+extern int jg_camera_x;
 extern int draw_masked_sprite();
 
 recovered(motion)
@@ -36,7 +36,7 @@ struct Motion *motion;
     holder = motion->holder;
     target = holder->target;
     if (motion->remaining > 0) {
-        target->x = motion->x + holder->x - G_h01_8A3E;
+        target->x = motion->x + holder->x - jg_camera_x;
         target->y = motion->y + holder->y;
         target->state = holder->state;
         draw_masked_sprite(target);

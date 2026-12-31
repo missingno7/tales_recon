@@ -14,7 +14,7 @@ extern int request_disk();
 extern long Open();
 extern int arc_read_index();
 extern long LoadIT();
-extern long F_h00_0976();
+extern long copy_text_line();
 extern int sscanf();
 extern int strcpy();
 extern int free_text_block();
@@ -50,11 +50,11 @@ recovered()
     choices[0] = 0;
     location = (struct Location *)&location_records;
     state = *(long *)((char *)page + 2);
-    state = F_h00_0976(state, text);
+    state = copy_text_line(state, text);
     sscanf(text, "%d %d %d %d", &location->a, &location->b,
         &location->c, &location->d);
     location->selected = 0;
-    state = F_h00_0976(state, text);
+    state = copy_text_line(state, text);
     strcpy(location, text);
     free_text_block(page);
     row = F_h00_463E();
@@ -69,10 +69,10 @@ recovered()
         page = 0;
         page = LoadIT(row, page);
         state = *(long *)((char *)page + 2);
-        state = F_h00_0976(state, text);
+        state = copy_text_line(state, text);
         sscanf(text, "%d %d %d %d", &location->a, &location->b,
             &location->c, &location->d);
-        state = F_h00_0976(state, text);
+        state = copy_text_line(state, text);
         strcpy(location, text);
         location->selected = row;
         free_text_block(page);
