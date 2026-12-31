@@ -24,7 +24,7 @@ struct S0 { struct S1 *field_0; };
 extern struct InitBlock *G_h01_53EC;
 extern struct S0 *G_h01_53DC;
 
-extern int F_h00_4EC6();
+extern int free_scene_sample_set();
 extern int shutdown_audio_and_input();
 extern int fade_palette_to_black();
 extern long F_h00_89D0();
@@ -52,7 +52,7 @@ recovered()
 {
     int unused;
 
-    F_h00_4EC6();
+    free_scene_sample_set();
     shutdown_audio_and_input();
     fade_palette_to_black();
     intuition_library_base = F_h00_89D0("intuition.library", 0L);

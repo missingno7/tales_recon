@@ -14,9 +14,9 @@ extern long game_memory_header;
 extern char G_h01_0971;
 extern int read_arc_record_header();
 extern int report_loader_error();
-extern long allocate_bitmap();
+extern long AllocBM();
 extern long allocate_memory_or_report();
-extern int allocate_bitmap_planes();
+extern int AllocPlane();
 extern void decode_rle_bitmap();
 extern void F_h00_4184();
 extern int lzw_decode();
@@ -47,7 +47,7 @@ char *destination;
         width = G_h01_A7DC;
         height = G_h01_A7DE;
         if (bitmap == 0) {
-            bitmap = allocate_bitmap(width, height);
+            bitmap = AllocBM(width, height);
             if (bitmap == 0)
                 report_loader_error(index + 2000);
         }
@@ -72,7 +72,7 @@ char *destination;
         *(unsigned int *)(graphic + 8) = stride * multiplier;
         *(unsigned int *)(graphic + 10) = height;
         *(char *)(graphic + 13) = G_h01_0971;
-        allocate_bitmap_planes(graphic + 16, stride * multiplier, height);
+        AllocPlane(graphic + 16, stride * multiplier, height);
         if (*(long *)(graphic + 16) == 0)
             report_loader_error(index + 4000);
         *(char *)(graphic + 52) = 0;

@@ -4,9 +4,9 @@ extern char invest_trade_confirmation_palette[1];
 extern char *palette_fade_target;
 extern int fade_palette_to_black();
 extern int SetRast();
-extern int F_h00_4EC6();
+extern int free_scene_sample_set();
 extern int request_disk();
-extern int F_h00_4D04();
+extern int load_scene_sample_set();
 extern int arc_read_index();
 extern int play_sound();
 extern int switch_display_buffer();
@@ -25,9 +25,9 @@ recovered()
     buttons = 0;
     fade_palette_to_black();
     SetRast(screen_rast_port, 0L);
-    F_h00_4EC6();
+    free_scene_sample_set();
     request_disk(1);
-    F_h00_4D04(0);
+    load_scene_sample_set(0);
     request_disk(1);
     arc_read_index(arc_file);
     play_sound(1);
@@ -58,6 +58,6 @@ recovered()
     SetRast(screen_rast_port, 0L);
     switch_display_buffer();
     play_sound(0);
-    F_h00_4EC6();
+    free_scene_sample_set();
     return selection;
 }

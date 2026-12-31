@@ -26,7 +26,7 @@ extern short G_h01_0572;
 extern short G_h01_059A;
 extern short G_h01_05D6;
 extern int request_disk();
-extern int load_arc_record();
+extern int LoadIT();
 extern int switch_display_buffer();
 extern int draw_masked_sprite();
 extern int draw_text();
@@ -51,12 +51,12 @@ struct Flags *flags;
     request_disk(2);
     if (pairs == &G_h01_0476 || pairs == &G_h01_05D6) {
         draw = 1;
-        load_arc_record(24, &G_h01_7962);
+        LoadIT(24, &G_h01_7962);
         G_h01_7962 = 0;
         G_h01_7964 = 0;
     } else if (pairs == &G_h01_04DA || pairs == &G_h01_0572) {
         draw = 1;
-        load_arc_record(25, &G_h01_7962);
+        LoadIT(25, &G_h01_7962);
         G_h01_7962 = 240;
         G_h01_7964 = 0;
     }

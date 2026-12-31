@@ -15,8 +15,8 @@ extern int free_bitmap_planes();
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
 extern unsigned int F_h00_463E();
-extern int F_h00_4D04();
-extern int F_h00_4EC6();
+extern int load_scene_sample_set();
+extern int free_scene_sample_set();
 extern int play_sound();
 extern int Delay();
 extern int BltBitMap();
@@ -236,49 +236,49 @@ recovered()
     free_bitmap_planes(&G_h01_303C, G_h01_3034, G_h01_3036);
     free_bitmap_planes(&G_h01_3072, G_h01_306A, G_h01_306C);
     free_bitmap_planes(&G_h01_30A8, G_h01_30A0, G_h01_30A2);
-    F_h00_4EC6();
+    free_scene_sample_set();
     request_disk(2);
     i = F_h00_463E() % 5;
     if (player_banked_cash > rival_banked_cash) {
         switch (i) {
         case 0:
         case 1:
-            F_h00_4D04(26);
+            load_scene_sample_set(26);
             break;
         case 2:
         case 3:
-            F_h00_4D04(31);
+            load_scene_sample_set(31);
             break;
         case 4:
         case 5:
-            F_h00_4D04(32);
+            load_scene_sample_set(32);
             break;
         }
     } else {
         switch (i) {
         case 0:
-            F_h00_4D04(29);
+            load_scene_sample_set(29);
             break;
         case 1:
-            F_h00_4D04(33);
+            load_scene_sample_set(33);
             break;
         case 2:
-            F_h00_4D04(35);
+            load_scene_sample_set(35);
             break;
         case 3:
-            F_h00_4D04(36);
+            load_scene_sample_set(36);
             break;
         case 4:
-            F_h00_4D04(37);
+            load_scene_sample_set(37);
             break;
         case 5:
-            F_h00_4D04(38);
+            load_scene_sample_set(38);
             break;
         }
     }
     play_sound(119);
     Delay(300L);
-    F_h00_4EC6();
+    free_scene_sample_set();
     p4 = &G_h01_30CE[x14];
     p8 = &G_h01_30CE[y12];
     for (;;) {

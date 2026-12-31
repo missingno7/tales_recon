@@ -7,7 +7,7 @@ extern unsigned int G_h01_A7A6;
 extern char G_h01_A7A9;
 extern long G_h01_A7AC;
 extern char G_h01_A7CD;
-extern int allocate_bitmap_planes();
+extern int AllocPlane();
 extern int free_bitmap_planes();
 extern int switch_display_buffer();
 extern int BltBitMap();
@@ -30,7 +30,7 @@ recovered()
     G_h01_A7A6 = 24;
     G_h01_A7A9 = 5;
     G_h01_A7AC = 0L;
-    allocate_bitmap_planes(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
+    AllocPlane(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
     switch_display_buffer();
     BltBitMap(active_screen_bitmap, 104L, 80L, &G_h01_A7A4, 0L, 0L, 104L, 24L, 192L, 255L, 0L);
     draw_text(104, 80, "             ", 15, 1);

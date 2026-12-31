@@ -1,19 +1,19 @@
 /* Candidate v5 for resident_F_4EC6: as v4, with the byte-list walk written as a
    for loop whose increment follows the guarded call (one-factor change from v4). */
-extern char G_h01_B1F0;
-extern unsigned char *G_h01_1F9E[1];
-extern long G_h01_B206[1];
+extern char active_scene_sample_set;
+extern unsigned char *scene_sample_record_lists[1];
+extern long scene_sample_blocks[1];
 extern int free_text_block();
 
 recovered()
 {
 	int i;
 
-	if (G_h01_B1F0 > -1) {
-		for (i = 0; G_h01_1F9E[G_h01_B1F0][i] != 0xff; i++) {
-			if (G_h01_B206[i])
-				free_text_block(G_h01_B206[i]);
+	if (active_scene_sample_set > -1) {
+		for (i = 0; scene_sample_record_lists[active_scene_sample_set][i] != 0xff; i++) {
+			if (scene_sample_blocks[i])
+				free_text_block(scene_sample_blocks[i]);
 		}
-		G_h01_B1F0 = -1;
+		active_scene_sample_set = -1;
 	}
 }

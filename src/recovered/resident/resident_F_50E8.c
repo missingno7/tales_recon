@@ -5,7 +5,7 @@ extern long CreateStdIO();
 extern long OpenDevice();
 extern int save_interrupt_data_base();
 extern int clear_audio_driver_state();
-extern int F_h00_4AF0();
+extern int initialize_waveforms_and_samples();
 extern int request_disk();
 extern int arc_read_index();
 extern int input_device_handler_trampoline();
@@ -14,7 +14,7 @@ extern int audio_channel_1_block_interrupt();
 extern int audio_channel_2_block_interrupt();
 extern int audio_channel_3_block_interrupt();
 extern int vblank_server();
-extern char G_h01_B1F0;
+extern char active_scene_sample_set;
 extern long input_device_message_port;
 extern long input_device_io_request;
 extern long G_h01_B336;
@@ -58,7 +58,7 @@ extern long G_h01_B320;
 extern long G_h01_B324;
 extern long G_h01_B27E;
 extern long vertical_blank_interrupt_record;
-extern long G_h01_A7CE;
+extern long dt1_sample_archive;
 extern long arc_file;
 extern long audio_sequence_pointer_table;
 extern long G_h00_6200;
@@ -71,7 +71,7 @@ recovered()
 {
  long err,i,j,k,l,m;
  save_interrupt_data_base();
- G_h01_B1F0=-1;
+ active_scene_sample_set=-1;
  if(!(input_device_message_port=CreatePort(0L,0L))) return 0;
  input_device_io_request=CreateStdIO(input_device_message_port);
  if(!input_device_io_request) { F_h00_8820(input_device_message_port); return 0; }
@@ -119,10 +119,10 @@ recovered()
  i=0;
  do { i++; } while(i<100000L);
  request_disk(1);
- G_h01_A7CE=Open("dt1:dt1.as",1005L);
+ dt1_sample_archive=Open("dt1:dt1.as",1005L);
  request_disk(1);
- arc_file=G_h01_A7CE;
+ arc_file=dt1_sample_archive;
  arc_read_index(arc_file);
- F_h00_4AF0();
+ initialize_waveforms_and_samples();
  audio_sequence_pointer_table=(long)&G_h00_6200;
 }

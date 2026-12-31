@@ -65,7 +65,7 @@ extern int G_h01_5314;
 
 extern int request_disk();
 extern int Delay();
-extern int load_arc_record();
+extern int LoadIT();
 extern int switch_display_buffer();
 extern int fade_palette_to_target();
 extern int fade_palette_to_black();
@@ -97,7 +97,7 @@ recovered()
 
     load_opening_animation_assets();
     request_disk(1);
-    load_arc_record(8, &G_h01_50E6);
+    LoadIT(8, &G_h01_50E6);
     poll_controller_and_keyboard_input();
     G_h01_50E6 = 0xd8;
     G_h01_50E8 = 0x20;
@@ -116,12 +116,12 @@ recovered()
     draw_masked_sprite(&G_h01_50E6);
     switch_display_buffer();
 
-    load_arc_record(9, &G_h01_50B0);
-    load_arc_record(11, &G_h01_522A);
-    load_arc_record(12, &G_h01_5296);
-    load_arc_record(13, &G_h01_5260);
-    load_arc_record(14, &G_h01_52CC);
-    load_arc_record(15, &G_h01_5302);
+    LoadIT(9, &G_h01_50B0);
+    LoadIT(11, &G_h01_522A);
+    LoadIT(12, &G_h01_5296);
+    LoadIT(13, &G_h01_5260);
+    LoadIT(14, &G_h01_52CC);
+    LoadIT(15, &G_h01_5302);
     poll_controller_and_keyboard_input();
     G_h01_522A = 0x7f;
     G_h01_522C = 0x22;
@@ -186,11 +186,11 @@ frame_test:
     }
 
     request_disk(1);
-    load_arc_record(10, &G_h01_51BE);
+    LoadIT(10, &G_h01_51BE);
     poll_controller_and_keyboard_input();
     F_h04_0B50(1, 5, 8);
     F_h04_0B50(6, 10, 8);
-    load_arc_record(16, &G_h01_51F4);
+    LoadIT(16, &G_h01_51F4);
     F_h04_0926(1, 3, 5);
     F_h04_0926(4, 6, 4);
     poll_controller_and_keyboard_input();

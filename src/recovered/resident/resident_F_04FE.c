@@ -4,7 +4,7 @@ extern unsigned int F_h00_463E();
 extern int request_disk();
 extern long Open();
 extern int arc_read_index();
-extern long load_arc_record();
+extern long LoadIT();
 extern long F_h00_0976();
 extern int draw_text();
 extern int free_text_block();
@@ -26,7 +26,7 @@ int a;
     arc_file = Open("DT2:clues.arc", 1005L);
     arc_read_index(arc_file);
     found = 0;
-    found = load_arc_record(a, found);
+    found = LoadIT(a, found);
     state = *(long *)((char *)found + 2);
     for (i = 0; i <= 61; i++)
         buf[i] = 0;

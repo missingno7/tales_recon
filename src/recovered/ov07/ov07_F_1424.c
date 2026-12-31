@@ -19,12 +19,12 @@ extern struct Record investment_market_state[16];
 extern int invest_office_palette;
 extern char *palette_fade_target;
 extern long arc_file;
-extern long G_h01_6EAC;
+extern long investment_saved_arc_file;
 extern struct Input *G_h01_6EA8;
 extern int request_disk();
 extern long Open();
 extern int arc_read_index();
-extern long load_arc_record();
+extern long LoadIT();
 extern int switch_display_buffer();
 extern int fade_palette_to_target();
 extern int poll_controller_and_keyboard_input();
@@ -53,12 +53,12 @@ long y;
     for (i = 0; i < 15; i++) {
         if (investment_market_state[i].state == 0)
             continue;
-        G_h01_6EAC = arc_file;
+        investment_saved_arc_file = arc_file;
         request_disk(1);
         arc_file = Open("DT1:invest.arc", 1005L);
         arc_read_index(arc_file);
         G_h01_6EA8 = 0;
-        G_h01_6EA8 = load_arc_record(i, G_h01_6EA8);
+        G_h01_6EA8 = LoadIT(i, G_h01_6EA8);
         switch (investment_market_state[i].state) {
         case 1:
             invest_draw_news_bulletin(i, x, y);
@@ -137,7 +137,7 @@ long y;
         }
         free_text_block(G_h01_6EA8);
         Close(arc_file);
-        arc_file = G_h01_6EAC;
+        arc_file = investment_saved_arc_file;
         request_disk(1);
         arc_read_index(arc_file);
     }

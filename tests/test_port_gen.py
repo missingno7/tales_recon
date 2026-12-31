@@ -153,3 +153,27 @@ def test_every_input_poll_call_passes_the_busy_wait_hook_and_declarations_stay()
     assert out.startswith('extern int F_h00_4376();\nint\nF_h00_4376()\n{')
     assert 'key = POLL_PASS(F_h00_4376());' in out and '    POLL_PASS(F_h00_4376());' in out
     assert 'while ((POLL_PASS(F_h00_4376()) & 0x80) == 0x80) ;' in out
+
+
+def test_staged_view_is_scoped_to_its_source_and_requires_one_code_use():
+    import pytest
+    header = '/* staged from accepted source: src/one.c; exact */\n'
+    other = header.replace('one.c', 'other.c') + 'obj->bytes[7];'
+    prefix = header + '/* obj->bytes[7] */ puts("obj->bytes[7]"); '
+    rules = [('one', 'obj->bytes[7]', 'obj->bytes[6]')]
+    fix = port_gen.rewrite_staged_views
+    assert fix(prefix + 'obj->bytes[7];' + other, rules) == prefix + 'obj->bytes[6];' + other
+    with pytest.raises(ValueError, match='review word view'):
+        fix(prefix + other, rules)
+    with pytest.raises(ValueError, match='review word view'):
+        fix(prefix + 'obj->bytes[7] + obj->bytes[7];', rules)
+
+
+def test_pacing_charges_only_the_measured_delay_argument():
+    import pytest
+    prefix = ('extern int16_t F_h00_86A8(); /* F_h00_86A8(1L); */\n'
+              'puts("F_h00_86A8(1L);"); F_h00_86A8(5L); F_h00_86A8(t);\n')
+    text = prefix + 'if (running) F_h00_86A8(1L);'
+    assert port_gen.paced_delays(text, {1: 230}) == prefix + 'if (running) PACED_DELAY(1, 230);'
+    with pytest.raises(ValueError, match='missing measured Delay'):
+        port_gen.paced_delays(prefix, {1: 230})

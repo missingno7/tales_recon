@@ -1,4 +1,4 @@
-unsigned int G_h01_1526[32] = {
+unsigned int guide_chapter_palette[32] = {
   0,
   4095,
   3276,

@@ -1,5 +1,8 @@
 # Research and provenance references
 
+See [versions, symbols and naming evidence](versions-and-sources.md) for the
+2026-12-12 survey of the locked Amiga disks, retail reference and DOS comparison.
+
 Consulted 2026-09-19. These are research inputs, not executable dependencies.
 
 - [Laurent Clévy / ADFlib ADF format documentation](https://adflib.github.io/FAQ/adf_info.html):

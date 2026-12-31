@@ -304,7 +304,7 @@ static void dump_state(void)
     }
 }
 
-/* Called by the game's input poll (port/override/resident_F_4376.c) before it reads the
+/* Called by the game's input poll before it reads the
    joystick: the first poll of a frame starts a poll frame, which takes that frame's inputs and
    is a checkpoint - the state as the game is about to read its input. */
 static void frame(void);
@@ -317,8 +317,8 @@ void platform_poll(void)
     polled_tick = tick;
     if (!fresh) return;                             /* the same poll frame continues */
     waited = 0;
+    if (replay_end && poll_frames >= replay_end) longjmp(game_exit, 1);
     poll_frames++;
-    if (replay_end && poll_frames > replay_end) longjmp(game_exit, 1);
     sample_inputs();
     if (dump_every && poll_frames >= dump_from && (poll_frames - dump_from) % dump_every == 0) dump_state();
 }

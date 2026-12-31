@@ -6,8 +6,7 @@ checkpoints. Each typed global of recovery/data_model.json is located in both ru
 in the original and the port at the offset its mechanical name encodes (G_h01_XXXX;
 the port keeps the original layout), in a build through its link map. A global is
 compared field by field through its data-model type: numbers by value (the port
-keeps them in host byte order), pointers never (their values are addresses, which
-differ between layouts by design), UNKNOWN fields and padding only between two
+keeps them in host byte order), pointers by identifiable target, UNKNOWN fields and padding only between two
 Amiga runs (their byte order in the port is unknown). The report counts what was
 compared and what was not.
 
@@ -98,53 +97,83 @@ AMIGA_MEMORY = ((0x400, 0x80000), (0xC00000, 0xC80000))   # the trace profile: 5
 # state and device table (_devtab, _argv, _argc, _arg_len, _arg_lin) - the port starts without
 # a CLI (port/override/resident_F_766C.c), so they are listed as not compared.
 OS_HANDLES = {'G_h01_46DA': 'arc_file', 'G_h01_4700': 'main_arc_file_handle', 'G_h01_A7CE': 'startup file handle',
-              'G_h01_A7D2': 'dt2:dt2.as handle (resident_F_0FDE)', 'G_h01_9FA6': 'arc_file saved by jg_run'}
+              'G_h01_A7D2': 'dt2:dt2.as handle (resident_F_0FDE)', 'G_h01_9FA6': 'arc_file saved by jg_run',
+              'G_h01_6EAC': 'arc_file saved by ov07_F_0612'}
+# These long cells hold addresses. Never infer a pointer from a score or balance
+# just because the number happens to fall in the machine's address range.
+ADDRESS_LONGS = {
+    'G_h01_10EE', 'G_h01_46D2', 'G_h01_7998', 'G_h01_A460',  # grid, screen, cave and jungle bitmaps
+    'G_h01_2A16',  # channel 0 stream, written by the driver at 57E4
+    'G_h01_5484',  # 17 bitmaps loaded by ov05_F_3B6C and freed by ov05_F_0000
+    'G_h01_94CA',  # sprite address copied in ov11_F_1372
+    'G_h01_A7AC',  # plane allocated by 0FDE
+    'G_h01_B3C0', 'G_h01_B3C4',  # icon.library and the indirect call in 8534
+}
 LAUNCH_ENVIRONMENT = ('G_h01_B3A6', 'G_h01_B3B4', 'G_h01_B3B8', 'G_h01_B3BA', 'G_h01_B3BC')
 
 
-def layout_of(run, port):
+def data_targets(offsets):
+    """Translate only unambiguous linked symbol starts to original DATA offsets."""
+    targets = {}
+    for symbol, linked in offsets.items():
+        match = re.fullmatch(r'_G_h01_([0-9A-F]{4})', symbol)
+        if match:
+            targets[linked] = None if linked in targets else int(match[1], 16)
+    return targets
+
+
+def layout_of(run, port, compare_arena=False):
     """Where a run's DATA hunk lies and which values are addresses of its machine."""
     layout = json.loads((TRACE / run / 'state-layout.json').read_text())
     regions = [tuple(r) for r in layout.get('regions', [])] if port else \
         [(lo, hi - lo) for lo, hi in AMIGA_MEMORY]
-    return dict(data_base=layout['data_base'], data_size=layout['data_size'],
+    arena = (layout['arena_base'], layout['arena_size']) if compare_arena else None
+    return dict(data_base=layout['data_base'], data_size=layout['data_size'], arena=arena,
                 regions=[(lo, lo + size) for lo, size in regions])
 
 
 class Word:
     """A 4-byte cell that may hold an address (a typed pointer, or a long the code uses as one).
-    Two are equal when their values are equal, or when both point at the same offset of the
-    DATA hunk - the one region whose layout both machines share. Two addresses elsewhere (heap,
-    tables, OS structures) have no proven common identity: they compare equal but are counted
-    as incomparable (main reports them); a number never matches an address."""
-    __slots__ = ('raw', 'offset', 'address')
+    Compare offsets in a common layout. Opaque pairs do not establish a difference
+    or an agreement. A non-address (including NULL) compares by value."""
+    __slots__ = ('raw', 'offset', 'region')
 
     def __init__(self, raw, layout):
-        self.raw, self.offset, self.address = raw, None, False
-        if layout and layout['data_base'] <= raw < layout['data_base'] + layout['data_size']:
+        self.raw, self.offset, self.region = raw, None, None
+        if not raw or not layout:
+            return
+        arena = layout.get('arena')
+        if layout['data_base'] <= raw < layout['data_base'] + layout['data_size']:
+            self.region = 'data'
             self.offset = raw - layout['data_base']
-        elif layout and raw and any(lo <= raw < hi for lo, hi in layout['regions']):
-            self.address = True
+            if 'targets' in layout:
+                self.offset = layout['targets'].get(self.offset)
+        elif arena and arena[0] <= raw < arena[0] + arena[1]:
+            self.region, self.offset = 'arena', raw - arena[0]
+        elif any(lo <= raw < hi for lo, hi in layout['regions']):
+            self.region = 'external'
 
     def __eq__(self, other):
         if not isinstance(other, Word):
             return NotImplemented
-        if self.raw == other.raw:
-            return True
-        if self.offset is not None or other.offset is not None:
-            return self.offset == other.offset
-        return self.address and other.address
+        if self.region != other.region:
+            return False
+        if self.region is None:
+            return self.raw == other.raw
+        return self.opaque(other) or self.offset == other.offset
 
     def opaque(self, other):
-        return self.raw != other.raw and self.address and other.address
+        return self.region is not None and self.region == other.region and (
+            self.offset is None or other.offset is None)
 
     def hex(self):
-        return ('@%04x' % self.offset) if self.offset is not None else '%08x' % self.raw
+        if self.offset is None:
+            return '%08x' % self.raw
+        return ('arena+%x' if self.region == 'arena' else '@%04x') % self.offset
 
 
 def comparable(dump, at, parts, host_order, unknown, layout=None):
-    """The comparable cells of one global: numbers by value (big-endian bytes), 4-byte values
-    and pointers as Word, UNKNOWN bytes only when `unknown`."""
+    """Numbers by value (big-endian bytes), pointers as Word, UNKNOWN bytes only when requested."""
     out = []
     for offset, size, part in parts:
         if part == 'unknown' and not unknown:
@@ -152,7 +181,7 @@ def comparable(dump, at, parts, host_order, unknown, layout=None):
         raw = dump[at + offset:at + offset + size]
         if host_order and part != 'unknown':
             raw = raw[::-1]
-        if size == 4 and part in ('value', 'pointer'):
+        if size == 4 and part == 'pointer':
             out.append(Word(int.from_bytes(raw, 'big'), layout))
         else:
             out.append(bytes(raw))
@@ -160,11 +189,12 @@ def comparable(dump, at, parts, host_order, unknown, layout=None):
 
 
 def show(cells):
-    return cells.hex() if isinstance(cells, bytes) else ''.join(c.hex() for c in cells)
+    return cells.hex() if isinstance(cells, bytes) else ''.join(
+        str(int(c)) if isinstance(c, bool) else c.hex() for c in cells)
 
 
 def opaque(a, b):
-    """Whether two comparable tuples differ only in addresses with no common identity."""
+    """Whether any pair of addresses has no common identity."""
     return a != () and any(isinstance(x, Word) and isinstance(y, Word) and x.opaque(y) for x, y in zip(a, b))
 
 
@@ -228,6 +258,8 @@ def located_globals(model, structs, ours_at, port):
         if ours is None:
             counts['unlocated'].append(name); continue
         parts = layout(str(info.get('type', 'UNKNOWN')), structs)
+        if name in ADDRESS_LONGS and re.fullmatch(r'long(?:\s*\[\d+\])?', info.get('type') or ''):
+            parts = [(offset, width, 'pointer') for offset, width, _ in parts]
         if parts is None or sum(s for _, s, _ in parts) != size:
             parts = [(0, size, 'unknown')]
         for _, s, part in parts:
@@ -255,7 +287,8 @@ def best_lag(original, other, read_a, read_b, lags):
     for lag in lags:
         pairs = [(k + lag, k) for k in other if k + lag in original]
         if pairs:
-            share = sum(read_a(original[a]) == read_b(other[b]) for a, b in pairs) / len(pairs)
+            cells = ((read_a(original[a]), read_b(other[b])) for a, b in pairs)
+            share = sum(x == y and not opaque(x, y) for x, y in cells) / len(pairs)
             if share > best[1]:
                 best = (lag, share)
     return best
@@ -321,11 +354,11 @@ def main(argv=None):
     # The first run may be a port run too (port vs port: a mutation check): its layout records
     # the port's arena, and its dump is in host order.
     first_port = 'arena_base' in json.loads((TRACE / args.original_run / 'state-layout.json').read_text())
-    layout_a = layout_of(args.original_run, first_port)
-    layout_b = layout_of(args.build_run, args.port)
+    unknown = unknown and not first_port
+    layout_a = layout_of(args.original_run, first_port, first_port and args.port)
+    layout_b = layout_of(args.build_run, args.port, first_port and args.port)
     if not args.port:
-        layout_b = None                   # a build's DATA layout differs (link map): numbers only
-        layout_a = None
+        layout_b['targets'] = data_targets(ours_at)
     handle = lambda d, o, host: (int.from_bytes(d[o:o + 4], 'little' if host else 'big') != 0,)
     reads = [(name, orig, ours, size, kind,
               (lambda d, o=orig: handle(d, o, first_port)) if name in OS_HANDLES else
@@ -338,11 +371,11 @@ def main(argv=None):
     by_poll = has_polls(args.original_run) and has_polls(args.build_run)
     original = frames(args.original_run, 'poll' if by_poll else 'frame')
     built = frames(args.build_run, 'poll' if by_poll else 'frame')
-    print('globals located: %d (%d not located); bytes compared: %d values%s, %d pointer%s'
+    print('globals located: %d (%d not located); layout: %d value bytes%s, %d pointer bytes%s'
           % (counts['globals'], len(counts['unlocated']), counts['value_bytes'],
-             '' if args.port else ' + %d UNKNOWN' % counts['unknown_bytes'], counts['pointer_bytes'],
-             ' (by DATA-hunk target); not compared: %d UNKNOWN/padding' % counts['unknown_bytes'] if args.port
-             else ' (by value: the build\'s layout differs)'))
+             ' + %d UNKNOWN' % counts['unknown_bytes'] if unknown else '', counts['pointer_bytes'],
+             ' (by target); skipped: %d UNKNOWN/padding' % counts['unknown_bytes'] if not unknown
+             else ' (by unique DATA symbol)'))
     if args.sequences:
         rows = sequence_differences(original, built, reads)
         print('globals compared: %d; value sequences differing: %d' % (len(reads), len(rows)))
@@ -358,16 +391,25 @@ def main(argv=None):
     if by_poll:
         unit = 'poll'                                        # the same input read on both machines
     elif args.port:
-        original, built, unit = by_clock(original, False), by_clock(built, True), 'clock'
+        original, built, unit = by_clock(original, first_port), by_clock(built, True), 'clock'
         original.pop(0, None); built.pop(0, None)            # before the game started its clock
     else:
         built, unit = {frame - args.shift: data for frame, data in built.items()}, 'frame'
     common = sorted(set(original) & set(built))
+    if not common:
+        ap.error('no common %s checkpoints' % unit)
     step = min((b - a for a, b in zip(common, common[1:])), default=1) or 1
     lags = range(-args.max_lag // step * step, args.max_lag + 1, step)
-    rows = []
+    rows, incomparable = [], []
     for name, orig, ours, size, kind, read_a, read_b in reads:
-        differing = [k for k in common if read_a(original[k]) != read_b(built[k])]
+        differing, partial = [], False
+        for k in common:
+            a, b = read_a(original[k]), read_b(built[k])
+            if a != b:
+                differing.append(k)
+            partial = partial or opaque(a, b)
+        if partial:
+            incomparable.append(name)
         if not differing:
             continue
         k = differing[0]
@@ -375,14 +417,13 @@ def main(argv=None):
         rows.append(dict(name=name, type=kind, first=k, differing=len(differing), lag=lag, agree_at_lag=round(share, 3),
                          original=show(read_a(original[k])), other=show(read_b(built[k]))))
     rows.sort(key=lambda r: (r['first'], r['name']))
-    incomparable = sorted(name for name, orig, ours, size, kind, read_a, read_b in reads
-                          if any(opaque(read_a(original[k]), read_b(built[k])) for k in common))
+    equal = len(reads) - len(set(incomparable) | {r['name'] for r in rows})
     print('checkpoints compared: %d (%s %s..%s); globals compared: %d; equal at every checkpoint: %d; differing: %d'
           % (len(common), unit, common[0] if common else None, common[-1] if common else None,
-             len(reads), len(reads) - len(rows), len(rows)))
+             len(reads), equal, len(rows)))
     print('  (lag: the same values later in the original (+) or earlier (-); agree: share of checkpoints at that lag)')
     if incomparable:
-        print('  addresses outside the DATA hunk, no common identity (incomparable, not counted as equal values): %s'
+        print('  addresses with no common identity (incomparable, not counted as equal values): %s'
               % ', '.join(incomparable))
     print('  OS file handles compared as open/closed: %s; launch environment not compared: %s'
           % (', '.join(sorted(OS_HANDLES)), ', '.join(LAUNCH_ENVIRONMENT)))
@@ -391,7 +432,7 @@ def main(argv=None):
             unit, r['first'], r['differing'], len(common), r['lag'], 100 * r['agree_at_lag'], r['name'],
             str(r['type'])[:26], r['original'][:16], r['other'][:16]))
     report = dict(unit=unit, checkpoints=common, counts=counts, compared=len(reads), differences=rows,
-                  incomparable_addresses=incomparable, os_handles=sorted(OS_HANDLES),
+                  equal=equal, incomparable_addresses=incomparable, os_handles=sorted(OS_HANDLES),
                   launch_environment=list(LAUNCH_ENVIRONMENT))
     out = TRACE / ('compare-%s-%s.json' % (args.original_run, args.build_run))
     out.write_text(json.dumps(report, indent=1) + '\n', encoding='utf-8')

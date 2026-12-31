@@ -11,7 +11,7 @@ extern char G_h01_0A88;
 extern char G_h01_0A89;
 extern char plane_scene_palette[1];
 extern char keyboard_direction_input_enabled;
-extern long G_h01_2A16;
+extern long audio_channel_0_stream;
 extern long palette_cycle_callback_index;
 extern char palette_cycle_countdown_step;
 extern long screen_rast_port;
@@ -27,7 +27,7 @@ extern int G_h01_5456;
 extern int G_h01_5458;
 extern char G_h01_545E[1];
 extern char G_h01_5482;
-extern long G_h01_5484[17];
+extern long plane_object_bitmaps[17];
 extern char G_h01_54D0[1];
 extern char G_h01_54D2[1];
 extern char G_h01_54D8[1];
@@ -191,7 +191,7 @@ extern char G_h01_5E62;
 extern int draw_decimal_value();
 extern int request_disk();
 extern int arc_read_index();
-extern int load_arc_record();
+extern int LoadIT();
 extern int switch_display_buffer();
 extern int fade_palette_to_target();
 extern int fade_palette_to_black();
@@ -202,8 +202,8 @@ extern int free_bitmap();
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
 extern unsigned int F_h00_463E();
-extern int F_h00_4D04();
-extern int F_h00_4EC6();
+extern int load_scene_sample_set();
+extern int free_scene_sample_set();
 extern int play_sound();
 extern int Close();
 extern int Delay();
@@ -282,21 +282,21 @@ char b;
     arc_file = Open("DT1:plane.arc", 1005L);
     arc_read_index(arc_file);
     plane_load_course_scene_assets();
-    load_arc_record(61, &G_h01_544E);
-    load_arc_record(62, &G_h01_593E);
-    load_arc_record(63, &G_h01_5974);
-    load_arc_record(64, &G_h01_59AA);
-    load_arc_record(65, &G_h01_5CD4);
-    load_arc_record(66, &G_h01_5D0A);
-    load_arc_record(67, &G_h01_5D76);
+    LoadIT(61, &G_h01_544E);
+    LoadIT(62, &G_h01_593E);
+    LoadIT(63, &G_h01_5974);
+    LoadIT(64, &G_h01_59AA);
+    LoadIT(65, &G_h01_5CD4);
+    LoadIT(66, &G_h01_5D0A);
+    LoadIT(67, &G_h01_5D76);
     G_h01_593E = 8;
     G_h01_5940 = 0xb2;
     G_h01_5974 = 0x48;
     G_h01_5976 = 0xb9;
     play_sound(0);
-    F_h00_4EC6();
+    free_scene_sample_set();
     request_disk(1);
-    F_h00_4D04(5);
+    load_scene_sample_set(5);
     request_disk(1);
     arc_read_index(arc_file);
     Close(arc_file);
@@ -370,7 +370,7 @@ char b;
             plane_shake_scene_object();
             plane_draw_scrolling_frame(&G_h01_544E);
             switch_display_buffer();
-            while (G_h01_2A16 != 0)
+            while (audio_channel_0_stream != 0)
                 ;
             goto CC2;
         }
@@ -593,7 +593,7 @@ CC2:
 D8E:
     free_bitmap_planes(&G_h01_545E, G_h01_5456, G_h01_5458);
     for (i = 0; i < 17; i++)
-        free_bitmap(G_h01_5484[i]);
+        free_bitmap(plane_object_bitmaps[i]);
     for (i = 0; i < 2; i++) {
         free_bitmap_planes(RECA(G_h01_5544, i), RECW(G_h01_553C, i), RECW(G_h01_553E, i));
         free_bitmap_planes(RECA(G_h01_568C, i), RECW(G_h01_5684, i), RECW(G_h01_5686, i));
@@ -661,19 +661,19 @@ D8E:
     free_bitmap_planes(&G_h01_5D50, G_h01_5D48, G_h01_5D4A);
     free_bitmap_planes(&G_h01_5D86, G_h01_5D7E, G_h01_5D80);
     play_sound(0);
-    F_h00_4EC6();
+    free_scene_sample_set();
     request_disk(1);
     if (st == 0) {
         i = (unsigned int)F_h00_463E() % 3;
         switch (i) {
         case 0:
-            F_h00_4D04(6);
+            load_scene_sample_set(6);
             break;
         case 1:
-            F_h00_4D04(19);
+            load_scene_sample_set(19);
             break;
         case 2:
-            F_h00_4D04(20);
+            load_scene_sample_set(20);
             break;
         }
         palette_cycle_countdown_step = 0;
@@ -681,9 +681,9 @@ D8E:
         fade_palette_to_black();
         play_sound(0x77);
         Delay(0x32L);
-        while (G_h01_2A16 != 0)
+        while (audio_channel_0_stream != 0)
             ;
-        F_h00_4EC6();
+        free_scene_sample_set();
     }
     palette_cycle_countdown_step = 0;
     palette_cycle_callback_index = 0;

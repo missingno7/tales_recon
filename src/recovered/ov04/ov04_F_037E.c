@@ -23,7 +23,7 @@ extern int request_disk();
 extern long Open();
 extern int arc_read_index();
 extern unsigned int F_h00_463E();
-extern long load_arc_record();
+extern long LoadIT();
 extern long F_h00_0976();
 extern int sscanf();
 extern int free_text_block();
@@ -82,7 +82,7 @@ again:
             bombastium_location_index = ((char *)&i)[1];
         --value;
         result = 0;
-        result = load_arc_record(value, result);
+        result = LoadIT(value, result);
         name = ((struct Object *)result)->name;
         name = F_h00_0976(name, buffer);
         sscanf(buffer, "%d", slot->text);

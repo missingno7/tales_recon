@@ -14,7 +14,7 @@ struct Object {
     long name;
 };
 
-extern long G_h01_2A16;
+extern long audio_channel_0_stream;
 extern char G_h01_14E6;
 extern long screen_rast_port;
 extern long archive_image_bitmap;
@@ -29,7 +29,7 @@ extern long total_money;
 extern char bombastium_location_index;
 extern char *G_h01_5370;
 extern struct Pair G_h01_A768;
-extern int G_h01_0666;
+extern int map_nearest_location_index;
 extern int G_h01_4442;
 extern int G_h01_4444;
 extern int G_h01_44B0;
@@ -59,7 +59,7 @@ extern int G_h01_44EC;
 extern int G_h01_44EE;
 extern int G_h01_44F4;
 extern char G_h01_5E5E;
-extern char G_h01_46E5;
+extern char matter_transmitter_selected;
 extern char G_h01_451B;
 extern int map_input_action;
 extern int map_direction_hold_count;
@@ -70,11 +70,11 @@ extern int map_cursor_vertical_step;
 extern int clear_input_direction_and_fire_state();
 extern int play_sound();
 extern int SetRast();
-extern int F_h00_4EC6();
+extern int free_scene_sample_set();
 extern int request_disk();
-extern int F_h00_4D04();
+extern int load_scene_sample_set();
 extern int arc_read_index();
-extern long load_arc_record();
+extern long LoadIT();
 extern int BltBitMap();
 extern int draw_text();
 extern int draw_masked_sprite();
@@ -136,38 +136,38 @@ char *flag;
     ent = 0;
     clear_input_direction_and_fire_state();
     play_sound(0x21);
-    while (G_h01_2A16 != 0)
+    while (audio_channel_0_stream != 0)
         ;
     play_sound(0);
     SetRast(screen_rast_port, 0L);
-    F_h00_4EC6();
+    free_scene_sample_set();
     request_disk(1);
-    F_h00_4D04(1);
+    load_scene_sample_set(1);
     request_disk(1);
     arc_read_index(arc_file);
     if (p1 == 1)
-        load_arc_record(0x14, archive_image_bitmap);
+        LoadIT(0x14, archive_image_bitmap);
     else
-        load_arc_record(0x15, archive_image_bitmap);
-    h = load_arc_record(0x16, h);
-    load_arc_record(0x18, &G_h01_4442);
+        LoadIT(0x15, archive_image_bitmap);
+    h = LoadIT(0x16, h);
+    LoadIT(0x18, &G_h01_4442);
     G_h01_4442 = 0x16;
     G_h01_4444 = 0x73;
-    load_arc_record(0x17, &G_h01_44AE);
+    LoadIT(0x17, &G_h01_44AE);
     G_h01_44AE = 0x28;
     G_h01_44B0 = 0xac;
-    load_arc_record(0x19, &G_h01_4478);
+    LoadIT(0x19, &G_h01_4478);
     G_h01_4478 = 8;
     G_h01_447A = 0xaf;
-    load_arc_record(0x1a, &G_h01_43D6);
+    LoadIT(0x1a, &G_h01_43D6);
     G_h01_43D6 = 0xc0;
     G_h01_43D8 = 0xaa;
-    load_arc_record(0x1b, &G_h01_440C);
+    LoadIT(0x1b, &G_h01_440C);
     G_h01_440C = 0xf8;
     G_h01_440E = 0xae;
-    load_arc_record(0x1c, &G_h01_A768);
+    LoadIT(0x1c, &G_h01_A768);
     if (matter_transmitter_unlocked && p1) {
-        load_arc_record(0x1d, &G_h01_44E4);
+        LoadIT(0x1d, &G_h01_44E4);
         G_h01_44E4 = 0x119;
         G_h01_44E6 = 0xaa;
     }
@@ -201,9 +201,9 @@ char *flag;
             F_h04_1D32();
             shutdown_av("Beagle-Boy");
         }
-        load_arc_record(0x14, archive_image_bitmap);
+        LoadIT(0x14, archive_image_bitmap);
         play_sound(0x21);
-        while (G_h01_2A16 != 0)
+        while (audio_channel_0_stream != 0)
             ;
         fade_palette_to_black();
     }
@@ -248,11 +248,11 @@ char *flag;
             }
             if (x >= 0x18 && x <= 0x125 && y >= 0x14 && y <= 0x9f) {
                 if (p1 == 1)
-                    r = map_show_location_details(G_h01_0666);
+                    r = map_show_location_details(map_nearest_location_index);
                 else
                     r = 1;
                 if (r == 1) {
-                    r = G_h01_0666;
+                    r = map_nearest_location_index;
                     break;
                 }
                 if (r == 0x24) {
@@ -266,20 +266,20 @@ char *flag;
         if (x >= G_h01_4442 && x <= G_h01_4442 + 0x30 && y >= G_h01_4444 && y <= G_h01_4444 + 0x30) {
             draw_text(0x88, 6, "OFFICE", 1, 0xf);
         } else if (x >= 0x18 && x <= 0x125 && y >= 0x14 && y <= 0x9f) {
-            G_h01_0666 = 0;
+            map_nearest_location_index = 0;
             ent = map_location_table;
             t1 = squared_distance(x, ent->point->x, y, ent->point->y);
             for (i = 0; i < 35 && ent->point != 0; i++, ent++) {
                 t2 = squared_distance(x, ent->point->x, y, ent->point->y);
                 if (t2 < t1) {
-                    G_h01_0666 = i;
+                    map_nearest_location_index = i;
                     t1 = t2;
                 }
             }
-            ent = &map_location_table[G_h01_0666];
+            ent = &map_location_table[map_nearest_location_index];
             k = strlen(ent->point);
             k = k << 2;
-            if (bombastium_location_index == G_h01_0666)
+            if (bombastium_location_index == map_nearest_location_index)
                 draw_text(0xa0 - k, 6, ent->point, 7, 0xf);
             else
                 draw_text(0xa0 - k, 6, ent->point, 1, 0xf);
@@ -405,7 +405,7 @@ int n;
     arc_read_index(arc_file);
     p = &map_location_table[n];
     q = 0;
-    q = load_arc_record(p->point->selected, q);
+    q = LoadIT(p->point->selected, q);
     r1 = ((struct Object *)q)->name;
     r1 = F_h00_0976(r1, buf);
     r1 = F_h00_0976(r1, buf);
@@ -416,7 +416,7 @@ int n;
     u2 = arc_file;
     p = &map_location_table[n];
     s = 0;
-    s = load_arc_record((*(struct Pair **)p->reserved)->first, s);
+    s = LoadIT((*(struct Pair **)p->reserved)->first, s);
     r2 = ((struct Object *)s)->name;
     r2 = F_h00_0976(r2, buf);
     r4 = r2;
@@ -535,12 +535,12 @@ int n;
             e = 36;
             break;
         case 1:
-            G_h01_46E5 = 0;
+            matter_transmitter_selected = 0;
             draw_map_option_outline(&G_h01_440C, 32, 18);
             e = 1;
             break;
         case 2:
-            G_h01_46E5 = 1;
+            matter_transmitter_selected = 1;
             draw_map_option_outline(&G_h01_44E4, 37, 27);
             e = 1;
             break;

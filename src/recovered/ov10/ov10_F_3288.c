@@ -19,9 +19,9 @@ extern int BltBitMap();
 extern int switch_display_buffer();
 extern int draw_masked_sprite();
 extern int request_disk();
-extern int F_h00_4EC6();
-extern int F_h00_4D04();
-extern int load_arc_record();
+extern int free_scene_sample_set();
+extern int load_scene_sample_set();
+extern int LoadIT();
 extern int Delay();
 extern int play_sound();
 extern int SetRast();
@@ -53,9 +53,9 @@ void recovered()
         switch_display_buffer();
     }
     request_disk(2);
-    F_h00_4EC6();
-    F_h00_4D04(7);
-    load_arc_record(0x1b, &G_h01_752A);
+    free_scene_sample_set();
+    load_scene_sample_set(7);
+    LoadIT(0x1b, &G_h01_752A);
     G_h01_752A = 0x62;
     G_h01_752C = 0x37;
     G_h01_755E = 4;
@@ -95,6 +95,6 @@ void recovered()
     switch_display_buffer();
     Delay(0x96L);
     fade_palette_to_black();
-    F_h00_4EC6();
+    free_scene_sample_set();
     free_bitmap_planes(&G_h01_753A, G_h01_7532, G_h01_7534);
 }

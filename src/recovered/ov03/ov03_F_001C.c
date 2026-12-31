@@ -8,7 +8,7 @@ extern char G_h01_17A6[1];
 extern char G_h01_17E6[1];
 extern char G_h01_1866[1];
 extern char G_h01_18A6[1];
-extern long G_h01_2A16;
+extern long audio_channel_0_stream;
 extern long palette_cycle_callback_index;
 extern char palette_cycle_countdown_step;
 extern struct PointRef map_location_table[36];
@@ -22,7 +22,7 @@ extern char game_day;
 extern char rival_day_counter;
 extern char current_location;
 extern char matter_transmitter_unlocked;
-extern char G_h01_46E5;
+extern char matter_transmitter_selected;
 extern long total_money;
 extern long rival_unbanked_treasure_value;
 extern long player_banked_cash;
@@ -55,8 +55,8 @@ extern int draw_text();
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
 extern unsigned int F_h00_463E();
-extern int F_h00_4D04();
-extern int F_h00_4EC6();
+extern int load_scene_sample_set();
+extern int free_scene_sample_set();
 extern int play_sound();
 extern int FreeSeg();
 extern int mul36();
@@ -102,7 +102,7 @@ recovered()
     } while (idx < 8);
     play_game_startup_sequence();
     input_fire_action_capture_enabled = 0;
-    F_h00_4EC6();
+    free_scene_sample_set();
     FreeSeg(play_game_startup_sequence);
     ui_choose_difficulty();
     done = 0;
@@ -110,7 +110,7 @@ recovered()
 
     bombastium_location_index = 0;
     matter_transmitter_unlocked = 0;
-    G_h01_46E5 = 0;
+    matter_transmitter_selected = 0;
     ((char *)rival_treasure_collected)[409] = 0;
     game_day = 1;
     G_h01_46DF = 0;
@@ -238,7 +238,7 @@ recovered()
         fade_palette_to_target(G_h01_17A6);
         clear_input_direction_and_fire_state();
         idx = 0;
-        while (G_h01_2A16 != 0) {
+        while (audio_channel_0_stream != 0) {
             idx = poll_controller_and_keyboard_input();
             if (idx & 0x80)
                 break;
@@ -251,7 +251,7 @@ recovered()
         }
         fade_palette_to_black();
         play_sound(0x21);
-        while (G_h01_2A16 != 0)
+        while (audio_channel_0_stream != 0)
             ;
         play_sound(0);
         st = tc;
@@ -259,7 +259,7 @@ recovered()
         }
         idx = (char)calculate_travel_days(current_location, st);
         if (idx != 0) {
-            if (G_h01_46E5 != 0) {
+            if (matter_transmitter_selected != 0) {
         mod = F_h00_463E() % 100;
         if ((unsigned int)mod > (unsigned int)((difficulty_level + 1) << 3)) {
             game_day += calculate_travel_days(current_location, st);
@@ -270,7 +270,7 @@ recovered()
             play_sound(0);
             Delay(5L);
             play_sound(0x45);
-            while (G_h01_2A16 != 0)
+            while (audio_channel_0_stream != 0)
                 ;
             idx = 1;
             do {
@@ -301,27 +301,27 @@ recovered()
                 r8 = (char)calculate_travel_days(current_location, st);
                 load_scene_graphic(3);
                 play_sound(0x21);
-                while (G_h01_2A16 != 0)
+                while (audio_channel_0_stream != 0)
                     ;
                 play_sound(0);
-                F_h00_4EC6();
+                free_scene_sample_set();
                 request_disk(1);
                 idx = F_h00_463E() % 3;
                 switch (idx) {
                 case 0:
-                    F_h00_4D04(3);
+                    load_scene_sample_set(3);
                     draw_text(168, 60, "Launchpad McQuack,", 1, 0);
                     draw_text(168, 76, "Flying Ace...", 1, 0);
                     draw_text(168, 92, "At your service!", 1, 0);
                     break;
                 case 1:
-                    F_h00_4D04(13);
+                    load_scene_sample_set(13);
                     draw_text(168, 60, "Ready to", 1, 0);
                     draw_text(168, 76, "hit the skies,", 1, 0);
                     draw_text(168, 92, "Mr. McD!", 1, 0);
                     break;
                 case 2:
-                    F_h00_4D04(14);
+                    load_scene_sample_set(14);
                     draw_text(168, 60, "Ready to", 1, 0);
                     draw_text(168, 76, "take off,", 1, 0);
                     draw_text(168, 92, "Mr. McD!", 1, 0);
@@ -334,9 +334,9 @@ recovered()
                 palette_fade_target = G_h01_1866;
                 fade_palette_to_target(G_h01_1866);
                 play_sound(0x77);
-                while (G_h01_2A16 != 0)
+                while (audio_channel_0_stream != 0)
                     ;
-                F_h00_4EC6();
+                free_scene_sample_set();
                 switch (difficulty_level) {
                 case 0:
                     idx = 25;
@@ -441,20 +441,20 @@ recovered()
                 request_disk(1);
                 arc_read_index(arc_file);
             } else {
-                F_h00_4EC6();
+                free_scene_sample_set();
                 tmp = F_h00_463E() % 3;
                 request_disk(2);
                 switch (tmp) {
                 case 0:
-                    F_h00_4D04(11);
+                    load_scene_sample_set(11);
                     tmp = 0x77;
                     break;
                 case 1:
-                    F_h00_4D04(11);
+                    load_scene_sample_set(11);
                     tmp = 0x27;
                     break;
                 case 2:
-                    F_h00_4D04(24);
+                    load_scene_sample_set(24);
                     tmp = 0x49;
                     break;
                 }
@@ -479,7 +479,7 @@ recovered()
                     play_sound(0x24);
                 palette_cycle_countdown_step = 0;
                 palette_cycle_callback_index = 0;
-                F_h00_4EC6();
+                free_scene_sample_set();
             }
             fade_palette_to_black();
             player_treasure_collected[current_location].value = 1;
@@ -532,9 +532,9 @@ recovered()
         F_h04_1A3A(1);
         F_h04_1AA2(1);
     }
-    F_h00_4EC6();
+    free_scene_sample_set();
     request_disk(1);
-    F_h00_4D04(0);
+    load_scene_sample_set(0);
     request_disk(1);
     arc_read_index(arc_file);
     done = ui_prompt_play_again();

@@ -6,7 +6,7 @@ This resident code is the shared machinery behind what the player sees between g
 
 ## Screens and presentation
 
-The display is a 320-by-200, five-plane bitmap. AV setup creates two screen bitmaps and a separate bitmap used as an archive-image destination (`initialize_av`). `switch_display_buffer` switches the screen bitmap attached to the RastPort, waits for a viewport boundary, and loads the view, so drawing and display changes follow the original buffer order. `load_scene_graphic` reads an indexed archive image and, for the cases that draw a scene image, blits it to the active screen bitmap.
+The display is a 320-by-200, five-plane bitmap. AV setup creates two screen bitmaps and a separate bitmap used as an archive-image destination (`InitAV`). `switch_display_buffer` switches the screen bitmap attached to the RastPort, waits for a viewport boundary, and loads the view, so drawing and display changes follow the original buffer order. `load_scene_graphic` reads an indexed archive image and, for the cases that draw a scene image, blits it to the active screen bitmap.
 
 The display uses a 32-word 0RGB palette. `copy_palette_to_color_map` copies palette words into the ColorMap color array; `copy_palette_to_copper_lists` copies them into both Copper lists. `fade_palette_to_target` approaches a target by moving each color component one nibble at a time, while `fade_palette_to_black` steps the current palette toward black. These transitions are visible screen fades, not palette metadata stored in each bitmap record. The source that chooses the fade target depends on the screen being loaded (`show_clue_screen`, `load_scene_graphic`).
 
@@ -16,7 +16,7 @@ Sprites use an embedded Amiga BitMap view. `build_sprite_mask` clears and builds
 
 ## Archive resources and codecs
 
-An `.arc` file begins with a little-endian record count and a table of little-endian 32-bit record offsets. `arc_read_index` reads that index, and `read_arc_record_header` seeks to an indexed offset and reads a 16-byte record header. The header gives a stored byte count, a kind, and kind-specific words (`formats/arc.md`). The loader dispatches kinds in `load_arc_record`:
+An `.arc` file begins with a little-endian record count and a table of little-endian 32-bit record offsets. `arc_read_index` reads that index, and `read_arc_record_header` seeks to an indexed offset and reads a 16-byte record header. The header gives a stored byte count, a kind, and kind-specific words (`formats/arc.md`). The loader dispatches kinds in `LoadIT`:
 
 - Kinds 1 and 2 are five-plane RLE bitmaps. Tokens encode either a run of literal bytes or a run that repeats one byte; `decode_rle_bitmap` writes the resulting bytes plane by plane and row by row.
 - Kind 3 allocates a text block and reads its stored bytes. Its exposed `TextBlock.length` comes from the low word of the stored-size field.
@@ -27,7 +27,7 @@ The RLE and sample routines consume bytes through a shared 1024-byte refill buff
 
 ## Memory and frame timing
 
-AV setup requests a contiguous cleared chip-memory block through `initialize_chip_memory_pool`; teardown releases it through `free_chip_memory_pool`. The tracked region records its address bounds, a free-byte value, and a linked list used by the memory reports (`free_memory_checked`, `report_memory_usage`, `dump_memory_list`). Archive-created bitmap and text records allocate from the game memory header and have matching cleanup helpers (`allocate_bitmap_planes`, `free_bitmap_planes`, `allocate_bitmap`, `free_bitmap`, `free_archive_bitmap`, `free_text_block`). Allocation failure and invalid frees take the existing error paths (`report_loader_error`, `allocate_memory_or_report`, `free_memory_checked`).
+AV setup requests a contiguous cleared chip-memory block through `initialize_chip_memory_pool`; teardown releases it through `free_chip_memory_pool`. The tracked region records its address bounds, a free-byte value, and a linked list used by the memory reports (`free_memory_checked`, `report_memory_usage`, `dump_memory_list`). Archive-created bitmap and text records allocate from the game memory header and have matching cleanup helpers (`AllocPlane`, `free_bitmap_planes`, `AllocBM`, `free_bitmap`, `free_archive_bitmap`, `free_text_block`). Allocation failure and invalid frees take the existing error paths (`report_loader_error`, `allocate_memory_or_report`, `free_memory_checked`).
 
 The frame clock comes from the vertical-blank server `vblank_server`: each VBlank increments `game_frame_tick`, invokes the registered game callback, and then updates frame-based audio state. `wait_for_next_frame_tick` waits until that tick changes. This means a port must preserve the callback order and the frame at which a wait resumes; the code does not use a free-running host timer as its game clock (`docs/platform.md`, section `Timing and interrupt model`).
 

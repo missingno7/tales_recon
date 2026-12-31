@@ -7,20 +7,20 @@ struct Rec {
 };
 
 extern int play_sound();
-extern int F_h00_4EC6();
+extern int free_scene_sample_set();
 extern int fade_palette_to_black();
 extern int SetRast();
 extern int request_disk();
 extern long Open();
 extern int arc_read_index();
-extern int load_arc_record();
+extern int LoadIT();
 extern int clear_input_direction_and_fire_state();
 extern int wait_for_fire_input();
 extern int free_bitmap_planes();
 extern int Close();
 extern int endgame_present_wealth_result();
 
-extern long G_h01_2A16;
+extern long audio_channel_0_stream;
 extern long screen_rast_port;
 extern long archive_image_bitmap;
 extern long arc_file;
@@ -85,30 +85,30 @@ recovered()
     int t1;
 
     play_sound(33);
-    while (G_h01_2A16)
+    while (audio_channel_0_stream)
         ;
-    F_h00_4EC6();
+    free_scene_sample_set();
     fade_palette_to_black();
     SetRast(screen_rast_port, 0L);
     saved = arc_file;
     request_disk(2);
     arc_file = Open("DT2:mac.arc", 1005L);
     arc_read_index(arc_file);
-    load_arc_record(0, &G_h01_2F1E);
-    load_arc_record(1, &G_h01_2F54);
-    load_arc_record(2, &G_h01_2F8A);
-    load_arc_record(3, &G_h01_2FC0);
-    load_arc_record(4, &G_h01_2FF6);
-    load_arc_record(5, archive_image_bitmap);
-    load_arc_record(6, &G_h01_302C);
-    load_arc_record(7, &G_h01_3062);
-    load_arc_record(8, &G_h01_3098);
-    load_arc_record(9, G_h01_30CE);
-    load_arc_record(10, &G_h01_3104);
-    load_arc_record(11, &G_h01_313A);
-    load_arc_record(12, &G_h01_3170);
-    load_arc_record(13, &G_h01_31A6);
-    load_arc_record(14, &G_h01_31DC);
+    LoadIT(0, &G_h01_2F1E);
+    LoadIT(1, &G_h01_2F54);
+    LoadIT(2, &G_h01_2F8A);
+    LoadIT(3, &G_h01_2FC0);
+    LoadIT(4, &G_h01_2FF6);
+    LoadIT(5, archive_image_bitmap);
+    LoadIT(6, &G_h01_302C);
+    LoadIT(7, &G_h01_3062);
+    LoadIT(8, &G_h01_3098);
+    LoadIT(9, G_h01_30CE);
+    LoadIT(10, &G_h01_3104);
+    LoadIT(11, &G_h01_313A);
+    LoadIT(12, &G_h01_3170);
+    LoadIT(13, &G_h01_31A6);
+    LoadIT(14, &G_h01_31DC);
     play_sound(0);
     clear_input_direction_and_fire_state();
     G_h01_2F1E = 40;

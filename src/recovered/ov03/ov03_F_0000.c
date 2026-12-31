@@ -1,10 +1,10 @@
-extern int initialize_av();
+extern int InitAV();
 extern int game_run_adventure();
 extern int shutdown_av();
 
 recovered()
 {
-    initialize_av();
+    InitAV();
     game_run_adventure();
     shutdown_av("");
 }

@@ -30,7 +30,7 @@ extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern struct UiState G_h01_50E6;
 extern int request_disk();
-extern int load_arc_record();
+extern int LoadIT();
 extern int BltBitMap();
 extern int draw_masked_sprite();
 
@@ -39,12 +39,12 @@ int a,b,c;
 {
     request_disk(1);
     if (!a && c) {
-        load_arc_record(3,archive_image_bitmap);
-        load_arc_record(4,&G_h01_50E6.x1);
-        load_arc_record(5,&G_h01_50E6.x4);
-        load_arc_record(6,&G_h01_50E6.x2);
-        load_arc_record(7,&G_h01_50E6.x3);
-        load_arc_record(8,&G_h01_50E6.x0);
+        LoadIT(3,archive_image_bitmap);
+        LoadIT(4,&G_h01_50E6.x1);
+        LoadIT(5,&G_h01_50E6.x4);
+        LoadIT(6,&G_h01_50E6.x2);
+        LoadIT(7,&G_h01_50E6.x3);
+        LoadIT(8,&G_h01_50E6.x0);
     }
         G_h01_50E6.x4=33;
         G_h01_50E6.y4=48;

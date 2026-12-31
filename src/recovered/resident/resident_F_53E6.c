@@ -4,9 +4,9 @@ extern int wait_for_next_frame_tick();
 extern int remove_input_device_handler();
 extern int RemIntServer();
 extern int Close();
-extern int F_h00_4EC6();
-extern long G_h01_A7CE;
-extern long G_h01_A7D2;
+extern int free_scene_sample_set();
+extern long dt1_sample_archive;
+extern long dt2_sample_archive;
 extern long vertical_blank_interrupt_record;
 recovered()
 {
@@ -15,7 +15,7 @@ recovered()
  wait_for_next_frame_tick();
  RemIntServer(5L,&vertical_blank_interrupt_record);
  remove_input_device_handler();
- F_h00_4EC6();
- Close(G_h01_A7CE);
- Close(G_h01_A7D2);
+ free_scene_sample_set();
+ Close(dt1_sample_archive);
+ Close(dt2_sample_archive);
 }

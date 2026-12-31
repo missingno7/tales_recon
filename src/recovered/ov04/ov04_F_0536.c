@@ -15,7 +15,7 @@ extern char market_price_history;
 extern int request_disk();
 extern long Open();
 extern int arc_read_index();
-extern long load_arc_record();
+extern long LoadIT();
 extern long F_h00_0976();
 extern int sscanf();
 extern int F_h00_463E();
@@ -50,7 +50,7 @@ recovered()
 
     for (i = 0; i < 15; ++i) {
         item = 0;
-        item = (struct ArcEntry *)load_arc_record(i, (long)item);
+        item = (struct ArcEntry *)LoadIT(i, (long)item);
         name = item->text;
         id = item->length;
         item->text[item->length - 1] = 0;
@@ -76,7 +76,7 @@ recovered()
 
     for (i = 0; i < 5; ++i) {
         item = 0;
-        item = (struct ArcEntry *)load_arc_record(i, (long)item);
+        item = (struct ArcEntry *)LoadIT(i, (long)item);
         name = item->text;
         id = item->length;
         j = 0;

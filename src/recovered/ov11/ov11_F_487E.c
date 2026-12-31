@@ -3,7 +3,7 @@ extern int jg_draw_visible_platforms();
 extern int jg_advance_hazard_motion();
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
-extern long G_h01_A460;
+extern long jg_scrolling_bitmap;
 extern int G_h01_8A6E[1];
 extern int G_h01_8A3E;
 extern int G_h01_94AE;
@@ -19,7 +19,7 @@ int x,y,width,height;
     last=(x+48)%104;
     while (progress<width) {
         step=(104-last<width-progress)?(104-last):(width-progress);
-        BltBitMap((long)G_h01_A460,(long)last,(long)0,
+        BltBitMap((long)jg_scrolling_bitmap,(long)last,(long)0,
             (long)active_screen_bitmap,(long)local_y,(long)0,(long)step,
             (long)176,(long)192,(long)255,(long)0);
         progress+=step;

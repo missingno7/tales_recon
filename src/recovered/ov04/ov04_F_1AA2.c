@@ -1,7 +1,7 @@
 extern long F_h00_463E();
-extern int F_h00_4EC6();
+extern int free_scene_sample_set();
 extern int request_disk();
-extern int F_h00_4D04();
+extern int load_scene_sample_set();
 extern int load_scene_graphic();
 extern int play_sound();
 extern int arc_read_index();
@@ -15,17 +15,17 @@ int a;
 
     if (a) {
         value=(unsigned)F_h00_463E()%3;
-        F_h00_4EC6();
+        free_scene_sample_set();
         request_disk(2);
         switch (value) {
         case 0:
-            F_h00_4D04(9);
+            load_scene_sample_set(9);
             break;
         case 2:
-            F_h00_4D04(17);
+            load_scene_sample_set(17);
             break;
         case 3:
-            F_h00_4D04(18);
+            load_scene_sample_set(18);
             break;
         }
         load_scene_graphic(12);
@@ -34,9 +34,9 @@ int a;
         arc_read_index(arc_file);
     } else {
         value=(F_h00_463E()&1) ? 15 : 16;
-        F_h00_4EC6();
+        free_scene_sample_set();
         request_disk(2);
-        F_h00_4D04(value);
+        load_scene_sample_set(value);
         load_scene_graphic(11);
         play_sound(119);
         request_disk(1);

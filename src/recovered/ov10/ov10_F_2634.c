@@ -25,7 +25,7 @@ extern char G_h01_730C;
 extern char G_h01_741C[1];
 extern char G_h01_7452[1];
 extern char G_h01_74F4[1];
-extern long G_h01_7998;
+extern long cave_record_47_bitmap;
 extern char G_h01_79A2;
 extern char G_h01_79A3;
 extern char cave_elapsed_time_ticks;
@@ -97,7 +97,7 @@ int kind, frame;
                0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
 
     frame_index = frame;
-    BltBitMapRastPort(G_h01_7998, 0L, 0L, screen_rast_port,
+    BltBitMapRastPort(cave_record_47_bitmap, 0L, 0L, screen_rast_port,
                (long)(shape[frame_index * 2] + obj[0] - 0x48),
                (long)(shape[frame_index * 2 + 1] + obj[1] - 0x40),
                0x90L, 0x87L, 0xeeL);

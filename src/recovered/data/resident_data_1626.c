@@ -1,4 +1,4 @@
-unsigned int G_h01_1626[32] = {
+unsigned int photography_scene_palette[32] = {
   0,
   4095,
   4085,

@@ -1,5 +1,5 @@
 /* resident_F_0A44: "Do you wish to quit the game?" Y/N box; on Y releases the screen and calls the ov04 exit path. l1 is stored but never read, as in the original. */
-extern int allocate_bitmap_planes();
+extern int AllocPlane();
 extern int switch_display_buffer();
 extern int BltBitMap();
 extern int draw_text();
@@ -42,7 +42,7 @@ recovered()
     palette_cycle_countdown_step = 0;
     palette_cycle_callback_index = 0;
     G_h01_A7AC = 0;
-    allocate_bitmap_planes(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
+    AllocPlane(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
     switch_display_buffer();
     BltBitMap(active_screen_bitmap, 32L, 80L, &G_h01_A7A4, 0L, 0L, 248L, 32L, 192L, 255L, 0L);
     draw_text(40, 88, "Do you wish to quit the game?", 15, 1);

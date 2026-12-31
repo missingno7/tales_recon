@@ -2,7 +2,7 @@
    mechanical callee and global names, no original code bytes. */
 extern int strcpy();
 extern int F_h00_3008();
-extern int allocate_bitmap_planes();
+extern int AllocPlane();
 extern int fade_palette_to_black();
 extern int switch_display_buffer();
 extern int BltBitMap();
@@ -22,8 +22,8 @@ extern int G_h01_A7A4;
 extern int G_h01_A7A6;
 extern char G_h01_A7A9;
 extern long G_h01_A7AC;
-extern long G_h01_A7D2;
-extern int G_h01_19E6;
+extern long dt2_sample_archive;
+extern int dt2_sample_archive_opened;
 extern long active_screen_bitmap;
 extern long screen_rast_port;
 extern char *palette_fade_target;
@@ -45,7 +45,7 @@ int a;
         G_h01_A7A6 = 24;
         G_h01_A7A9 = 5;
         G_h01_A7AC = 0;
-        allocate_bitmap_planes(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
+        AllocPlane(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
         fade_palette_to_black();
         switch_display_buffer();
         BltBitMap(active_screen_bitmap, 100L, 80L, &G_h01_A7A4, 0L, 0L, 120L, 24L, 192L, 255L, 0L);
@@ -82,8 +82,8 @@ int a;
         Delay(5L);
         clear_input_direction_and_fire_state();
     }
-    if (G_h01_19E6 == 0 && a == 2) {
-        G_h01_A7D2 = Open("dt2:dt2.as", 1005L);
-        G_h01_19E6 = 1;
+    if (dt2_sample_archive_opened == 0 && a == 2) {
+        dt2_sample_archive = Open("dt2:dt2.as", 1005L);
+        dt2_sample_archive_opened = 1;
     }
 }

@@ -10,17 +10,17 @@ struct Cell {
 };
 
 extern struct Level *audio_sample_descriptor_table[1];
-extern unsigned char *G_h01_1F9E[1];
-extern unsigned char G_h01_2042[1];
-extern char *G_h01_A7CE[1];
+extern unsigned char *scene_sample_record_lists[1];
+extern unsigned char scene_sample_archive_indices[1];
+extern char *dt1_sample_archive[1];
 extern char *arc_file;
-extern struct Cell *G_h01_B206[1];
+extern struct Cell *scene_sample_blocks[1];
 extern unsigned int arc_record_kind;
-extern long G_h01_B202;
-extern char G_h01_B1F0;
+extern long scene_sample_size_total;
+extern char active_scene_sample_set;
 extern int arc_read_index();
-extern long load_arc_record();
-extern int F_h00_46CE();
+extern long LoadIT();
+extern int build_sample_octaves();
 
 recovered(n)
 unsigned int n;
@@ -32,27 +32,27 @@ unsigned int n;
     char *saved;
 
     w = 0;
-    G_h01_B202 = k = 0;
+    scene_sample_size_total = k = 0;
     saved = arc_file;
-    arc_file = G_h01_A7CE[G_h01_2042[n]];
+    arc_file = dt1_sample_archive[scene_sample_archive_indices[n]];
     arc_read_index(arc_file);
-    for (i = 0; G_h01_1F9E[n][i] != 0xff; i++) {
-        v = G_h01_1F9E[n][i];
-        G_h01_B206[i] = 0;
-        if (!(G_h01_B206[i] = load_arc_record(v, 0L))) {
+    for (i = 0; scene_sample_record_lists[n][i] != 0xff; i++) {
+        v = scene_sample_record_lists[n][i];
+        scene_sample_blocks[i] = 0;
+        if (!(scene_sample_blocks[i] = LoadIT(v, 0L))) {
             arc_file = saved;
             return 0;
         }
         if (arc_record_kind == 6) {
-            F_h00_46CE(k++ + 11, G_h01_B206[i]->p2);
+            build_sample_octaves(k++ + 11, scene_sample_blocks[i]->p2);
         } else {
             pt = audio_sample_descriptor_table[i + 57];
-            pt->w2 = G_h01_B206[i]->u0 >> 1;
-            pt->p4 = G_h01_B206[i]->p2;
+            pt->w2 = scene_sample_blocks[i]->u0 >> 1;
+            pt->p4 = scene_sample_blocks[i]->p2;
         }
-        G_h01_B202 += G_h01_B206[i]->u0;
+        scene_sample_size_total += scene_sample_blocks[i]->u0;
     }
-    G_h01_B1F0 = n;
+    active_scene_sample_set = n;
     switch (n) {
     case 0:
         break;

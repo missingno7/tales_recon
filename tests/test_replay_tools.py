@@ -54,6 +54,43 @@ def test_host_order_values_and_pointers_by_what_they_point_at():
     assert compare.comparable(amiga, 0, parts, False, True) != compare.comparable(amiga[:6] + b'\0\0' + amiga[8:], 0, parts, False, True)
 
 
+def test_long_values_stay_numeric_even_inside_address_ranges():
+    compare = load('game_compare')
+    parts = compare.layout('long', {})
+    a = compare.comparable(bytes.fromhex('00020010'), 0, parts, False, False, AMIGA)
+    b = compare.comparable(bytes.fromhex('10005000'), 0, parts, True, False, PORT)
+    assert a != b and not compare.opaque(a, b)
+
+
+def test_pointer_identity_uses_offsets_and_unique_linked_symbols():
+    compare = load('game_compare')
+    word = compare.Word
+    a = word(0x20010, AMIGA)
+    assert a != word(0x20010, dict(AMIGA, data_base=0x20008))
+    mapping = compare.data_targets({'_G_h01_0010': 0x20, '_G_h01_0014': 0x24,
+                                    '_G_h01_0018': 0x24, '_other': 0x40})
+    linked = dict(AMIGA, targets=mapping)
+    b = word(0x20020, linked)
+    assert a == b and not a.opaque(b)
+    assert b != word(0x20014, AMIGA)
+    for raw in (0x20024, 0x20021, 0x20040):
+        unknown = word(raw, linked)
+        assert a.opaque(unknown) and unknown != word(0, AMIGA)
+        assert unknown != word(0x4010, AMIGA)
+    assert compare.best_lag({0: (a,)}, {0: (unknown,)}, lambda d: d, lambda d: d, [0]) == (0, 0)
+
+
+def test_port_arena_rebases_but_keeps_distinct_allocations():
+    compare = load('game_compare')
+    left = dict(PORT, arena=(0x600000, 0x10000))
+    right = dict(PORT, arena=(0x800000, 0x10000))
+    a = compare.Word(0x600004, left)
+    b = compare.Word(0x800004, right)
+    assert a == b and not a.opaque(b)
+    assert a != compare.Word(0x800008, right)
+    assert a != compare.Word(0x500004, right)
+
+
 def test_best_lag_explains_a_delay_but_not_a_different_value():
     compare = load('game_compare')
     read = lambda d: d

@@ -5,7 +5,7 @@ struct Slot {
 };
 
 extern struct Slot *audio_sample_descriptor_table[1];
-extern long G_h01_B1F2;
+extern long waveform_buffer;
 
 recovered(a)
 int a;
@@ -17,7 +17,7 @@ int a;
     a = a * 6;
     slot = audio_sample_descriptor_table[a];
     slot->mode = 0x80;
-    dst = (char *)((a << 8) + G_h01_B1F2);
+    dst = (char *)((a << 8) + waveform_buffer);
     slot->buf = (long)dst;
     k = 1;
     do {

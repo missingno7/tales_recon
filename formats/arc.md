@@ -124,7 +124,7 @@ the bytes actually read and checks +0 <= +14.
 
 `python tools/behavior.py --json` reports one `runtime_glue_getcolor` caller,
 `ov04_F_1E36`; it reports no callers for `runtime_glue_loadrgb4` or
-`runtime_glue_setrgb4`. The readable view `build/readable/ov04/initialize_av.c`
+`runtime_glue_setrgb4`. The readable view `build/readable/ov04/InitAV.c`
 identifies `F_h00_8AEA` as `GetColorMap`. Exact-matched `ov04_F_1E36` requests
 32 entries and sets `G_h01_5392` to the returned map's field at +4. The palette
 is then handled by exact-matched resident routines: `resident_F_3178` copies 32

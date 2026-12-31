@@ -6,7 +6,7 @@ extern struct LinkEntry G_h01_4528[35];
 extern struct StringEntry map_location_table[36];
 extern char rival_current_location;
 extern char G_h01_17A6[1];
-extern long G_h01_2A16;
+extern long audio_channel_0_stream;
 extern char rival_destination_location;
 extern unsigned char G_h01_46C8;
 extern long screen_rast_port;
@@ -122,7 +122,7 @@ char a;
         clear_input_direction_and_fire_state();
 
         local_12 = 0;
-        while (G_h01_2A16 != 0L) {
+        while (audio_channel_0_stream != 0L) {
             local_12 = poll_controller_and_keyboard_input();
             if (local_12 & 0x80)
                 break;

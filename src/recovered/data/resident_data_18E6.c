@@ -1,4 +1,4 @@
-unsigned int G_h01_18E6[32] = {
+unsigned int money_bin_scene_palette[32] = {
   0,
   3549,
   2730,

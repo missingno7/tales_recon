@@ -5,12 +5,12 @@ extern long active_screen_bitmap;
 extern long palette_fade_target;
 extern long arc_file;
 extern char G_h01_1426;
-extern long G_h01_2A16;
+extern long audio_channel_0_stream;
 extern char input_fire_action_capture_enabled;
 
 extern int request_disk();
 extern int arc_read_index();
-extern int load_arc_record();
+extern int LoadIT();
 extern int switch_display_buffer();
 extern int copy_palette_to_copper_lists();
 extern int fade_palette_to_target();
@@ -18,8 +18,8 @@ extern int copy_palette_to_color_map();
 extern int fade_palette_to_black();
 extern int clear_input_direction_and_fire_state();
 extern int poll_controller_and_keyboard_input();
-extern int F_h00_4D04();
-extern int F_h00_4EC6();
+extern int load_scene_sample_set();
+extern int free_scene_sample_set();
 extern int play_sound();
 extern int BltBitMap();
 extern int SetRast();
@@ -40,7 +40,7 @@ recovered()
     }
 
     request_disk(1);
-    load_arc_record(2, archive_image_bitmap);
+    LoadIT(2, archive_image_bitmap);
     poll_controller_and_keyboard_input();
     if (input_fire_action_pending) {
         play_sound(0);
@@ -48,7 +48,7 @@ recovered()
     }
 
     request_disk(1);
-    F_h00_4D04(0);
+    load_scene_sample_set(0);
     request_disk(1);
     arc_read_index(arc_file);
     poll_controller_and_keyboard_input();
@@ -76,7 +76,7 @@ recovered()
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap,
         0L, 0L, 0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
     clear_input_direction_and_fire_state();
-    while (G_h01_2A16) {
+    while (audio_channel_0_stream) {
         key = poll_controller_and_keyboard_input();
         if (key & 0x80) {
             play_sound(0);
@@ -88,7 +88,7 @@ recovered()
         }
     }
 
-    F_h00_4EC6();
+    free_scene_sample_set();
     clear_input_direction_and_fire_state();
     poll_controller_and_keyboard_input();
     if (input_fire_action_pending) {

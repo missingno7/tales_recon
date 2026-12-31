@@ -1,7 +1,7 @@
 /* Structural candidate. The original BRA at 0D7C makes the alert block
  * unreachable; the producing source form remains unproved. */
 extern int play_sound();
-extern long load_arc_record();
+extern long LoadIT();
 extern int draw_text();
 extern unsigned int F_h00_463E();
 extern int BltBitMap();
@@ -23,7 +23,7 @@ recovered() {
  char *image;
  int alerts;
  alerts=0; play_sound(33); chosen[4]=0; other[4]=0;
- image=0L; image=load_arc_record(40,image);
+ image=0L; image=LoadIT(40,image);
  draw_text(64,24,"This is Gyro Gearloose's",16,0);
  draw_text(40,32,"SUPER ANTI-SPY SECURITY SYSTEM.",12,0);
  draw_text(80,40,"Decode the following ",16,0);

@@ -6,7 +6,7 @@ struct Symbol { int code; char rest[44]; };
 struct PortfolioRow { char data[46]; };
 
 extern struct Input *G_h01_6EA8;
-extern long G_h01_6EAC;
+extern long investment_saved_arc_file;
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern long arc_file;
@@ -18,7 +18,7 @@ extern struct Symbol G_h01_4D88[16];
 extern int request_disk();
 extern int arc_read_index();
 extern long Open();
-extern long load_arc_record();
+extern long LoadIT();
 extern int switch_display_buffer();
 extern int draw_masked_sprite();
 extern int draw_text();
@@ -71,12 +71,12 @@ struct Slot *p;
     u2 = 1;
     s64 = 1;
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
-    G_h01_6EAC = arc_file;
+    investment_saved_arc_file = arc_file;
     request_disk(1);
     arc_file = Open("DT1:invest.arc", 1005L);
     arc_read_index(arc_file);
     G_h01_6EA8 = 0;
-    G_h01_6EA8 = load_arc_record(arg, G_h01_6EA8);
+    G_h01_6EA8 = LoadIT(arg, G_h01_6EA8);
 
     while (s58 == 0) {
         key = (unsigned char)poll_controller_and_keyboard_input();
@@ -220,7 +220,7 @@ struct Slot *p;
     }
     free_text_block(G_h01_6EA8);
     Close(arc_file);
-    arc_file = G_h01_6EAC;
+    arc_file = investment_saved_arc_file;
     request_disk(1);
     arc_read_index(arc_file);
     return s58 - 1;

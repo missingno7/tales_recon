@@ -16,7 +16,7 @@ extern int G_h01_533A; /* 1x; w2 */
 extern char G_h01_536C; /* 1x; w1 */
 extern int request_disk(); /* 10x */
 extern int arc_read_index(); /* 4x */
-extern int load_arc_record(); /* 5x; alt long () x2 */
+extern int LoadIT(); /* 5x; alt long () x2 */
 extern int switch_display_buffer(); /* 13x */
 extern int fade_palette_to_target(); /* 3x */
 extern int fade_palette_to_black(); /* 4x */
@@ -25,15 +25,15 @@ extern int draw_text(); /* 9x */
 extern int free_bitmap_planes(); /* 6x */
 extern int clear_input_direction_and_fire_state(); /* 4x */
 extern int poll_controller_and_keyboard_input(); /* 4x; alt char () x1 */
-extern int F_h00_4D04(); /* 3x */
-extern int F_h00_4EC6(); /* 5x */
+extern int load_scene_sample_set(); /* 3x */
+extern int free_scene_sample_set(); /* 5x */
 extern int play_sound(); /* 19x */
 extern int Delay(); /* 8x */
 extern int BltBitMap(); /* 16x */
 extern int SetRast(); /* 5x */
 extern int initialize_office_menu_scene(); /* 1x */
 /* invest_office_palette: no canonical view */
-/* G_h01_2A16: no canonical view; w4 */
+/* audio_channel_0_stream: no canonical view; w4 */
 /* G_h01_5E5E: no canonical view; w1 */
 /* G_h01_A6C6: inside G_h01_A6B0+22 (struct Record [36]); w2 */
 /* G_h01_A6C8: inside G_h01_A6B0+24 (struct Record [36]); w2 */
@@ -50,11 +50,11 @@ extern int initialize_office_menu_scene(); /* 1x */
 /* G_h01_A73A: inside G_h01_A6B0+138 (struct Record [36]); w2 */
 /* G_h01_A73C: inside G_h01_A6B0+140 (struct Record [36]); w2 */
 /* G_h01_A742: inside G_h01_A6B0+146 (struct Record [36]) */
-/* F_h13_012E: no canonical view */
-/* F_h13_0190: no canonical view */
+/* free_office_menu_sprite_planes: no canonical view */
+/* animate_office_to_money_bin: no canonical view */
 
 
-extern long G_h01_2A16;
+extern long audio_channel_0_stream;
 extern char invest_office_palette;
 extern char G_h01_5E5E;
 extern int G_h01_A6C6;
@@ -72,8 +72,8 @@ extern int G_h01_A734;
 extern int G_h01_A73A;
 extern int G_h01_A73C;
 extern char G_h01_A742;
-extern int F_h13_012E();
-extern int F_h13_0190();
+extern int free_office_menu_sprite_planes();
+extern int animate_office_to_money_bin();
 
 recovered()
 {
@@ -82,14 +82,14 @@ recovered()
 
     done = 0;
     play_sound(0x21);
-    while (G_h01_2A16 != 0)
+    while (audio_channel_0_stream != 0)
         ;
     SetRast(screen_rast_port, 0L);
     play_sound(0);
     initialize_office_menu_scene(0, 0, 1);
-    F_h00_4EC6();
+    free_scene_sample_set();
     request_disk(1);
-    F_h00_4D04(1);
+    load_scene_sample_set(1);
     request_disk(1);
     arc_read_index(arc_file);
     fade_palette_to_black();
@@ -144,8 +144,8 @@ recovered()
         switch (choice) {
                 case 1:
                     request_disk(1);
-                    load_arc_record(0x11, &G_h01_A6C6);
-                    load_arc_record(0x12, &G_h01_A6FC);
+                    LoadIT(0x11, &G_h01_A6C6);
+                    LoadIT(0x12, &G_h01_A6FC);
                     play_sound(0);
                     initialize_office_menu_scene(0, 0, 0);
                     G_h01_A6C6 = 0x108;
@@ -158,21 +158,21 @@ recovered()
                     switch_display_buffer();
                     free_bitmap_planes(&G_h01_A70C, G_h01_A704, G_h01_A706);
                     free_bitmap_planes(&G_h01_A6D6, G_h01_A6CE, G_h01_A6D0);
-                    F_h13_012E();
+                    free_office_menu_sprite_planes();
                     play_sound(5);
                     result = 0x28;
                     done = 1;
                     break;
                 case 2:
                     play_sound(0);
-                    F_h13_0190();
-                    F_h13_012E();
+                    animate_office_to_money_bin();
+                    free_office_menu_sprite_planes();
                     result = 0x26;
                     done = 1;
                     break;
                 case 3:
                     request_disk(1);
-                    load_arc_record(0x13, &G_h01_A732);
+                    LoadIT(0x13, &G_h01_A732);
                     play_sound(0);
                     initialize_office_menu_scene(0, 0, 0);
                     G_h01_5338 = 0x21;
@@ -206,7 +206,7 @@ recovered()
                     switch_display_buffer();
                     G_h01_1422 = 0;
                     free_bitmap_planes(&G_h01_A742, G_h01_A73A, G_h01_A73C);
-                    F_h13_012E();
+                    free_office_menu_sprite_planes();
                     result = 0x27;
                     done = 1;
                     break;

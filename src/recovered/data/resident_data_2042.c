@@ -1,1 +1,1 @@
-unsigned char G_h01_2042 = 0;
+unsigned char scene_sample_archive_indices = 0;

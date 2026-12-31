@@ -11,6 +11,13 @@
    port_gen.py rewrites every `((T *)&x)[k]` of the game code to BE_VIEW(T, x, k). */
 /* the platform clock (port/main.c): busy-waits on interrupt state wait one frame per pass */
 void platform_wait_ticks(int ticks);
+/* Each measured loop carries its own fractional work across passes. */
+#define PACED_DELAY(ticks, work) do { \
+    static int fraction = 50; \
+    fraction += (work); \
+    platform_wait_ticks((ticks) + fraction / 100); \
+    fraction %= 100; \
+} while (0)
 void platform_spin_frame(void);
 /* every call of the input poll: a loop pass that polls without waiting waits one frame */
 void platform_input_pass(uint32_t *site);

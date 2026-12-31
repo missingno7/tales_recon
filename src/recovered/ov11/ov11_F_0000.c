@@ -22,8 +22,8 @@ extern int G_h01_94B8;
 extern int G_h01_94BA;
 extern int G_h01_94BC;
 extern int G_h01_94E6;
-extern long G_h01_9FA6;
-extern char G_h01_16E6[1];
+extern long jg_saved_arc_file;
+extern char jungle_scene_palette[1];
 
 extern int request_disk();
 extern int arc_read_index();
@@ -31,8 +31,8 @@ extern int switch_display_buffer();
 extern int fade_palette_to_target();
 extern int fade_palette_to_black();
 extern int clear_input_direction_and_fire_state();
-extern int F_h00_4D04();
-extern int F_h00_4EC6();
+extern int load_scene_sample_set();
+extern int free_scene_sample_set();
 extern int play_sound();
 extern int Close();
 extern int Delay();
@@ -69,9 +69,9 @@ int arg;
     SetRast(screen_rast_port, 0L);
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 0x140L, 0xC8L, 0xC0L, 0xFFL, 0L);
     jg_initialize_platform_map(1);
-    F_h00_4EC6();
+    free_scene_sample_set();
     request_disk(2);
-    F_h00_4D04(8);
+    load_scene_sample_set(8);
     play_sound(0x5C);
     jg_tile_reward_available_flags[jg_grid_tile_indices[G_h01_94BA][G_h01_94BC]] = 0;
     G_h01_94B8 = 0;
@@ -197,8 +197,8 @@ int arg;
         if (flag) {
             fade_palette_to_black();
             switch_display_buffer();
-            palette_fade_target = G_h01_16E6;
-            fade_palette_to_target(G_h01_16E6);
+            palette_fade_target = jungle_scene_palette;
+            fade_palette_to_target(jungle_scene_palette);
             flag = 0;
             clear_input_direction_and_fire_state();
         } else {
@@ -207,12 +207,12 @@ int arg;
     }
 
     jg_release_loaded_resources();
-    F_h11_4A92();
+    jg_free_scrolling_bitmap();
     fade_palette_to_black();
     Close(arc_file);
-    arc_file = G_h01_9FA6;
+    arc_file = jg_saved_arc_file;
     arc_read_index(arc_file);
     play_sound(0);
-    F_h00_4EC6();
+    free_scene_sample_set();
     return G_h01_12FE;
 }

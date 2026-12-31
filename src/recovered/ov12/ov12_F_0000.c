@@ -4,7 +4,7 @@ extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern char *palette_fade_target;
 extern long arc_file;
-extern char G_h01_18E6[1];
+extern char money_bin_scene_palette[1];
 extern int money_bin_bonus_triggered;
 extern char G_h01_396C;
 extern char G_h01_38CA;
@@ -67,9 +67,9 @@ extern int SetRast();
 extern int request_disk();
 extern long Open();
 extern int arc_read_index();
-extern int load_arc_record();
-extern int F_h00_4EC6();
-extern int F_h00_4D04();
+extern int LoadIT();
+extern int free_scene_sample_set();
+extern int load_scene_sample_set();
 extern int BltBitMap();
 extern int draw_masked_sprite();
 extern int fade_palette_to_black();
@@ -96,19 +96,19 @@ recovered()
     request_disk(1);
     arc_file = Open("DT1:mbin.arc", 1005L);
     arc_read_index(arc_file);
-    load_arc_record(0, archive_image_bitmap);
-    load_arc_record(1, &G_h01_3896);
+    LoadIT(0, archive_image_bitmap);
+    LoadIT(1, &G_h01_3896);
     G_h01_3896 = 0xb2;
     G_h01_3898 = 0x35;
-    load_arc_record(2, &G_h01_38CC);
-    load_arc_record(3, &G_h01_3902);
-    load_arc_record(4, &G_h01_3938);
+    LoadIT(2, &G_h01_38CC);
+    LoadIT(3, &G_h01_3902);
+    LoadIT(4, &G_h01_3938);
     G_h01_3938 = 0xba;
     G_h01_393A = 0x5e;
     G_h01_396C = 0;
-    F_h00_4EC6();
+    free_scene_sample_set();
     request_disk(1);
-    F_h00_4D04(12);
+    load_scene_sample_set(12);
     request_disk(1);
     arc_read_index(arc_file);
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
@@ -117,8 +117,8 @@ recovered()
     fade_palette_to_black();
     play_sound(38);
     switch_display_buffer();
-    palette_fade_target = G_h01_18E6;
-    fade_palette_to_target(&G_h01_18E6);
+    palette_fade_target = money_bin_scene_palette;
+    fade_palette_to_target(&money_bin_scene_palette);
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
 
     for (i = 0, j = 0; i < 6; i++, j++) {
@@ -281,8 +281,8 @@ recovered()
     free_bitmap_planes(&G_h01_3948, G_h01_3940, G_h01_3942);
     free_bitmap_planes(&G_h01_3912, G_h01_390A, G_h01_390C);
     request_disk(1);
-    load_arc_record(5, &G_h01_396E);
-    load_arc_record(6, &G_h01_39A4);
+    LoadIT(5, &G_h01_396E);
+    LoadIT(6, &G_h01_39A4);
     play_sound(2);
 
     for (i = 0; i < 6; i++) {
@@ -323,7 +323,7 @@ recovered()
     if (flag) {
         free_bitmap_planes(&G_h01_39B4, G_h01_39AC, G_h01_39AE);
         request_disk(1);
-        load_arc_record(7, &G_h01_39DA);
+        LoadIT(7, &G_h01_39DA);
         G_h01_39DA = 0x4b;
         G_h01_39DC = 0x62;
         for (i = 0, j = 0; i < 14; i++, j++) {
@@ -340,9 +340,9 @@ recovered()
         play_sound(32);
     } else {
         request_disk(1);
-        load_arc_record(8, &G_h01_3A10);
-        load_arc_record(9, &G_h01_3A46);
-        load_arc_record(10, &G_h01_3A7C);
+        LoadIT(8, &G_h01_3A10);
+        LoadIT(9, &G_h01_3A46);
+        LoadIT(10, &G_h01_3A7C);
         G_h01_3A10 = 0x51;
         G_h01_3A12 = 0x8b;
         G_h01_3A46 = 0x56;
@@ -381,6 +381,6 @@ recovered()
     request_disk(1);
     arc_read_index(arc_file);
     clear_input_direction_and_fire_state();
-    F_h00_4EC6();
+    free_scene_sample_set();
     return ret;
 }

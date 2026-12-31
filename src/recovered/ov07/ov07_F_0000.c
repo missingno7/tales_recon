@@ -17,7 +17,7 @@ extern long arc_file;
 extern int clear_input_direction_and_fire_state();
 extern int play_sound();
 extern int request_disk();
-extern int load_arc_record();
+extern int LoadIT();
 extern int BltBitMap();
 extern long Open();
 extern int arc_read_index();
@@ -53,16 +53,16 @@ recovered()
     clear_input_direction_and_fire_state();
     play_sound(0);
     request_disk(1);
-    load_arc_record(0x14, archive_image_bitmap);
+    LoadIT(0x14, archive_image_bitmap);
     BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
     for (i = 0; i < 3; i++)
-        load_arc_record(invest_office_asset_record_indices[i], (char *)((struct Rec54 *)&G_h01_3232 + i));
+        LoadIT(invest_office_asset_record_indices[i], (char *)((struct Rec54 *)&G_h01_3232 + i));
     saved = arc_file;
     request_disk(1);
     arc_file = Open("DT1:invart.arc", 1005L);
     arc_read_index(arc_file);
     for (i = 3; i < 8; i++)
-        load_arc_record(invest_office_asset_record_indices[i], (char *)((struct Rec54 *)&G_h01_3232 + i));
+        LoadIT(invest_office_asset_record_indices[i], (char *)((struct Rec54 *)&G_h01_3232 + i));
     Close(arc_file);
     arc_file = saved;
     arc_read_index(arc_file);

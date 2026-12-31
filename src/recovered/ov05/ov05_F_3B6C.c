@@ -12,7 +12,7 @@ extern char G_h01_5E60;
 extern char G_h01_5E61;
 extern char G_h01_5E62;
 extern char G_h01_5E58;
-extern long G_h01_5484[17];
+extern long plane_object_bitmaps[17];
 extern struct Pos *G_h01_55A0;
 extern struct Pos *G_h01_5898;
 extern char G_h01_54C8;
@@ -53,7 +53,7 @@ extern char G_h01_5C9E;
 extern char G_h01_5D40;
 extern unsigned int F_h00_463E();
 extern int request_disk();
-extern long load_arc_record();
+extern long LoadIT();
 extern int plane_generate_course_segment_types();
 extern int plane_populate_course_objects();
 
@@ -143,94 +143,94 @@ recovered()
     G_h01_5E64[G_h01_5E42][0] = 16;
 
     for (j = 0; j < 17; j++)
-        G_h01_5484[j] = 0;
+        plane_object_bitmaps[j] = 0;
     request_disk(1);
-    G_h01_5484[0] = load_arc_record(0, G_h01_5484[0]);
-    G_h01_5484[1] = load_arc_record(1, G_h01_5484[1]);
-    G_h01_5484[2] = load_arc_record(2, G_h01_5484[2]);
-    G_h01_5484[3] = load_arc_record(3, G_h01_5484[3]);
-    G_h01_5484[4] = load_arc_record(4, G_h01_5484[4]);
-    G_h01_5484[5] = load_arc_record(5, G_h01_5484[5]);
-    G_h01_5484[6] = load_arc_record(6, G_h01_5484[6]);
-    G_h01_5484[7] = load_arc_record(7, G_h01_5484[7]);
-    G_h01_5484[8] = load_arc_record(8, G_h01_5484[8]);
-    G_h01_5484[9] = load_arc_record(9, G_h01_5484[9]);
-    G_h01_5484[10] = load_arc_record(10, G_h01_5484[10]);
-    G_h01_5484[11] = load_arc_record(11, G_h01_5484[11]);
-    G_h01_5484[12] = load_arc_record(12, G_h01_5484[12]);
-    G_h01_5484[13] = load_arc_record(13, G_h01_5484[13]);
-    G_h01_5484[14] = load_arc_record(14, G_h01_5484[14]);
-    G_h01_5484[15] = load_arc_record(15, G_h01_5484[15]);
-    G_h01_5484[16] = load_arc_record(16, G_h01_5484[16]);
+    plane_object_bitmaps[0] = LoadIT(0, plane_object_bitmaps[0]);
+    plane_object_bitmaps[1] = LoadIT(1, plane_object_bitmaps[1]);
+    plane_object_bitmaps[2] = LoadIT(2, plane_object_bitmaps[2]);
+    plane_object_bitmaps[3] = LoadIT(3, plane_object_bitmaps[3]);
+    plane_object_bitmaps[4] = LoadIT(4, plane_object_bitmaps[4]);
+    plane_object_bitmaps[5] = LoadIT(5, plane_object_bitmaps[5]);
+    plane_object_bitmaps[6] = LoadIT(6, plane_object_bitmaps[6]);
+    plane_object_bitmaps[7] = LoadIT(7, plane_object_bitmaps[7]);
+    plane_object_bitmaps[8] = LoadIT(8, plane_object_bitmaps[8]);
+    plane_object_bitmaps[9] = LoadIT(9, plane_object_bitmaps[9]);
+    plane_object_bitmaps[10] = LoadIT(10, plane_object_bitmaps[10]);
+    plane_object_bitmaps[11] = LoadIT(11, plane_object_bitmaps[11]);
+    plane_object_bitmaps[12] = LoadIT(12, plane_object_bitmaps[12]);
+    plane_object_bitmaps[13] = LoadIT(13, plane_object_bitmaps[13]);
+    plane_object_bitmaps[14] = LoadIT(14, plane_object_bitmaps[14]);
+    plane_object_bitmaps[15] = LoadIT(15, plane_object_bitmaps[15]);
+    plane_object_bitmaps[16] = LoadIT(16, plane_object_bitmaps[16]);
 
-    load_arc_record(0x11, &G_h01_55A4);
-    load_arc_record(0x12, &G_h01_55DA);
-    load_arc_record(0x13, &G_h01_5610);
-    load_arc_record(0x14, &G_h01_567C);
-    load_arc_record(0x15, &G_h01_56B2);
-    load_arc_record(0x16, &G_h01_56E8);
-    load_arc_record(0x17, &G_h01_571E);
-    load_arc_record(0x18, &G_h01_5754);
-    load_arc_record(0x19, &G_h01_578A);
-    load_arc_record(0x1a, &G_h01_54C8);
-    load_arc_record(0x1b, &G_h01_54FE);
-    load_arc_record(0x20, &G_h01_5646);
-    load_arc_record(0x21, &G_h01_5534);
-    load_arc_record(0x22, &G_h01_556A);
+    LoadIT(0x11, &G_h01_55A4);
+    LoadIT(0x12, &G_h01_55DA);
+    LoadIT(0x13, &G_h01_5610);
+    LoadIT(0x14, &G_h01_567C);
+    LoadIT(0x15, &G_h01_56B2);
+    LoadIT(0x16, &G_h01_56E8);
+    LoadIT(0x17, &G_h01_571E);
+    LoadIT(0x18, &G_h01_5754);
+    LoadIT(0x19, &G_h01_578A);
+    LoadIT(0x1a, &G_h01_54C8);
+    LoadIT(0x1b, &G_h01_54FE);
+    LoadIT(0x20, &G_h01_5646);
+    LoadIT(0x21, &G_h01_5534);
+    LoadIT(0x22, &G_h01_556A);
 
     G_h01_55A0 = 0;
     if ((s2 = F_h00_463E() % 6) == 0) {
-        G_h01_55A0 = (struct Pos *)load_arc_record(0x23, G_h01_55A0);
+        G_h01_55A0 = (struct Pos *)LoadIT(0x23, G_h01_55A0);
         G_h01_5E61 = 1;
     } else if (s2 == 1) {
-        G_h01_55A0 = (struct Pos *)load_arc_record(0x24, G_h01_55A0);
+        G_h01_55A0 = (struct Pos *)LoadIT(0x24, G_h01_55A0);
         G_h01_5E61 = 2;
     } else if (s2 == 2) {
-        G_h01_55A0 = (struct Pos *)load_arc_record(0x25, G_h01_55A0);
+        G_h01_55A0 = (struct Pos *)LoadIT(0x25, G_h01_55A0);
         G_h01_5E61 = 3;
     } else if (s2 == 3) {
-        G_h01_55A0 = (struct Pos *)load_arc_record(0x26, G_h01_55A0);
+        G_h01_55A0 = (struct Pos *)LoadIT(0x26, G_h01_55A0);
         G_h01_5E61 = 4;
     } else if (s2 == 4) {
-        G_h01_55A0 = (struct Pos *)load_arc_record(0x27, G_h01_55A0);
+        G_h01_55A0 = (struct Pos *)LoadIT(0x27, G_h01_55A0);
         G_h01_5E61 = 5;
     } else {
         G_h01_5898 = 0;
-        G_h01_5898 = (struct Pos *)load_arc_record(0x1c, G_h01_5898);
+        G_h01_5898 = (struct Pos *)LoadIT(0x1c, G_h01_5898);
         G_h01_5E60 = 1;
     }
 
     if (G_h01_5E58 != 0) {
-        load_arc_record(0x3b, &G_h01_5C68);
-        load_arc_record(0x3c, &G_h01_5C9E);
+        LoadIT(0x3b, &G_h01_5C68);
+        LoadIT(0x3c, &G_h01_5C9E);
     } else if (F_h00_463E() % 100 < 90) {
         if (G_h01_5E61 != 3 && G_h01_5E61 != 5 && G_h01_5E60 == 0)
-            load_arc_record(0x28, &G_h01_57C0);
+            LoadIT(0x28, &G_h01_57C0);
         else
-            load_arc_record(0x29, &G_h01_57C0);
-        load_arc_record(0x29, &G_h01_57F6);
-        load_arc_record(0x2a, &G_h01_582C);
-        load_arc_record(0x2b, &G_h01_5862);
+            LoadIT(0x29, &G_h01_57C0);
+        LoadIT(0x29, &G_h01_57F6);
+        LoadIT(0x2a, &G_h01_582C);
+        LoadIT(0x2b, &G_h01_5862);
         G_h01_5E5F = 1;
     } else if (G_h01_5E61 != 3 && G_h01_5E61 != 5 && G_h01_5E60 == 0) {
-        load_arc_record(0x1d, &G_h01_589C);
-        load_arc_record(0x1e, &G_h01_58D2);
-        load_arc_record(0x1f, &G_h01_5908);
+        LoadIT(0x1d, &G_h01_589C);
+        LoadIT(0x1e, &G_h01_58D2);
+        LoadIT(0x1f, &G_h01_5908);
         G_h01_5E62 = 1;
     }
 
-    load_arc_record(0x2c, &G_h01_59E0);
-    load_arc_record(0x2d, &G_h01_5A16);
-    load_arc_record(0x2e, &G_h01_5A4C);
-    load_arc_record(0x2f, &G_h01_5A82);
-    load_arc_record(0x30, &G_h01_5AB8);
-    load_arc_record(0x31, &G_h01_5AEE);
-    load_arc_record(0x34, &G_h01_5B24);
-    load_arc_record(0x35, &G_h01_5B5A);
-    load_arc_record(0x36, &G_h01_5B90);
-    load_arc_record(0x37, &G_h01_5BC6);
-    load_arc_record(0x38, &G_h01_5BFC);
-    load_arc_record(0x39, &G_h01_5C32);
-    load_arc_record(0x3a, &G_h01_5D40);
+    LoadIT(0x2c, &G_h01_59E0);
+    LoadIT(0x2d, &G_h01_5A16);
+    LoadIT(0x2e, &G_h01_5A4C);
+    LoadIT(0x2f, &G_h01_5A82);
+    LoadIT(0x30, &G_h01_5AB8);
+    LoadIT(0x31, &G_h01_5AEE);
+    LoadIT(0x34, &G_h01_5B24);
+    LoadIT(0x35, &G_h01_5B5A);
+    LoadIT(0x36, &G_h01_5B90);
+    LoadIT(0x37, &G_h01_5BC6);
+    LoadIT(0x38, &G_h01_5BFC);
+    LoadIT(0x39, &G_h01_5C32);
+    LoadIT(0x3a, &G_h01_5D40);
     plane_populate_course_objects(G_h01_5E42);
 }

@@ -13,7 +13,7 @@ extern char location_records;
 extern int request_disk();
 extern long Open();
 extern int arc_read_index();
-extern long load_arc_record();
+extern long LoadIT();
 extern long F_h00_0976();
 extern int sscanf();
 extern int strcpy();
@@ -46,7 +46,7 @@ recovered()
     arc_file = Open("DT1:loc.arc", 1005L);
     arc_read_index(arc_file);
     page = 0;
-    page = load_arc_record(0, page);
+    page = LoadIT(0, page);
     choices[0] = 0;
     location = (struct Location *)&location_records;
     state = *(long *)((char *)page + 2);
@@ -67,7 +67,7 @@ recovered()
         choices[(unsigned)row] = row;
         location = (struct Location *)(&location_records + (long)count * 40);
         page = 0;
-        page = load_arc_record(row, page);
+        page = LoadIT(row, page);
         state = *(long *)((char *)page + 2);
         state = F_h00_0976(state, text);
         sscanf(text, "%d %d %d %d", &location->a, &location->b,

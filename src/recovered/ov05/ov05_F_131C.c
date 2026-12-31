@@ -16,7 +16,7 @@ extern int plane_current_segment;
 extern float plane_speed;
 extern long screen_rast_port;
 extern long active_screen_bitmap;
-extern long G_h01_5484[17];
+extern long plane_object_bitmaps[17];
 extern struct Entry G_h01_5E64[16];
 extern struct Obj14 G_h01_606C[16];
 extern struct Pos *G_h01_55A0;
@@ -79,7 +79,7 @@ char *p;
     j = i;
     ent = &G_h01_5E64[i];
     while (x < 320) {
-        obj = G_h01_5484[ent->f0];
+        obj = plane_object_bitmaps[ent->f0];
         a = 0;
         x &= 0xfff8;
         c = x;

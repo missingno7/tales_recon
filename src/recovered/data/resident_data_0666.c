@@ -1,1 +1,1 @@
-int G_h01_0666 = 0;
+int map_nearest_location_index = 0;

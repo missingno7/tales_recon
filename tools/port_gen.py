@@ -404,7 +404,50 @@ def interior_aliases(widths):
     return moved
 
 
+def code_only(text):
+    """Mask strings and comments while retaining offsets in the staged unit."""
+    return TOKEN.sub(lambda m: ' ' * len(m[0]) if m.lastgroup in ('string', 'comment') else m[0], text)
+
+
+def staged_word_views(text, notes=None):
+    """Preserve word positions where a 68000 caller and reader use different widths."""
+    # 2430 pushes five words. 247C reads the second and fourth at 10(a5)
+    # and 14(a5). Its K&R definition groups words two and three as a long.
+    # A host call with five promoted arguments loses that grouping.
+    rewrites = (
+        ('ov11_F_2430', 'F_h11_247C(12, G_h01_9FC8, G_h01_9FCA, 40, 32);',
+         'F_h11_247C(12, (int32_t)(((uint32_t)(uint16_t)G_h01_9FC8 << 16) | '
+         '(uint16_t)G_h01_9FCA), 40);'),
+        # 6080 parses an int at +6. 55B8 passes its low byte to the sprite at +0x34.
+        ('ov11_F_55B8', 'object->prefix[7]', 'object->prefix[6]'),
+    )
+    return rewrite_staged_views(text, rewrites, notes)
+
+
+def rewrite_staged_views(text, rewrites, notes=None):
+    """Scope reviewed edits to their own source, including multi-function objects."""
+    if not any(source in text for source, _, _ in rewrites):
+        return text
+    code = code_only(text)
+    end = len(text)
+    for marker in reversed(list(STAGED_SOURCE.finditer(text))):
+        body = code[marker.end():end]
+        for source, original, replacement in rewrites:
+            if Path(marker[1]).stem != source:
+                continue
+            if body.count(original) != 1:
+                raise ValueError('review word view in ' + source)
+            start = marker.end() + body.index(original)
+            text = text[:start] + replacement + text[start + len(original):]
+            if notes is not None:
+                notes.append(dict(view=original, rewritten=replacement))
+            break
+        end = marker.start()
+    return text
+
+
 def translate(text, notes=None):
+    text = staged_word_views(text, notes)
     text = byte_order_aliases(translate_types(rename_runtime(text)))
     body, names = explicit_returns(swap_word_bytes(scalar_views(text, notes), notes))
     forward = ''.join('int16_t %s();\n' % name for name in dict.fromkeys(names))
@@ -529,13 +572,13 @@ RUNTIME_CELLS = ('GfxBase', 'IntuitionBase', 'LayersBase', 'DOSBase', 'IconBase'
 STAGED_SOURCE = re.compile(r'staged from accepted source: (\S+?);')
 
 
-def unit_override(text, override_dir, root=None):
-    """Keep overrides keyed by function identity when its source becomes a module.
+def unit_key(text, root=None):
+    """Keep port adaptations keyed by function identity when its source becomes a module.
 
     Plain sources retain their source stem; object numbers are not stable.
     """
     sources = STAGED_SOURCE.findall(text)
-    if not override_dir or len(sources) != 1:
+    if len(sources) != 1:
         return None
     import names
     path, selector = names.split_source_ref(sources[0])
@@ -544,8 +587,42 @@ def unit_override(text, override_dir, root=None):
         match = re.fullmatch(r'F_h([0-9]{2})_([0-9A-F]{4})', names.identity(selector, root or ROOT))
         if not match:return None
         key = ('resident' if match[1] == '00' else 'ov' + match[1]) + '_F_' + match[2]
+    return key
+
+
+def unit_override(text, override_dir, root=None):
+    key = unit_key(text, root)
+    if not override_dir or not key:
+        return None
     candidate = override_dir / (key + '.c')
     return candidate if candidate.is_file() else None
+
+
+# Extra work in hundredths of a PAL tick at specific loop delays. The preceding
+# buffer swap already costs one tick. See docs/sdl3-port.md, Work time.
+DELAY_WORK = {
+    'ov13_F_02BE': {1: 642},                 # office choice, 8.42 ticks per pass
+    'ov13_F_0190': {5: 260},                 # walk to the Money Bin
+    'ov12_F_0000': {20: 300, 10: 300, 5: 250},
+    'ov15_F_0000': {2: 536},                 # map
+    'ov15_F_0C12': {1: 233},                 # location details
+}
+
+
+def paced_delays(text, work):
+    """Charge only the measured literal Delay statements in one staged function."""
+    statement = re.compile(r'\bF_h00_86A8\s*\(\s*(\d+)L\s*\)\s*;')
+    code = code_only(text)
+    out, at, seen = [], 0, set()
+    for match in statement.finditer(code):
+        delay = int(match[1])
+        if delay in work:
+            out.extend((text[at:match.start()], 'PACED_DELAY(%d, %d);' % (delay, work[delay])))
+            seen.add(delay)
+            at = match.end()
+    if seen != set(work):
+        raise ValueError('missing measured Delay calls: %s' % sorted(set(work) - seen))
+    return ''.join(out) + text[at:]
 
 
 def generate(source, output, override_dir=None):
@@ -613,6 +690,10 @@ def generate(source, output, override_dir=None):
         target_text, spins = spin_waits(target_text)
         if spins:
             report.setdefault('spin_waits', {})[name] = spins
+        key = unit_key(text)
+        if not override and key in DELAY_WORK:
+            target_text = paced_delays(target_text, DELAY_WORK[key])
+            report.setdefault('paced_delays', {})[key] = DELAY_WORK[key]
         (output / name).write_text(target_text, encoding='latin-1', newline='\n')
         report['units'] += 1
     stub_cells += sorted(runtime.items(), key=lambda kv: kv[1])

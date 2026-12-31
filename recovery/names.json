@@ -2,7 +2,7 @@
   "functions": {
     "ov03_F_0000": {
       "name": "run_game_session",
-      "evidence": "Calls initialize_av, game_run_adventure, and shutdown_av in that order (src/recovered/ov03/ov03_F_0000.c)."
+      "evidence": "Calls InitAV, game_run_adventure, and shutdown_av in that order (src/recovered/ov03/ov03_F_0000.c)."
     },
     "ov03_F_001C": {
       "evidence": "Loads DT1:main.arc and runs the day, location, travel, treasure, and ending state machine using the location and overlay functions it calls (src/recovered/ov03/ov03_F_001C.c).",
@@ -69,8 +69,8 @@
       "name": "ui_prompt_play_again"
     },
     "ov04_F_1E36": {
-      "evidence": "Opens graphics.library, intuition.library, and layers.library, allocates display resources, and reports InitAV failures (src/recovered/ov04/ov04_F_1E36.c).",
-      "name": "initialize_av"
+      "evidence": "Original name: every failure message this function raises starts with \"InitAV:\" while it opens graphics, intuition and layers, allocates Layer_Info and opens the font (src/recovered/ov04/ov04_F_1E36.c).",
+      "name": "InitAV"
     },
     "ov04_F_26F0": {
       "evidence": "Builds an AutoRequest with an OK gadget and releases the associated display resources after presenting the supplied message (src/recovered/ov04/ov04_F_26F0.c).",
@@ -536,6 +536,10 @@
       "name": "jg_initialize_scrolling_scene",
       "evidence": "Clears display, copies background, positions player, allocates offscreen bitmap (src/recovered/ov11/ov11_F_49EA.c)."
     },
+    "ov11_F_4A92": {
+      "name": "jg_free_scrolling_bitmap",
+      "evidence": "Frees the offscreen bitmap allocated by jg_initialize_scrolling_scene (src/recovered/ov11/ov11_F_4A92.c and ov11_F_49EA.c)."
+    },
     "ov11_F_4AA4": {
       "name": "jg_advance_player_animation",
       "evidence": "Counts down delay, advances frame, applies deltas, and sets sprite state (src/recovered/ov11/ov11_F_4AA4.c)."
@@ -720,6 +724,14 @@
       "name": "initialize_office_menu_scene",
       "evidence": "Loads the office background and menu sprite records when requested, assigns their positions and state bytes, then draws the scene and active menu records (src/recovered/ov13/ov13_F_0000.c)."
     },
+    "ov13_F_012E": {
+      "name": "free_office_menu_sprite_planes",
+      "evidence": "Frees planes of all five sprites drawn by the office menu before the chosen destination is returned (src/recovered/ov13/ov13_F_012E.c and ov13_F_02BE.c)."
+    },
+    "ov13_F_0190": {
+      "name": "animate_office_to_money_bin",
+      "evidence": "Runs the timed office sprite sequence called for choice 2 just before the Money Bin state 38 is returned (src/recovered/ov13/ov13_F_0190.c and ov13_F_02BE.c)."
+    },
     "ov13_F_02BE": {
       "evidence": "Presents MONEY BIN, CONTROL CENTER, and INVESTMENTS choices and dispatches the selected office destination (src/recovered/ov13/ov13_F_02BE.c).",
       "name": "office_select_destination"
@@ -821,8 +833,8 @@
       "evidence": "Seeks to an indexed .arc record and reads its 16-byte header into the record-header globals (src/recovered/resident/resident_F_287C.c; formats/arc.md)."
     },
     "resident_F_291E": {
-      "name": "load_arc_record",
-      "evidence": "Dispatches the header kind to bitmap, text, LZW, sample, or raw-record allocation and decoding paths (src/recovered/resident/resident_F_291E.c; formats/arc.md)."
+      "name": "LoadIT",
+      "evidence": "Original name: report_loader_error prints \"LoadIT() - BitMap AllocBM failed\" for the 2000 range, raised here when the bitmap allocator returns 0, and \"LoadIT() - Unknown block type\" for the 5000 range, raised here by the record-kind switch default (src/recovered/resident/resident_F_291E.c, resident_F_3674.c)."
     },
     "resident_F_2D66": {
       "evidence": "Called by arc_read_index for the record count; reads 2 bytes via Read and reverses them (little-endian u16; formats/arc.md).",
@@ -897,16 +909,16 @@
       "name": "dump_memory_list"
     },
     "resident_F_3A6E": {
-      "name": "allocate_bitmap_planes",
-      "evidence": "Allocates one contiguous bitmap-plane area and fills the requested plane-pointer entries at equal size intervals (src/recovered/resident/resident_F_3A6E.c)."
+      "name": "AllocPlane",
+      "evidence": "Original name: error 6000, raised only here when the plane memory allocation fails, prints \"AllocPlane() -  AllocMem() failed\" (src/recovered/resident/resident_F_3A6E.c, resident_F_3674.c)."
     },
     "resident_F_3AE4": {
       "name": "free_bitmap_planes",
       "evidence": "Frees the contiguous plane area using width, height, and the resident plane count (src/recovered/resident/resident_F_3AE4.c)."
     },
     "resident_F_3B16": {
-      "name": "allocate_bitmap",
-      "evidence": "Allocates a bitmap header, derives bytes per row from pixel width, assigns row count and depth, and allocates its planes (src/recovered/resident/resident_F_3B16.c)."
+      "name": "AllocBM",
+      "evidence": "Original name: \"LoadIT() - BitMap AllocBM failed\" reports the failure of this call, the only bitmap allocation before the 2000-range error in LoadIT (src/recovered/resident/resident_F_291E.c, resident_F_3674.c)."
     },
     "resident_F_3B84": {
       "name": "free_bitmap",
@@ -951,6 +963,30 @@
     "resident_F_4676": {
       "name": "seed_random",
       "evidence": "Stores VPOSR plus the VBlank tick G_h01_B1EC into G_h01_3AB8, the state that the random generator resident_F_463E advances as a 16-bit LFSR (original 68000 code; tools/game_boot.py --rng-record/--rng-pin reproduce its sequence)."
+    },
+    "resident_F_46CE": {
+      "name": "build_sample_octaves",
+      "evidence": "Writes three successive audio sample descriptor pairs, decimating the attack by factors 1, 2 and 4 and wrapping the loop at the same strides (src/recovered/resident/resident_F_46CE.c)."
+    },
+    "resident_F_48D4": {
+      "name": "build_waveform_octaves",
+      "evidence": "Installs a 256-byte base waveform and five variants sampled at powers-of-two strides in six consecutive descriptors (src/recovered/resident/resident_F_48D4.c)."
+    },
+    "resident_F_49A0": {
+      "name": "load_startup_samples",
+      "evidence": "Reads dt1.as records 11-17 into sample slots 48-54 and builds octave variants for records 18 and 19 (src/recovered/resident/resident_F_49A0.c)."
+    },
+    "resident_F_4AF0": {
+      "name": "initialize_waveforms_and_samples",
+      "evidence": "Fills two base waveforms and a noise buffer, sets sample descriptors and calls load_startup_samples (src/recovered/resident/resident_F_4AF0.c)."
+    },
+    "resident_F_4D04": {
+      "name": "load_scene_sample_set",
+      "evidence": "Chooses the .as archive and record list by set index, loads each block and fills audio sample descriptors (src/recovered/resident/resident_F_4D04.c)."
+    },
+    "resident_F_4EC6": {
+      "name": "free_scene_sample_set",
+      "evidence": "Walks the active set list, frees its loaded blocks and resets the set index to -1 (src/recovered/resident/resident_F_4EC6.c)."
     },
     "resident_F_4F40": {
       "name": "wait_for_next_frame_tick",
@@ -1398,6 +1434,10 @@
     }
   },
   "globals": {
+    "G_h01_0666": {
+      "name": "map_nearest_location_index",
+      "evidence": "Keeps the index with the shortest squared cursor distance and passes it to map_show_location_details (src/map/map.c)."
+    },
     "G_h01_0668": {
       "name": "guide_chapter_intro_text",
       "evidence": "The clue-screen routine draws this exact opening line, followed by a topic line (src/recovered/data/resident_data_0668.c; src/recovered/resident/resident_F_033E.c)."
@@ -1498,6 +1538,10 @@
       "name": "invest_office_palette",
       "evidence": "The portfolio and market-change screens pass this 32-word table to the palette fade routine (src/recovered/ov07/ov07_F_0000.c; src/recovered/ov07/ov07_F_1424.c; src/recovered/resident/resident_F_31AA.c)."
     },
+    "G_h01_1526": {
+      "name": "guide_chapter_palette",
+      "evidence": "Used for the fade after drawing the guide chapter heading, selected chapter and clue (src/recovered/resident/resident_F_033E.c)."
+    },
     "G_h01_1566": {
       "name": "endgame_comparison_palette",
       "evidence": "The endgame scene passes this 32-word table to the palette fade routine before drawing the wealth comparison (src/recovered/ov06/ov06_F_063A.c; src/recovered/resident/resident_F_31AA.c)."
@@ -1506,9 +1550,37 @@
       "name": "plane_scene_palette",
       "evidence": "The plane scene passes this 32-word table to the palette fade routine when the scene is prepared and after its recovery sequence (src/recovered/ov05/ov05_F_0000.c; src/recovered/resident/resident_F_31AA.c)."
     },
+    "G_h01_15E6": {
+      "name": "mountain_scene_palette",
+      "evidence": "Fade target in the mountain game after loading mt.arc (src/recovered/ov08/ov08_F_0000.c)."
+    },
+    "G_h01_1626": {
+      "name": "photography_scene_palette",
+      "evidence": "Fade target for ps.arc and the palette restored after the shutter flash (src/recovered/ov09/ov09_F_0000.c)."
+    },
+    "G_h01_1666": {
+      "name": "photography_flash_palette",
+      "evidence": "Copied to the colour map on the first frame after a shot before fading back to the scene palette (src/recovered/ov09/ov09_F_0000.c)."
+    },
+    "G_h01_16A6": {
+      "name": "cave_scene_palette",
+      "evidence": "Fade target when showing the cave maze and returning to it (src/recovered/ov10/ov10_F_0000.c)."
+    },
+    "G_h01_16E6": {
+      "name": "jungle_scene_palette",
+      "evidence": "Fade target for the jungle scene drawn by jg_run (src/recovered/ov11/ov11_F_0000.c)."
+    },
     "G_h01_1766": {
       "name": "invest_trade_confirmation_palette",
       "evidence": "The office menu passes this 32-word table to the palette fade routine when showing the post-trade response (src/recovered/ov07/ov07_F_0000.c; src/recovered/resident/resident_F_31AA.c)."
+    },
+    "G_h01_18E6": {
+      "name": "money_bin_scene_palette",
+      "evidence": "Fade target after displaying the mbin.arc background and sprites (src/recovered/ov12/ov12_F_0000.c)."
+    },
+    "G_h01_19E6": {
+      "name": "dt2_sample_archive_opened",
+      "evidence": "Guards the first dt2.as open when disk 2 is requested and is set immediately after the call (src/recovered/resident/resident_F_0FDE.c)."
     },
     "G_h01_1E26": {
       "name": "lzw_code_width_masks",
@@ -1533,6 +1605,14 @@
     "G_h01_1F36": {
       "name": "keyboard_direction_input_enabled",
       "evidence": "The poller clears the remembered direction when this byte is zero; the plane scene disables and re-enables it around its input mode (src/recovered/resident/resident_F_4376.c; src/recovered/ov05/ov05_F_0000.c)."
+    },
+    "G_h01_1F9E": {
+      "name": "scene_sample_record_lists",
+      "evidence": "Set index selects a pointer to archive record indices terminated by 0xff in load and free (src/recovered/resident/resident_F_4D04.c and resident_F_4EC6.c)."
+    },
+    "G_h01_2042": {
+      "name": "scene_sample_archive_indices",
+      "evidence": "Indexed by sample set to select the .as handle used by arc_read_index (src/recovered/resident/resident_F_4D04.c)."
     },
     "G_h01_27E4": {
       "name": "audio_sample_descriptor_table",
@@ -1569,6 +1649,10 @@
     "G_h01_2A12": {
       "name": "audio_channel_0_state",
       "evidence": "The channel pointer table targets this record, and audio reset clears channel states as 0x4c-byte records (src/recovered/asm-reconstructed/resident_driver_57E4.asm; src/recovered/asm-reconstructed/resident_frameless_5868.asm; src/recovered/data/resident_data_2A12.c)."
+    },
+    "G_h01_2A16": {
+      "name": "audio_channel_0_stream",
+      "evidence": "Channel zero at H1+2A12 plus 4 is the stream address installed by resident_driver_57E4.asm and advanced by resident_driver_5A50.asm. Game loops wait for it to clear (src/map/map.c)."
     },
     "G_h01_2A5E": {
       "name": "audio_channel_1_state",
@@ -1810,6 +1894,10 @@
       "evidence": "The adventure loop sets this flag when the Bombastium event unlocks the matter transmitter, and map/treasure screens use it to expose extra choices (ov03_F_001C, ov15_F_0000, ov15_F_0C12).",
       "name": "matter_transmitter_unlocked"
     },
+    "G_h01_46E5": {
+      "name": "matter_transmitter_selected",
+      "evidence": "Map choice 2 sets it and ordinary travel clears it, selecting the non-flight travel branch (src/map/map.c and src/recovered/ov03/ov03_F_001C.c)."
+    },
     "G_h01_46E6": {
       "evidence": "Gameplay and investment routines add treasure and sale proceeds, subtract purchases and losses, and draw this value as the player's money total (ov03_F_001C, ov07_F_0612, ov08_F_1F4C).",
       "name": "total_money"
@@ -1926,6 +2014,14 @@
       "name": "lzw_dictionary_storage",
       "evidence": "AV setup allocates 0x4000 bytes here, and the LZW decoder indexes dictionary entries through this base (src/recovered/ov04/ov04_F_1E36.c; src/recovered/resident/resident_F_3C4C.c)."
     },
+    "G_h01_5484": {
+      "name": "plane_object_bitmaps",
+      "evidence": "ov05_F_3B6C loads records 0 through 16 here, ov05_F_131C indexes them for drawing and ov05_F_0000 frees each with free_bitmap."
+    },
+    "G_h01_6EAC": {
+      "name": "investment_saved_arc_file",
+      "evidence": "Saves and restores arc_file around trading and stock news (src/recovered/ov07/ov07_F_0612.c and ov07_F_1424.c)."
+    },
     "G_h01_6EB0": {
       "name": "grid_collision_map",
       "evidence": "The entry point selects one of three character maps here, and its movement logic indexes the 21-column rows to test floor and obstacle characters (src/recovered/ov08/ov08_F_0000.c)."
@@ -1977,6 +2073,10 @@
     "G_h01_730E": {
       "name": "cave_player_sprite_record",
       "evidence": "The scene loads archive record 17 into this sprite record and repeatedly draws it as kind 17 for the controlled cave character (src/recovered/ov10/ov10_F_0000.c; src/recovered/ov10/ov10_F_2634.c)."
+    },
+    "G_h01_7998": {
+      "name": "cave_record_47_bitmap",
+      "evidence": "Loads cave archive record 47 and uses it as a bitmap source before freeing it (src/recovered/ov10/ov10_F_0000.c and ov10_F_2634.c)."
     },
     "G_h01_799C": {
       "name": "cave_player_to_finish_distance",
@@ -2110,6 +2210,10 @@
       "name": "jg_platform_animation_descriptors",
       "evidence": "Mode 24 selects this for kinds 1 and 3 (src/recovered/ov11/ov11_F_15C8.c; src/recovered/ov11/ov11_F_41F6.c)."
     },
+    "G_h01_9FA6": {
+      "name": "jg_saved_arc_file",
+      "evidence": "Saves arc_file during jungle setup and restores it in jg_run (src/recovered/ov11/ov11_F_15C8.c and ov11_F_0000.c)."
+    },
     "G_h01_9FCE": {
       "name": "jg_actor_records",
       "evidence": "M records feed state machine for behavior, position, animation, and collision (src/recovered/ov11/ov11_F_2C96.c; src/recovered/ov11/ov11_F_2EEA.c; src/recovered/ov11/ov11_F_37E4.c)."
@@ -2117,6 +2221,10 @@
     "G_h01_A15E": {
       "name": "jg_event_records",
       "evidence": "F records are initialized, scrolled, animated, collision-tested, and drawn (src/recovered/ov11/ov11_F_3926.c; src/recovered/ov11/ov11_F_3A24.c; src/recovered/ov11/ov11_F_3B92.c)."
+    },
+    "G_h01_A460": {
+      "name": "jg_scrolling_bitmap",
+      "evidence": "Offscreen bitmap allocated by jg_initialize_scrolling_scene and blitted to the screen (src/recovered/ov11/ov11_F_49EA.c and ov11_F_487E.c)."
     },
     "G_h01_A464": {
       "name": "jg_contact_hazard_records",
@@ -2129,6 +2237,14 @@
     "G_h01_A6A8": {
       "name": "jg_end_trigger_records",
       "evidence": "X coordinates become drawable triggers; overlap sets overlay return flag (src/recovered/ov11/ov11_F_7194.c; src/recovered/ov11/ov11_F_706C.c; src/recovered/ov11/ov11_F_70DC.c)."
+    },
+    "G_h01_A7CE": {
+      "name": "dt1_sample_archive",
+      "evidence": "Receives Open of dt1.as and is the first handle indexed by scene sample sets (src/recovered/resident/resident_F_50E8.c and resident_F_4D04.c)."
+    },
+    "G_h01_A7D2": {
+      "name": "dt2_sample_archive",
+      "evidence": "Receives Open of dt2.as on disk 2 and is closed during audio shutdown (src/recovered/resident/resident_F_0FDE.c and resident_F_53E6.c)."
     },
     "G_h01_A7D6": {
       "name": "arc_record_stored_length",
@@ -2213,6 +2329,22 @@
     "G_h01_B1EC": {
       "name": "game_frame_tick",
       "evidence": "The VBlank server increments this longword once per invocation, and resident_F_4F40 waits for it to change (src/recovered/asm-reconstructed/resident_frameless_615E.asm; src/recovered/resident/resident_F_4F40.c)."
+    },
+    "G_h01_B1F0": {
+      "name": "active_scene_sample_set",
+      "evidence": "Set index recorded after loading, used to free the corresponding blocks, -1 when absent (src/recovered/resident/resident_F_4D04.c and resident_F_4EC6.c)."
+    },
+    "G_h01_B1F2": {
+      "name": "waveform_buffer",
+      "evidence": "Base of the generated waveform and noise data and the six-slot octave buffers (src/recovered/resident/resident_F_4AF0.c and resident_F_48D4.c)."
+    },
+    "G_h01_B202": {
+      "name": "scene_sample_size_total",
+      "evidence": "Reset before the record loop and accumulates the first size word of each loaded sample block (src/recovered/resident/resident_F_4D04.c)."
+    },
+    "G_h01_B206": {
+      "name": "scene_sample_blocks",
+      "evidence": "Receives loaded sample blocks in list order and is walked to release them (src/recovered/resident/resident_F_4D04.c and resident_F_4EC6.c)."
     },
     "G_h01_B284": {
       "name": "input_device_message_port",
