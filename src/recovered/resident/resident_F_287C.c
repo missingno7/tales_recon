@@ -4,11 +4,11 @@ extern long read_le16();
 extern long arc_offsets[104];
 extern long arc_record_stored_length;
 extern int arc_record_kind;
-extern int G_h01_A7DC;
-extern int G_h01_A7DE;
-extern int G_h01_A7E0;
-extern int G_h01_A7E2;
-extern int G_h01_A7E4;
+extern int arc_record_length_or_width;
+extern int arc_record_height;
+extern int arc_record_frames;
+extern int arc_record_loop_shift;
+extern int arc_record_unpacked_length;
 
 recovered(index, fh)
 int index;
@@ -19,11 +19,11 @@ long fh;
     Seek(fh, offset, -1L);
     read_le32(fh, &arc_record_stored_length);
     read_le16(fh, &arc_record_kind);
-    read_le16(fh, &G_h01_A7DC);
-    read_le16(fh, &G_h01_A7DE);
-    read_le16(fh, &G_h01_A7E0);
-    read_le16(fh, &G_h01_A7E2);
-    read_le16(fh, &G_h01_A7E4);
+    read_le16(fh, &arc_record_length_or_width);
+    read_le16(fh, &arc_record_height);
+    read_le16(fh, &arc_record_frames);
+    read_le16(fh, &arc_record_loop_shift);
+    read_le16(fh, &arc_record_unpacked_length);
     return 0;
 }
 

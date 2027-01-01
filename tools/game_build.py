@@ -74,14 +74,20 @@ def module_inventory(inv, ledger, root):
         if sha(proof_path.read_bytes()) != accepted['proof_sha256']:
             raise ValueError('module inventory proof hash differs: ' + row['source'])
         proof = read_json(proof_path)
-        extent = accepted['evidence_extent']
+        if row['ledger_map'] == 'dead_code_functions':
+            # A complete object has its own class of proof, with a receipt in place of the comparison.
+            extent = proof['complete_extent']; profile = row['profile']
+            accepted_here = proof['source_acceptance'] is True and proof['kind'] == 'EXACT_C_OBJECT_WITH_DEAD_CODE'
+        else:
+            extent = accepted['evidence_extent']; profile = proof['compiler'].get('member_profiles', {}).get(row['id'], proof['compiler']['profile'])
+            accepted_here = (proof['evidence_extent'] == extent and exact_comparison(proof['comparison']) and
+                             proof['regression']['passed'])
         if (proof['id'] != row['id'] or proof['source'] != accepted['source'] or
             proof['source_sha256'] != accepted['source_sha256'] or
-            proof['state'] != accepted['state'] or proof['evidence_extent'] != extent or
+            proof['state'] != accepted['state'] or not accepted_here or
             (extent['hunk'], extent['start'], extent['end']) !=
                 (row['hunk'], row['original_start'], row['original_end']) or
-            proof['compiler']['profile'] != row['profile'] or
-            not exact_comparison(proof['comparison']) or not proof['regression']['passed']):
+            profile != row['profile']):
             raise ValueError('module inventory identity/extent/profile/proof differs: ' + row['source'])
         moved[row['source']] = accepted['source']
         row.update({k: accepted[k] for k in ('source','source_sha256','proof','proof_sha256')})
@@ -153,6 +159,30 @@ def unique_data_provider_rows(ledger):
             raise ValueError('DATA provider source selected more than once: %s (%s, %s)' % (source, seen[source], provider_id))
         seen[source] = provider_id
     return rows
+
+def newly_named_cells(storage_aliases, known, provider_symbols, bss_start):
+    """([undefined BSS rows], {symbol: (provider symbol, offset)}) for cells a module names after the inventory.
+
+    Until then a source reached such a cell as an element past a neighbour's table. A zero-filled cell
+    joins the reservation of its storage object. One in DATA keeps its distance from the table before it.
+    """
+    bss, data = [], {}
+    bases = sorted((row['address'], name) for name, row in storage_aliases.items() if name in provider_symbols and row.get('hunk') == 1)
+    for name, row in sorted(storage_aliases.items()):
+        symbol = '_' + name
+        if row.get('hunk') != 1 or row.get('origin') != 'SOURCE' or symbol in known or name in provider_symbols:
+            continue
+        if row['address'] >= bss_start:
+            extent = max([view.get('declared_extent') or 0 for view in row['views']] + [1])
+            bss.append(dict(symbol=symbol, cause='UNDEFINED_BSS_GLOBAL', referenced_by=[], coordinate=[1, row['address']],
+                            candidate_extent=extent, extent_basis='declared by a module after the inventory',
+                            provider_alias_candidates=[], original_function_candidates=[]))
+            continue
+        before = [base for base in bases if base[0] < row['address']]
+        if before:
+            data[symbol] = ('_' + before[-1][1], row['address'] - before[-1][0])
+    return bss, data
+
 
 def derive_missing_symbols(undefined, accepted_symbols, data_aliases=None, reference_plan=None):
     """Current unresolved data globals after accepted providers and staged bindings."""
@@ -812,6 +842,15 @@ def main():
     # Add only plan-backed aliases whose source and typed stub anchor lie inside the
     # exact same typed storage-plan member. This does not bridge unbounded gaps.
     storage_plan_aliases = []
+    named_by_providers = {definition['symbol'].lstrip('_') for rec in ledger.get('data_providers', {}).values()
+                          for definition in read_json(ROOT/rec['fact']).get('definitions', []) if definition.get('symbol')}
+    new_bss_cells, new_data_cells = newly_named_cells(
+        storage_aliases, {x['symbol'] for x in inv.get('undefined_symbols', [])}, named_by_providers, 0x2EB4)
+    # A cell no source names any more, because it is a field of a record now, needs no symbol.
+    inv['undefined_symbols'] = new_bss_cells + [x for x in inv.get('undefined_symbols', [])
+        if x['cause'] != 'UNDEFINED_BSS_GLOBAL' or x['symbol'].lstrip('_') in storage_aliases]
+    data_aliases.update(new_data_cells)
+    print('cells named after the inventory:', [x['symbol'] for x in new_bss_cells], new_data_cells)
     undefined_by_symbol = {x['symbol']: x for x in inv.get('undefined_symbols', [])}
     storage_objects = storage_plan.get('derived', {}).get('objects', [])
     for source_symbol, source_item in undefined_by_symbol.items():

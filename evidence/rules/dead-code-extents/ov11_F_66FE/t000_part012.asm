@@ -15,10 +15,10 @@ _F_h11_21F8:
 	cmp.w	#4,-2(a5)
 	blt	.6
 .5
-	clr.w	_G_h01_9F10
-	move.w	#1,_G_h01_9F20
-	move.w	#2,_G_h01_9F30
-	move.w	#1,_G_h01_9F40
+	clr.w	_G_h01_9F0C+4
+	move.w	#1,_G_h01_9F0C+20
+	move.w	#2,_G_h01_9F0C+36
+	move.w	#1,_G_h01_9F0C+52
 	clr.w	_G_h01_9FCC
 	clr.w	_G_h01_9FC0
 	clr.w	_G_h01_9FC2
@@ -51,15 +51,11 @@ _F_h11_21F8:
 .3	reg	
 	public	.begin
 	dseg
-	public	_G_h01_46E0
-	public	_G_h01_9FCC
+	public	_G_h01_9F0C
+	public	_G_h01_9F9E
 	public	_G_h01_9FC2
 	public	_G_h01_9FC0
 	public	_G_h01_9F4C
-	public	_G_h01_9F40
-	public	_G_h01_9F30
-	public	_G_h01_9F20
-	public	_G_h01_9F10
-	public	_G_h01_9F9E
-	public	_G_h01_9F0C
+	public	_G_h01_9FCC
+	public	_G_h01_46E0
 	end

@@ -86,9 +86,9 @@ _F_h11_20F2:
 	dc.b	37,100,32,37,100,32,37,100,32,37,100,32,37,100,10
 	dc.b	0
 	ds	0
-	public	_F_h00_3674
-	public	_F_h00_704E
 	public	_F_h00_75D8
+	public	_F_h00_704E
+	public	_F_h00_3674
 	public	.begin
 	dseg
 	public	_G_h01_8A66

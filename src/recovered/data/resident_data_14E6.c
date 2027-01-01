@@ -1,4 +1,4 @@
-unsigned int G_h01_14E6[32] = {
+unsigned int map_palette[32] = {
   0,
   4095,
   3276,

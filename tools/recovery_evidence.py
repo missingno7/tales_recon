@@ -4,6 +4,7 @@ import json,re
 from acceptance import accepted_unit,exact_comparison
 from common import require,sha256,json_bytes
 from repo_paths import canonical_path
+from consumer_rebinding import covers,check_equal_sources
 
 
 EXTERN_FUNCTION=r'(?:(?:unsigned|signed)\s+)?(?:int|long|short|char|void)\s+(\w+)\s*\(\s*\)'
@@ -70,7 +71,7 @@ def terminal_padding_recipe(root,blob,model,analysis,promotions,ledger,entry):
         for group in partition:
             if len(group)<2 or entry in group or any(fid not in ids for fid in group):continue
             at=ids.index(group[0])
-            require(ids[at:at+len(group)]==group and all(ledger['functions'][fid]['source_sha256']==proved.get(fid) for fid in group),
+            require(ids[at:at+len(group)]==group and all(covers(ledger['functions'][fid],proved.get(fid)) for fid in group),
                     'padding proved group source/order differs')
             if group not in groups:groups.append(group)
     merged=[]
@@ -649,6 +650,7 @@ def _validate_promotion(root,blob,model,analysis,ledger,fid,item):
     require(sha256(proof_path.read_bytes())==item['proof_sha256'],'promotion receipt changed: '+fid)
     require(proof['id']==fid and proof['state']==item['state'] and extent==item['evidence_extent'],'promotion identity differs')
     require(sha256(read_source(root, source, names_root=None))==item['source_sha256']==proof['source_sha256'],'promoted source changed: '+fid)
+    check_equal_sources(item,proof)
     h=next(h for h in model['hunks'] if h['number']==extent['hunk'])
     start,end=extent['start'],extent['end'];size=end-start
     require(h['type']=='CODE' and 0<=start<end<=h['initialized_size'] and size==extent['size'],'invalid promotion extent')
@@ -710,7 +712,7 @@ def _validate_promotion(root,blob,model,analysis,ledger,fid,item):
         else:
             require(isinstance(member_sources,dict) and member_sources.get(unit['id'])==unit['source_sha256'],
                     'unit member sources are malformed')
-            require(all(ledger['functions'].get(mid,{}).get('source_sha256')==digest for mid,digest in member_sources.items()),
+            require(all(covers(ledger['functions'].get(mid,{}),digest) for mid,digest in member_sources.items()),
                     'multi-member unit is not canonical for every new member')
             require(not set(member_sources)&set(unit['dependency_sources']) and
                     {m['id'] for m in unit['ordered_members']}==set(member_sources)|set(unit['dependency_sources']),
@@ -823,7 +825,7 @@ def _validate_promotion(root,blob,model,analysis,ledger,fid,item):
                     'complete unit compiled bytes disagree')
         for dep,digest in unit['dependency_sources'].items():
             canonical_dep=ledger['functions'].get(dep) or behavioral_map.get(dep,{})
-            require(canonical_dep.get('source_sha256')==digest,'unit dependency source changed')
+            require(covers(canonical_dep,digest),'unit dependency source changed')
     else:
         from resident_interfaces import evidence as resident_interface_evidence
         if proof['compiler'].get('candidate_overlay_node')==0:

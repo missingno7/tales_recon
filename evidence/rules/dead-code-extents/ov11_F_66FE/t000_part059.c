@@ -1,48 +1,49 @@
-/* Direct reconstruction candidate for ov11_F_5AB0. */
 extern int G_h01_94BA;
 extern int G_h01_94BC;
 extern int G_h01_8B1C[41][4];
 
-F_h11_5AB0(direction, kind, result)
+/* Looks for a branch to jump to: to the left (0), to the right (1) or above (2); beside the player one row
+ * higher (2) or lower (3). */
+F_h11_5AB0(direction, which_row, result)
 int direction;
-int kind;
+int which_row;
 int *result;
 {
     int found;
-    int row;
     int column;
+    int row;
 
     found = 0;
-    row = G_h01_94BA;
+    column = G_h01_94BA;
     if (direction == 1)
-        row++;
+        column++;
     else if (direction == 0)
-        row--;
-    if (row < 0)
+        column--;
+    if (column < 0)
         goto invalid_row;
-    if (row <= 40)
+    if (column <= 40)
         goto select;
 invalid_row:
     goto done;
 
 select:
     if (direction == 0 || direction == 1) {
-        if (kind == 2) {
-            if ((column = G_h01_94BC - 1) >= 0)
-                if (G_h01_8B1C[row][column]) {
-                    *result = column;
+        if (which_row == 2) {
+            if ((row = G_h01_94BC - 1) >= 0)
+                if (G_h01_8B1C[column][row]) {
+                    *result = row;
                     found = 1;
                 }
-        } else if (kind == 3) {
-            if ((column = G_h01_94BC + 1) < 3)
-                if (G_h01_8B1C[row][column]) {
-                    *result = column;
+        } else if (which_row == 3) {
+            if ((row = G_h01_94BC + 1) < 3)
+                if (G_h01_8B1C[column][row]) {
+                    *result = row;
                     found = 1;
                 }
-            }
+        }
     } else if (direction == 2) {
         if (G_h01_94BC > 0) {
-            if (G_h01_8B1C[row][G_h01_94BC - 1]) {
+            if (G_h01_8B1C[column][G_h01_94BC - 1]) {
                 *result = G_h01_94BC - 1;
                 found = 1;
             }

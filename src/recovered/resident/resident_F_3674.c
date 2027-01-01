@@ -1,4 +1,4 @@
-extern int F_h00_701A();
+extern int debug_printf();
 extern long AvailMem();
 extern int shutdown_av();
 extern int close_streams_and_exit();
@@ -8,22 +8,22 @@ int code;
 {
     long r;
 
-    F_h00_701A("ERROR #%d\n", code);
+    debug_printf("ERROR #%d\n", code);
     switch (code) {
     case 2000:
-        F_h00_701A("LoadIT() - BitMap AllocBM failed\n");
+        debug_printf("LoadIT() - BitMap AllocBM failed\n");
         break;
     case 6000:
-        F_h00_701A("AllocPlane() -  AllocMem() failed\n");
+        debug_printf("AllocPlane() -  AllocMem() failed\n");
         break;
     case 5000:
-        F_h00_701A("LoadIT() - Unknown block type\n");
+        debug_printf("LoadIT() - Unknown block type\n");
         break;
     }
     r = AvailMem(2L);
-    F_h00_701A("Chip Mem: %ld ($%lx)\n", r, r);
+    debug_printf("Chip Mem: %ld ($%lx)\n", r, r);
     r = AvailMem(4L);
-    F_h00_701A("Fast Mem: %ld ($%lx)\n", r, r);
+    debug_printf("Fast Mem: %ld ($%lx)\n", r, r);
     shutdown_av("System Error");
     close_streams_and_exit();
 }

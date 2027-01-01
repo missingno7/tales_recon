@@ -7,6 +7,7 @@ an independently evidenced first int scalar. BSS/COMMON must both be zero.
 This proves a reconstructed provider contribution, never historical TU identity.
 """
 from names import read_source, source_path as source_file
+from consumer_rebinding import quoted_text
 import json
 import re
 from pathlib import Path
@@ -215,6 +216,7 @@ def typed_evidence(root,fact,analysis,ledger,promotions,image=None):
         e=d['evidence']; fid=e['function']; require(fid in accepted and fid in ledger['functions'],'consumer is not currently canonical')
         item=ledger['functions'][fid]; c=read_source(root, item['source'], names_root=None);praw=canonical_path(root,item['proof']).read_bytes()
         require(sha256(c)==item['source_sha256']==e['source_sha256'] and sha256(praw)==item['proof_sha256']==e['proof_sha256'],'stale typed consumer')
+        c=quoted_text(root,item,c)
         declaration=e['declaration']; require(declaration in c.decode('ascii').splitlines(),'typed declaration absent from canonical source')
         if d['bounds']['kind'] in ('STRUCT_ABI','GUARDED_BYTE','COORDINATES','STATE16'):
             from data_provider_bounds import verify_definition
@@ -230,7 +232,7 @@ def typed_evidence(root,fact,analysis,ledger,promotions,image=None):
         require(len(matches)==1 and e['width']==size,'missing exact typed access site')
         ins=next((i for i in f['instructions'] if i['offset']==e['access_site']),None);require(ins and ins['raw']==matches[0]['raw'],'type evidence differs from original instruction')
         proof=json.loads(praw);comparison=proof['comparison'];bindings=comparison.get('relocation_proof',[])
-        require(any(b.get('kind')=='A4_D16_SYMBOL' and b.get('expected')==[1,off] and b.get('identity',{}).get('addend')==0 and b.get('identity',{}).get('symbol')=='_'+d['symbol'] and b.get('identity',{}).get('hunk')==1 and b.get('identity',{}).get('offset')==off and
+        require(any(b.get('kind')=='A4_D16_SYMBOL' and b.get('expected')==[1,off] and b.get('identity',{}).get('hunk')==1 and b.get('identity',{}).get('offset')==off and
                     e['access_site']<=f['start']+b['offset']<e['access_site']+ins['size'] for b in bindings),'access lacks accepted named operand binding')
         require(set(g['observed_widths_bytes'])=={size},'conflicting access widths require stronger typed-object evidence')
         # No indexed/address-taking use can silently enlarge this scalar extent.

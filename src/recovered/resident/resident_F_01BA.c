@@ -2,14 +2,14 @@ struct Point { char reserved[36]; unsigned int value; };
 struct PointRef { struct Point *point; char reserved[8]; };
 
 extern struct PointRef map_location_table[36];
-extern unsigned char G_h01_46C8;
+extern unsigned char visited_adventure_kinds;
 extern int request_disk();
 extern int show_clue_screen();
 extern int LoadSeg();
 extern int FreeSeg();
-extern int run_grid_movement_minigame();
-extern int run_timed_event_minigame();
-extern int run_cave_maze_minigame();
+extern int mountain_run();
+extern int photo_run();
+extern int cave_run();
 extern int jg_run();
 
 recovered(arg)
@@ -23,30 +23,30 @@ int arg;
     case 1:
         LoadSeg(jg_run);
         show_clue_screen(1);
-        G_h01_46C8 |= 1;
+        visited_adventure_kinds |= 1;
         result = jg_run(map_location_table[arg].point->value >> 4);
         FreeSeg(jg_run);
         break;
     case 2:
-        LoadSeg(run_grid_movement_minigame);
+        LoadSeg(mountain_run);
         show_clue_screen(2);
-        G_h01_46C8 |= 2;
-        result = run_grid_movement_minigame(map_location_table[arg].point->value >> 4);
-        FreeSeg(run_grid_movement_minigame);
+        visited_adventure_kinds |= 2;
+        result = mountain_run(map_location_table[arg].point->value >> 4);
+        FreeSeg(mountain_run);
         break;
     case 8:
-        LoadSeg(run_cave_maze_minigame);
+        LoadSeg(cave_run);
         show_clue_screen(4);
-        G_h01_46C8 |= 4;
-        result = run_cave_maze_minigame(map_location_table[arg].point->value >> 4);
-        FreeSeg(run_cave_maze_minigame);
+        visited_adventure_kinds |= 4;
+        result = cave_run(map_location_table[arg].point->value >> 4);
+        FreeSeg(cave_run);
         break;
     case 4:
-        LoadSeg(run_timed_event_minigame);
+        LoadSeg(photo_run);
         show_clue_screen(8);
-        G_h01_46C8 |= 8;
-        result = run_timed_event_minigame(map_location_table[arg].point->value >> 4);
-        FreeSeg(run_timed_event_minigame);
+        visited_adventure_kinds |= 8;
+        result = photo_run(map_location_table[arg].point->value >> 4);
+        FreeSeg(photo_run);
         break;
     default:
         break;

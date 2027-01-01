@@ -18,9 +18,9 @@ _F_h11_063A:
 	beq	.4
 	bset.b	#7,-1(a5)
 .4
-	tst.w	_G_h01_34D8+14
+	tst.w	_G_h01_34E6
 	ble	.5
-	sub.w	#1,_G_h01_34D8+14
+	sub.w	#1,_G_h01_34E6
 .6
 	movem.l	(sp)+,.3
 	unlk	a5
@@ -319,7 +319,7 @@ _F_h11_063A:
 .7
 	cmp.w	#8,_G_h01_94AE
 	bne	.53
-	move.w	#2,_G_h01_34D8+14
+	move.w	#2,_G_h01_34E6
 	move.l	#0,d0
 	move.w	-2(a5),d0
 	bra	.54
@@ -417,7 +417,7 @@ _F_h11_063A:
 .66
 	bra	.55
 .69
-	clr.w	_G_h01_34D8+14
+	clr.w	_G_h01_34E6
 	bra	.55
 .54
 	sub.l	#3,d0
@@ -458,31 +458,31 @@ _F_h11_063A:
 	bra	.6
 .2	equ	-14
 .3	reg	
-	public	_F_h11_6F78
-	public	_F_h11_3F90
-	public	_F_h11_5EC0
-	public	_F_h11_5AB0
-	public	_F_h11_5A62
-	public	_F_h11_5A12
 	public	_F_h11_4B0C
+	public	_F_h11_6F78
+	public	_F_h11_5A62
+	public	_F_h11_3F90
+	public	_F_h11_5AB0
+	public	_F_h11_5EC0
+	public	_F_h11_5A12
 	public	_F_h00_4376
 	public	_F_h00_435E
 	public	.begin
 	dseg
-	public	_G_h01_34D8
-	public	_G_h01_7A90
-	public	_G_h01_94D8
-	public	_G_h01_94D6
-	public	_G_h01_94C0
-	public	_G_h01_94BE
-	public	_G_h01_94BC
-	public	_G_h01_94BA
-	public	_G_h01_94B8
-	public	_G_h01_94B6
-	public	_G_h01_94B4
-	public	_G_h01_94B0
-	public	_G_h01_94AE
 	public	_G_h01_945C
 	public	_G_h01_8BEC
 	public	_G_h01_8B1C
+	public	_G_h01_94B8
+	public	_G_h01_34E6
+	public	_G_h01_94D8
+	public	_G_h01_94B6
+	public	_G_h01_94D6
+	public	_G_h01_94B4
+	public	_G_h01_94BC
+	public	_G_h01_94BA
+	public	_G_h01_94C0
+	public	_G_h01_94BE
+	public	_G_h01_94B0
+	public	_G_h01_94AE
+	public	_G_h01_7A90
 	end

@@ -1,4 +1,4 @@
-short G_h01_0476[26] = {
+short cave_enter_from_left_path[26] = {
   -78,
   -9,
   -63,

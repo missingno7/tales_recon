@@ -1,0 +1,4 @@
+{
+  "source_sha256": "06e9a9b4dda38979c20606e7b2126181938ac4afd2e54de016d906c802800a2d",
+  "text": "struct LongSlot { long value; long pad[3]; };\n\nextern struct LongSlot G_h01_9F0C[4];\nextern long G_h01_9F9E;\nextern int G_h01_9F10;\nextern int G_h01_9F20;\nextern int G_h01_9F30;\nextern int G_h01_9F40;\nextern int G_h01_9F4C;\nextern int G_h01_9FC0;\nextern int G_h01_9FC2;\nextern int G_h01_9FCC;\nextern char G_h01_46E0;\n\nrecovered()\n{\n    int i;\n\n    for (i = 0; i < 4; i++)\n        G_h01_9F0C[i].value = G_h01_9F9E;\n    G_h01_9F10 = 0;\n    G_h01_9F20 = 1;\n    G_h01_9F30 = 2;\n    G_h01_9F40 = 1;\n    G_h01_9FCC = 0;\n    G_h01_9FC0 = 0;\n    G_h01_9FC2 = 0;\n    switch (G_h01_46E0) {\n    case 0: G_h01_9F4C = 350; break;\n    case 1: G_h01_9F4C = 200; break;\n    case 2: G_h01_9F4C = 100; break;\n    }\n}\n"
+}

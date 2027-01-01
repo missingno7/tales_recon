@@ -1,5 +1,5 @@
 extern long Read();
-extern long G_h01_A7EA;
+extern long arc_unused_long;
 
 long recovered(fh, buf)
 long fh;
@@ -9,7 +9,7 @@ char *buf;
     char c;
 
     Read(fh, buf, 4L);
-    G_h01_A7EA = *(long *)buf;
+    arc_unused_long = *(long *)buf;
     p = buf;
     c = *p;
     p[0] = p[3];
@@ -17,5 +17,5 @@ char *buf;
     c = p[1];
     p[1] = p[2];
     p[2] = c;
-    G_h01_A7EA = *(long *)buf;
+    arc_unused_long = *(long *)buf;
 }

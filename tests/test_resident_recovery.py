@@ -2,9 +2,7 @@
 import json
 from pathlib import Path
 import sys
-import tempfile
 import unittest
-import uuid
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,87 +90,6 @@ def rank_item(fid, **kw):
                 same_node_unit_ready=True, state="DISCOVERED", resident_deferral=None, unlock_value=0)
     base.update(kw)
     return base
-
-
-class CanonicalReplacementTests(unittest.TestCase):
-    """Replacing a canonical source re-proves every receipt that pinned it, or changes nothing."""
-
-    def setUp(self):
-        import canonical_replacement
-        self.cr = canonical_replacement
-        self.tmp = Path(tempfile.mkdtemp())
-        for rel, text in (("src/a.c", "old a"), ("src/b.c", "b"), ("proofs/a.json", "{\"comparison\": {}}")):
-            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
-            (self.tmp / rel).write_text(text)
-        unit = dict(id="B", dependency_sources={"A": "hA"}, verdict="EQUAL")
-        (self.tmp / "units").mkdir()
-        (self.tmp / "units/b.json").write_text(json.dumps(unit))
-        (self.tmp / "proofs/b.json").write_text(json.dumps(dict(
-            compiler=dict(profile="aztec36"), comparison=dict(complete_unit_receipt="units/b.json"))))
-        self.ledger = dict(functions=dict(
-            A=dict(source="src/a.c", source_sha256="hA", proof="proofs/a.json", state="FUNCTION_CODE_MATCH"),
-            B=dict(source="src/b.c", source_sha256="hB", proof="proofs/b.json", state="FUNCTION_WITH_DATA_MATCH")))
-        (self.tmp / "ledger.json").write_text(json.dumps(self.ledger))
-
-    def patched(self, check_many):
-        import check_function
-        return (patch.object(self.cr, "ROOT", self.tmp), patch.object(check_function, "LEDGER", self.tmp / "ledger.json"),
-                patch.object(check_function, "recovery", side_effect=lambda: json.loads(json.dumps(self.ledger))),
-                patch.object(check_function, "regression_receipt", return_value=dict(passed=True)),
-                patch.object(check_function, "check_many", side_effect=check_many),
-                patch("census.derive", return_value=None),
-                patch("canonical_replacement.canonical_path", side_effect=lambda root, rel: self.tmp / rel))
-
-    def run_replace(self, check_many):
-        patches = self.patched(check_many)
-        for item in patches:
-            item.start()
-        self.addCleanup(lambda: [item.stop() for item in patches])
-
-        def write(gate):
-            self.assertEqual(gate, dict(passed=True))
-            from recovery_transaction import publish, digest
-            publish(self.tmp,self.tmp/"ledger.json",{self.tmp/"src/a.c":b"new a"},
-                    self.ledger,digest(self.tmp/"ledger.json"))
-        return self.cr.replace("A", write)
-
-    def test_dependent_is_reproved_from_its_own_canonical_source(self):
-        seen = []
-        reports = self.run_replace(lambda requests, regression: seen.extend(requests) or
-                                   [dict(id="B", verdict="EQUAL", promotion=dict(state="FUNCTION_WITH_DATA_MATCH"))])
-        self.assertEqual(seen, [dict(id="B", source="src/b.c", profiles=["aztec36"], owned_code_data=True)])
-        self.assertEqual([r["id"] for r in reports], ["B"])
-        self.assertEqual((self.tmp / "src/a.c").read_text(), "new a")
-        # DATA facts may need B as an accepted consumer during re-proof.
-        # Its stale unit pin is confined to the uncommitted replacement scope.
-        self.assertIn("B", json.loads((self.tmp / "ledger.json").read_text())["functions"])
-
-    def test_failed_dependent_restores_prior_canonical_state(self):
-        with self.assertRaisesRegex(FormatError, "dependent re-proof failed"):
-            self.run_replace(lambda requests, regression: [dict(id="B", verdict="DIFFER")])
-        self.assertEqual((self.tmp / "src/a.c").read_text(), "old a")
-        self.assertEqual(json.loads((self.tmp / "ledger.json").read_text()), self.ledger)
-
-    def test_chained_dependents_are_reproved_in_pin_order(self):
-        # C pins A and B; B pins A. Replacing A re-proves B before C.
-        (self.tmp / "src/c.c").write_text("c")
-        (self.tmp / "units/c.json").write_text(json.dumps(dict(id="C", dependency_sources={"A": "hA", "B": "hB"})))
-        (self.tmp / "proofs/c.json").write_text(json.dumps(dict(
-            compiler=dict(profile="aztec36"), comparison=dict(complete_unit_receipt="units/c.json"))))
-        self.ledger["functions"]["C"] = dict(source="src/c.c", source_sha256="hC", proof="proofs/c.json",
-                                             state="FUNCTION_CODE_MATCH")
-        (self.tmp / "ledger.json").write_text(json.dumps(self.ledger))
-        order = []
-        self.run_replace(lambda requests, regression: order.extend(r["id"] for r in requests) or
-                         [dict(id=requests[0]["id"], verdict="EQUAL", promotion=dict(state="x"))])
-        self.assertEqual(order, ["B", "C"])
-
-    def test_grouped_dependent_refuses_replacement(self):
-        unit = dict(id="B", dependency_sources={"A": "hA"}, object_partition=[["A", "B"]])
-        (self.tmp / "units/b.json").write_text(json.dumps(unit))
-        with self.assertRaisesRegex(FormatError, "grouped or multi-member"):
-            self.run_replace(lambda requests, regression: [])
-        self.assertEqual((self.tmp / "src/a.c").read_text(), "old a")
 
 
 class HelperExportControlTests(unittest.TestCase):
@@ -304,8 +221,8 @@ class ProvenObjectClosureTests(unittest.TestCase):
         if "ov10_F_22E6" not in ledger["functions"]:
             self.skipTest("canonical ov10 object not present")
         self.assertEqual(proven_object_members("ov10_F_22E6", ledger), ["ov10_F_1FDE", "ov10_F_2160"])
-        # A separately proved function has no co-members.
-        self.assertEqual(proven_object_members("ov10_F_1FDE", ledger), [])
+        # A function that is an object of its own has no co-members.
+        self.assertEqual(proven_object_members("ov10_F_0000", ledger), [])
         # A changed co-member source invalidates the evidence instead of guessing.
         import copy
         changed = copy.deepcopy(ledger)

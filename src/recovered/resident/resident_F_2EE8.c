@@ -4,7 +4,7 @@
    accumulator are unchanged. */
 struct R2EE8View { char unknown_before_a[10]; long field_a; };
 extern int strlen();
-extern int F_h00_897C();
+extern int free_memory();
 
 recovered(p)
 struct R2EE8View *p;
@@ -13,5 +13,5 @@ struct R2EE8View *p;
 
 	n = 14;
 	n += p->field_a ? (long)(strlen(p->field_a) + 1) : 0;
-	return F_h00_897C(p, n);
+	return free_memory(p, n);
 }

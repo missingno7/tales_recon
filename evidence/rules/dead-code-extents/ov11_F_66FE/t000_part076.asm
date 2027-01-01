@@ -15,17 +15,17 @@ _F_h11_68B0:
 	cmp.w	#6,-6(a5)
 	blt	.6
 .5
-	clr.w	_G_h01_9EB0
-	move.w	#1,_G_h01_9EC0
-	move.w	#1,_G_h01_9EC2
-	move.w	#2,_G_h01_9ED0
-	move.w	#1,_G_h01_9ED2
-	move.w	#3,_G_h01_9EE0
-	move.w	#4,_G_h01_9EE2
-	move.w	#2,_G_h01_9EF0
-	move.w	#1,_G_h01_9EF2
-	move.w	#1,_G_h01_9F00
-	move.w	#1,_G_h01_9F02
+	clr.w	_G_h01_9EAC+4
+	move.w	#1,_G_h01_9EAC+20
+	move.w	#1,_G_h01_9EAC+22
+	move.w	#2,_G_h01_9EAC+36
+	move.w	#1,_G_h01_9EAC+38
+	move.w	#3,_G_h01_9EAC+52
+	move.w	#4,_G_h01_9EAC+54
+	move.w	#2,_G_h01_9EAC+68
+	move.w	#1,_G_h01_9EAC+70
+	move.w	#1,_G_h01_9EAC+84
+	move.w	#1,_G_h01_9EAC+86
 	move.w	#1,-6(a5)
 .9
 	move.w	-6(a5),d0
@@ -72,18 +72,7 @@ _F_h11_68B0:
 	public	_F_h11_41F6
 	public	.begin
 	dseg
-	public	_G_h01_A464
-	public	_G_h01_9F7E
-	public	_G_h01_9F02
-	public	_G_h01_9F00
-	public	_G_h01_9EF2
-	public	_G_h01_9EF0
-	public	_G_h01_9EE2
-	public	_G_h01_9EE0
-	public	_G_h01_9ED2
-	public	_G_h01_9ED0
-	public	_G_h01_9EC2
-	public	_G_h01_9EC0
-	public	_G_h01_9EB0
 	public	_G_h01_9EAC
+	public	_G_h01_9F7E
+	public	_G_h01_A464
 	end

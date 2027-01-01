@@ -205,23 +205,23 @@ _F_h11_27CC:
 .2	equ	-8
 .3	reg	
 	public	_F_h11_25D6
-	public	_F_h00_8B88
 	public	_F_h00_8B76
-	public	_F_h00_8B4C
 	public	_F_h00_8AA8
-	public	_F_h00_34E0
+	public	_F_h00_8B4C
+	public	_F_h00_8B88
 	public	_F_h00_09C0
+	public	_F_h00_34E0
 	public	.begin
 	dseg
 	public	_G_h01_9F9A
 	public	_G_h01_9F96
 	public	_G_h01_9F92
 	public	_G_h01_94C0
-	public	_G_h01_94AC
 	public	_G_h01_94AE
 	public	_G_h01_8A3C
+	public	_G_h01_94AC
 	public	_G_h01_5370
+	public	_G_h01_46CA
 	public	_G_h01_46E6
 	public	_G_h01_46E1
-	public	_G_h01_46CA
 	end

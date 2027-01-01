@@ -1,43 +1,42 @@
-/* Direct reconstruction candidate for ov11_F_3F90. */
-struct Event {
-    char pad0[4];
-    int value4;
-    char pad6[2];
-    int value8;
-    char padA[2];
-    int valueC;
-    int valueE;
-    char tail[16];
+#define HIPPO_DISTANCE 128
+#define PLAYER_MIDDLE_X ((8 >> G_h01_94B0) + G_h01_94BE)
+struct Hippo {
+    int unused;
+    int y;
+    int is_there, kind;
+    int width, height;
+    int depth, depths;
+    int movement;
+    int restlessness;
+    int x, previous_x, drawn_y, previous_y;
+    int draws, redrawn_by;
 };
-
 extern int G_h01_94B0;
 extern int G_h01_94BE;
+extern struct Hippo G_h01_A15E[24];
 extern int G_h01_A152;
-extern int G_h01_A154;
 extern int G_h01_A158;
-extern struct Event G_h01_A15E[1];
-extern int F_h11_25D6();
+extern int G_h01_A154;
 
-int F_h11_3F90(a)
-int a;
+/* The number of the hippo that carries somebody at x, or -1. */
+int F_h11_3F90(x)
+int x;
 {
-    struct Event *event;
-    int page;
-    int index;
-    int screen_x;
+    struct Hippo *hippo;
+    int screen;
+    int number;
+    int hippo_x;
     int result;
 
-    result=-1;
-    page=a/128+1;
-    if (a%128<G_h01_A154)
-        --page;
-    screen_x=(page-1)*128+G_h01_A154;
-    index=(G_h01_A158+page)%G_h01_A152;
-    event=&G_h01_A15E[index];
-    if (event->value4==1 && event->valueC<event->valueE)
-        if (F_h11_25D6(event->valueC+screen_x+10,
-                        (8>>G_h01_94B0)+G_h01_94BE,
-                        event->value8+screen_x))
-            result=index;
+    result = -1;
+    screen = x / HIPPO_DISTANCE + 1;
+    if (x % HIPPO_DISTANCE < G_h01_A154)
+        --screen;
+    hippo_x = (screen - 1) * HIPPO_DISTANCE + G_h01_A154;
+    number = (G_h01_A158 + screen) % G_h01_A152;
+    hippo = &G_h01_A15E[number];
+    if (hippo->is_there == 1 && hippo->depth < hippo->depths)
+        if (F_h11_25D6(hippo->depth + hippo_x + 10, PLAYER_MIDDLE_X, hippo->width + hippo_x))
+            result = number;
     return result;
 }

@@ -1,71 +1,49 @@
-/* Direct reconstruction candidate for ov11_F_407C. */
-struct Record {
-    char pad0[12];
-    int value12;
-    int value14;
-    char pad2[6];
-    int value22;
-    char pad1[2];
-    int value26;
-    int state;
-    int value30;
+#define OF_HIPPO 6
+struct Hippo {
+    int unused;
+    int y;
+    int is_there, kind;
+    int width, height;
+    int depth, depths;
+    int movement;
+    int restlessness;
+    int x, previous_x, drawn_y, previous_y;
+    int draws, redrawn_by;
 };
+extern struct Hippo G_h01_A15E[24];
 
-extern struct Record G_h01_A15E[1];
-
-
-F_h11_407C(index)
-int index;
+F_h11_407C(number)
+int number;
 {
-    G_h01_A15E[index].value12 = G_h01_A15E[index].value14;
-    F_h11_40E0(index, 6);
+    G_h01_A15E[number].depth = G_h01_A15E[number].depths;
+    F_h11_40E0(number, OF_HIPPO);
 }
-/* Direct reconstruction candidate for ov11_F_40AE. */
-struct Event {
-    char pad0[2];
-    int value2;
-    char pad4[2];
-    int kind;
-    int value8;
-    int value10;
-    int value12;
-    int value14;
-    int value16;
-    char pad18[6];
-    int value18;
-    int value1a;
-    char rest[4];
-};
 
-extern short G_h01_A156;
 extern int F_h00_57D2();
 extern int F_h00_86A8();
-
-F_h11_40AE(index)
-int index;
+extern int G_h01_A156;
+F_h11_40AE(number)
+int number;
 {
-    struct Event *record;
+    struct Hippo *unused;
 
-    record = &G_h01_A15E[index];
+    unused = &G_h01_A15E[number];
     G_h01_A156 = 0;
     F_h00_86A8(5L);
     F_h00_57D2(91);
 }
 
-/* Direct reconstruction candidate for ov11_F_40E0. */
-extern int F_h11_4696();
-
-F_h11_40E0(index, mode)
-int index;
-int mode;
+#define OF_HIPPO 6
+F_h11_40E0(number, who)
+int number;
+int who;
 {
-    struct Record *record;
+    struct Hippo *hippo;
 
-    record = &G_h01_A15E[index];
-    record->state = 2;
-    if (record->value30 == 0 || mode == 6)
-        record->value30 = mode;
-    if (mode == 6)
-        F_h11_4696(record->value22, record->value26, 88, 30,
-                   index % 4 + 18);
+    hippo = &G_h01_A15E[number];
+    hippo->draws = 2;
+    if (hippo->redrawn_by == 0 || who == OF_HIPPO)
+        hippo->redrawn_by = who;
+    if (who == OF_HIPPO)
+        F_h11_4696(hippo->previous_x, hippo->previous_y, 88, 30, number % 4 + 18);
 }

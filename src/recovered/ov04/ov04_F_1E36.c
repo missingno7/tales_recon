@@ -53,27 +53,27 @@ extern long layers_library_base;
 extern long screen_layer_info;
 extern struct ScreenInfo *screen_layer;
 extern long screen_bitmap_pair;
-extern long G_h01_538C;
+extern long screen_second_bitmap;
 extern unsigned char screen_bitmap_index;
 extern long screen_palette_words;
 extern long topaz_font_request;
-extern short G_h01_539A;
-extern char G_h01_539C;
-extern char G_h01_539D;
+extern short topaz_font_request_height;
+extern char topaz_font_request_style;
+extern char topaz_font_request_flags;
 extern long screen_view;
 extern long screen_view_copper_list;
 extern long screen_view_port;
-extern long G_h01_53B8;
-extern short G_h01_53CC;
-extern short G_h01_53CE;
-extern long G_h01_53D8;
+extern long screen_view_port_colour_map;
+extern short screen_view_port_width;
+extern short screen_view_port_height;
+extern long screen_view_port_ras_info;
 extern long workbench_view;
 extern long screen_copper_list_1;
 extern long screen_copper_list_2;
-extern long G_h01_53E8;
-extern long G_h01_53EC;
-extern long G_h01_53F0;
-extern long G_h01_53F4;
+extern long screen_colour_map;
+extern long preferences;
+extern long saved_key_repeat_delay;
+extern long saved_key_repeat_speed;
 extern char extra_chip_buffers_allocated;
 extern long extra_chip_buffer_1;
 extern long extra_chip_buffer_2;
@@ -88,7 +88,7 @@ struct S0 { struct S1 *field_0; };
 struct InitBlock { char first; char pad[11]; long field_c; long field_10; };
 struct Layer { char pad[0xb8]; long field_b8; };
 
-extern long F_h00_89D0();
+extern long open_library();
 extern int shutdown_av();
 extern long AvailMem();
 extern int show_system_request();
@@ -120,7 +120,7 @@ extern int fade_palette_to_black();
 extern int FreeSprite();
 extern int seed_random();
 extern int initialize_audio_and_input();
-extern int F_h00_897C();
+extern int free_memory();
 extern int CloseLibrary();
 
 recovered()
@@ -132,11 +132,11 @@ recovered()
     long unused_slot;
     long probe;
 
-    graphics_library_base = F_h00_89D0("graphics.library", 0L);
+    graphics_library_base = open_library("graphics.library", 0L);
     if (!graphics_library_base)
         shutdown_av("InitAV:\tcannot open graphics library\n");
     workbench_view = ((struct GraphicsBaseView *)graphics_library_base)->view;
-    intuition_library_base = F_h00_89D0("intuition.library", 0L);
+    intuition_library_base = open_library("intuition.library", 0L);
     if (!intuition_library_base)
         shutdown_av("InitAV:\tcannot open intuition library\n");
 
@@ -172,12 +172,12 @@ recovered()
             if (!probe)
                 size -= 0x1f4L;
         } while (!probe);
-        F_h00_897C(probe, size);
+        free_memory(probe, size);
         if (size < 0x4a38L)
             show_system_request("Memory Fragmentation:  Can't allocate enough contiguous chip memory.");
     }
 
-    layers_library_base = F_h00_89D0("layers.library", 0L);
+    layers_library_base = open_library("layers.library", 0L);
     if (!layers_library_base)
         shutdown_av("InitAV:\tcannot open layers library\n");
     screen_layer_info = NewLayer();
@@ -187,15 +187,15 @@ recovered()
     screen_layer = CreateUpfrontLayer(screen_layer_info, &screen_bitmap_1, 0L, 0L, 0x13fL, 0xc7L, 1L);
     layer = (struct Layer *)FindTask(0L);
     layer->field_b8 = 0xffffffffL;
-    G_h01_53EC = allocate_memory_or_report(&game_memory_header, 0xe8L);
-    GetPrefs(G_h01_53EC, 0xe8L);
-    ((struct InitBlock *)G_h01_53EC)->first = 8;
-    G_h01_53F0 = ((struct InitBlock *)G_h01_53EC)->field_c;
-    ((struct InitBlock *)G_h01_53EC)->field_c = 0L;
-    G_h01_53F4 = ((struct InitBlock *)G_h01_53EC)->field_10;
-    ((struct InitBlock *)G_h01_53EC)->field_10 = 10L;
-    SetPrefs(G_h01_53EC, 0xe8L, 1L);
-    free_memory_checked(&game_memory_header, G_h01_53EC, 0xe8L);
+    preferences = allocate_memory_or_report(&game_memory_header, 0xe8L);
+    GetPrefs(preferences, 0xe8L);
+    ((struct InitBlock *)preferences)->first = 8;
+    saved_key_repeat_delay = ((struct InitBlock *)preferences)->field_c;
+    ((struct InitBlock *)preferences)->field_c = 0L;
+    saved_key_repeat_speed = ((struct InitBlock *)preferences)->field_10;
+    ((struct InitBlock *)preferences)->field_10 = 10L;
+    SetPrefs(preferences, 0xe8L, 1L);
+    free_memory_checked(&game_memory_header, preferences, 0xe8L);
     CloseLibrary(intuition_library_base);
 
     lzw_dictionary_storage = allocate_memory_or_report(&game_memory_header, 0x4000L);
@@ -231,18 +231,18 @@ recovered()
     screen_ras_info.RxOffset = 0;
     screen_ras_info.RyOffset = 0;
     screen_ras_info.Next = 0L;
-    G_h01_53CC = 0x140;
-    G_h01_53CE = 0xc8;
-    G_h01_53D8 = &screen_ras_info;
-    G_h01_53E8 = GetColorMap(0x20L);
-    G_h01_53B8 = G_h01_53E8;
-    screen_palette_words = ((struct S53B8 *)G_h01_53B8)->field_4;
+    screen_view_port_width = 0x140;
+    screen_view_port_height = 0xc8;
+    screen_view_port_ras_info = &screen_ras_info;
+    screen_colour_map = GetColorMap(0x20L);
+    screen_view_port_colour_map = screen_colour_map;
+    screen_palette_words = ((struct S53B8 *)screen_view_port_colour_map)->field_4;
     MakeVPort(&screen_view, &screen_view_port);
     MrgCop(&screen_view);
     screen_copper_list_1 = screen_view_copper_list;
     screen_view_copper_list = 0L;
     screen_ras_info.BitMap = &screen_bitmap_2;
-    G_h01_53B8 = G_h01_53E8;
+    screen_view_port_colour_map = screen_colour_map;
     MakeVPort(&screen_view, &screen_view_port);
     MrgCop(&screen_view);
     screen_copper_list_2 = screen_view_copper_list;
@@ -258,9 +258,9 @@ recovered()
     screen_rast_port->field_22 = -1;
 
     topaz_font_request = "topaz.font";
-    G_h01_539A = 8;
-    G_h01_539C = 0;
-    G_h01_539D = 0;
+    topaz_font_request_height = 8;
+    topaz_font_request_style = 0;
+    topaz_font_request_flags = 0;
     topaz_font_handle = OpenFont(&topaz_font_request);
     if (!topaz_font_handle)
         shutdown_av("InitAV:\tcannot open font");
@@ -269,7 +269,7 @@ recovered()
     SetAPen(screen_rast_port, 0x1fL);
     screen_foreground_pen = (long)((char *)screen_rast_port + 0x19L);
     screen_bitmap_pair = &screen_bitmap_1;
-    G_h01_538C = &screen_bitmap_2;
+    screen_second_bitmap = &screen_bitmap_2;
     screen_bitmap_index = 0;
     active_screen_bitmap = ((long *)&screen_bitmap_pair)[screen_bitmap_index];
     SetRast(screen_rast_port, 0L);

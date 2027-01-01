@@ -18,10 +18,10 @@ extern int free_bitmap_planes();
 extern long Open();
 extern long palette_cycle_callback_index;
 extern char palette_cycle_countdown_step;
-extern int G_h01_A7A4;
-extern int G_h01_A7A6;
-extern char G_h01_A7A9;
-extern long G_h01_A7AC;
+extern int box_background_bytes_per_row;
+extern int box_background_rows;
+extern char box_background_depth;
+extern long box_background_planes;
 extern long dt2_sample_archive;
 extern int dt2_sample_archive_opened;
 extern long active_screen_bitmap;
@@ -41,14 +41,14 @@ int a;
     if (is_volume_mounted(buf) == 0) {
         palette_cycle_countdown_step = 0;
         palette_cycle_callback_index = 0;
-        G_h01_A7A4 = 16;
-        G_h01_A7A6 = 24;
-        G_h01_A7A9 = 5;
-        G_h01_A7AC = 0;
-        AllocPlane(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
+        box_background_bytes_per_row = 16;
+        box_background_rows = 24;
+        box_background_depth = 5;
+        box_background_planes = 0;
+        AllocPlane(&box_background_planes, box_background_bytes_per_row, box_background_rows);
         fade_palette_to_black();
         switch_display_buffer();
-        BltBitMap(active_screen_bitmap, 100L, 80L, &G_h01_A7A4, 0L, 0L, 120L, 24L, 192L, 255L, 0L);
+        BltBitMap(active_screen_bitmap, 100L, 80L, &box_background_bytes_per_row, 0L, 0L, 120L, 24L, 192L, 255L, 0L);
         draw_text(100, 80, "               ", 15, 1);
         if (a == 1)
             draw_text(100, 88, " INSERT DISK 1 ", 15, 1);
@@ -76,9 +76,9 @@ int a;
         while (is_volume_mounted(buf) == 0)
             Delay(20L);
         switch_display_buffer();
-        BltBitMap(&G_h01_A7A4, 0L, 0L, active_screen_bitmap, 100L, 80L, 120L, 24L, 192L, 255L, 0L);
+        BltBitMap(&box_background_bytes_per_row, 0L, 0L, active_screen_bitmap, 100L, 80L, 120L, 24L, 192L, 255L, 0L);
         switch_display_buffer();
-        free_bitmap_planes(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
+        free_bitmap_planes(&box_background_planes, box_background_bytes_per_row, box_background_rows);
         Delay(5L);
         clear_input_direction_and_fire_state();
     }

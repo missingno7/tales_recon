@@ -217,16 +217,16 @@ _F_h11_55B8:
 	rts
 .2	equ	-16
 .3	reg	
-	public	_F_h00_34E0
 	public	_F_h11_5962
+	public	_F_h00_34E0
 	public	.begin
 	dseg
 	public	_G_h01_9FA2
 	public	_G_h01_9F5E
+	public	_G_h01_37F2
 	public	_G_h01_940C
 	public	_G_h01_8BEC
 	public	_G_h01_8B1C
 	public	_G_h01_8A3C
 	public	_G_h01_8A3E
-	public	_G_h01_37F2
 	end

@@ -2,7 +2,7 @@
 struct Slot { char reserved[2]; int mode; char *buf; };
 extern long extra_chip_buffer_1;
 extern char *waveform_buffer;
-extern struct Slot *G_h01_28C4;
+extern struct Slot *noise_sample_descriptor;
 extern int build_waveform_octaves();
 extern int generate_audio_noise_byte();
 extern int load_startup_samples();
@@ -48,7 +48,7 @@ recovered()
         ((char *)((long)i+(long)waveform_buffer))[0xc00]=noise;
         i++;
     } while(i<0x700);
-    slot=G_h01_28C4;
+    slot=noise_sample_descriptor;
     slot->buf=waveform_buffer+0xc00;
     slot->mode=0x380;
     load_startup_samples();

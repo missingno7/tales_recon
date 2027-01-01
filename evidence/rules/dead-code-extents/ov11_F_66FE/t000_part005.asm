@@ -334,7 +334,7 @@ _F_h11_0D8E:
 	move.w	#10,-(sp)
 	jsr	_F_h00_57D2
 	add.w	#2,sp
-	bchg.b	#0,_G_h01_94B3
+	bchg.b	#0,_G_h01_94B2+1
 	move.w	#5,_G_h01_94AE
 .56
 	bra	.7
@@ -522,34 +522,34 @@ _F_h11_0D8E:
 	bra	.5
 .2	equ	-18
 .3	reg	
-	public	_F_h11_6F78
+	public	_F_h11_4AA4
+	public	_F_h11_4B0C
 	public	_F_h11_6ED6
 	public	_F_h11_5EC0
-	public	_F_h11_4B0C
-	public	_F_h11_4AA4
 	public	_F_h11_415A
 	public	_F_h11_40AE
 	public	_F_h11_3F90
+	public	_F_h11_6F78
 	public	_F_h00_57D2
 	public	.begin
 	dseg
+	public	_G_h01_945C
 	public	_G_h01_8BEC
 	public	_G_h01_8B1C
-	public	_G_h01_945C
-	public	_G_h01_94E6
+	public	_G_h01_94D8
+	public	_G_h01_94D4
+	public	_G_h01_94B6
+	public	_G_h01_94D6
+	public	_G_h01_94B4
+	public	_G_h01_94B2
 	public	_G_h01_94E0
 	public	_G_h01_94DE
 	public	_G_h01_94DA
-	public	_G_h01_94D8
-	public	_G_h01_94D6
-	public	_G_h01_94D4
-	public	_G_h01_94C0
-	public	_G_h01_94BE
 	public	_G_h01_94BC
 	public	_G_h01_94BA
-	public	_G_h01_94B6
-	public	_G_h01_94B4
-	public	_G_h01_94B3
+	public	_G_h01_94C0
+	public	_G_h01_94BE
 	public	_G_h01_94B0
+	public	_G_h01_94E6
 	public	_G_h01_94AE
 	end

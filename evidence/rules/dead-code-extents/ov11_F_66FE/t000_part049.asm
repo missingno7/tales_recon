@@ -18,24 +18,24 @@ _F_h11_4EC6:
 	move.w	-6(a5),d0
 	ext.l	d0
 	asl.l	#4,d0
-	lea	_G_h01_9C92,a0
+	lea	_G_h01_9C8C+6,a0
 	move.w	#1,(a0,d0.l)
 	move.w	-6(a5),d0
 	ext.l	d0
 	asl.l	#4,d0
-	lea	_G_h01_9CC2,a0
+	lea	_G_h01_9CBC+6,a0
 	move.w	#1,(a0,d0.l)
 .4
 	add.w	#1,-6(a5)
 	cmp.w	#3,-6(a5)
 	blt	.6
 .5
-	move.w	#6,_G_h01_9C90
-	move.w	#7,_G_h01_9CA0
-	move.w	#6,_G_h01_9CB0
-	move.w	#2,_G_h01_9CC0
-	move.w	#3,_G_h01_9CD0
-	move.w	#2,_G_h01_9CE0
+	move.w	#6,_G_h01_9C8C+4
+	move.w	#7,_G_h01_9C8C+20
+	move.w	#6,_G_h01_9C8C+36
+	move.w	#2,_G_h01_9CBC+4
+	move.w	#3,_G_h01_9CBC+20
+	move.w	#2,_G_h01_9CBC+36
 	clr.w	-6(a5)
 .9
 	move.w	-6(a5),d0
@@ -48,10 +48,10 @@ _F_h11_4EC6:
 	cmp.w	#4,-6(a5)
 	blt	.9
 .8
-	clr.w	_G_h01_9CF0
-	move.w	#1,_G_h01_9D00
-	move.w	#4,_G_h01_9D10
-	move.w	#5,_G_h01_9D20
+	clr.w	_G_h01_9CEC+4
+	move.w	#1,_G_h01_9CEC+20
+	move.w	#4,_G_h01_9CEC+36
+	move.w	#5,_G_h01_9CEC+52
 	clr.w	-6(a5)
 .12
 	move.w	-6(a5),d0
@@ -130,26 +130,14 @@ _F_h11_4EC6:
 	public	_F_h11_54F8
 	public	.begin
 	dseg
-	public	_G_h01_46E0
+	public	_G_h01_9CEC
+	public	_G_h01_9CBC
+	public	_G_h01_9C8C
+	public	_G_h01_9F82
 	public	_G_h01_3722
 	public	_G_h01_3720
 	public	_G_h01_371E
 	public	_G_h01_371C
-	public	_G_h01_9D20
-	public	_G_h01_9D10
-	public	_G_h01_9D00
-	public	_G_h01_9CF0
-	public	_G_h01_9CEC
-	public	_G_h01_9CE0
-	public	_G_h01_9CD0
-	public	_G_h01_9CC0
-	public	_G_h01_9CB0
-	public	_G_h01_9CA0
-	public	_G_h01_9C90
-	public	_G_h01_9CC2
-	public	_G_h01_9C92
-	public	_G_h01_9CBC
-	public	_G_h01_9C8C
-	public	_G_h01_9F82
 	public	_G_h01_3724
+	public	_G_h01_46E0
 	end

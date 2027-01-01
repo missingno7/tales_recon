@@ -139,7 +139,7 @@ _F_h11_23F4:
 	tst.w	_G_h01_9FCC
 	beq	.20
 	move.w	_G_h01_9FC0,_G_h01_9FAA
-	move.w	_G_h01_9FC2,_G_h01_9FAC
+	move.w	_G_h01_9FC2,_G_h01_9FAA+2
 	pea	_G_h01_9FAA
 	jsr	_F_h11_4610
 	add.w	#4,sp
@@ -158,7 +158,7 @@ _F_h11_23F4:
 _F_h11_2430:
 	link	a5,#.22
 	movem.l	.23,-(sp)
-	move.w	#2,_G_h01_9FB6
+	move.w	#2,_G_h01_9FAA+12
 	cmp.w	#12,8(a5)
 	bne	.24
 	move.w	#33,-(sp)
@@ -272,30 +272,28 @@ _F_h11_247C:
 	public	_F_h11_5C42
 	public	_F_h11_4696
 	public	_F_h11_4610
-	public	_F_h11_4B0C
 	public	_F_h11_4474
-	public	_F_h11_41F6
+	public	_F_h11_4B0C
 	public	_F_h11_407C
 	public	_F_h11_262E
+	public	_F_h11_41F6
 	public	.begin
 	dseg
 	public	_G_h01_8A66
-	public	_G_h01_9FB6
-	public	_G_h01_9FAC
-	public	_G_h01_9FCC
 	public	_G_h01_9FCA
 	public	_G_h01_9FC8
 	public	_G_h01_9FC6
 	public	_G_h01_9FC4
 	public	_G_h01_9FC2
 	public	_G_h01_9FC0
-	public	_G_h01_9FAA
 	public	_G_h01_9F4C
+	public	_G_h01_9FCC
+	public	_G_h01_9FAA
+	public	_G_h01_94B8
 	public	_G_h01_94D4
+	public	_G_h01_94B6
 	public	_G_h01_94C0
 	public	_G_h01_94BE
-	public	_G_h01_94B8
-	public	_G_h01_94B6
 	public	_G_h01_94B0
 	public	_G_h01_94AE
 	public	_G_h01_8A3E

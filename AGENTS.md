@@ -105,6 +105,8 @@ candidate with `check_function.py TARGET SOURCE --profile aztec36` only after
 reviewing the exact result. Every proof class publishes through one CLI,
 `python tools/promote.py CLASS MANIFEST [--verify-only]` (registry:
 `tools/acceptance.py`); independent contributions share one batch manifest.
+Accepted sources are replaced by readable modules with
+`python tools/publish_module.py MODULE.c [MORE]` (`docs/NEXT.md`, Readable modules).
 
 Compile dependencies as separate historical objects by default. An explicit
 `--object-group` requires independent evidence of same-object membership; do

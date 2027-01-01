@@ -1,4 +1,4 @@
-unsigned int G_h01_1866[32] = {
+unsigned int launchpad_hangar_palette[32] = {
   0,
   4095,
   3823,

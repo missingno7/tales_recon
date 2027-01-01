@@ -1,1 +1,1 @@
-int plane_reward_contact_pending = 0;
+int plane_is_in_barn = 0;

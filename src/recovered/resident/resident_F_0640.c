@@ -13,9 +13,9 @@ extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern char *palette_fade_target;
 extern long arc_file;
-extern char G_h01_1926;
-extern char G_h01_1966;
-extern char G_h01_19A6;
+extern char newspaper_palette;
+extern char magazine_won_palette;
+extern char magazine_lost_palette;
 
 recovered(a)
 int a;
@@ -53,29 +53,29 @@ int a;
         LoadIT(38, archive_image_bitmap);
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
         switch_display_buffer();
-        palette_fade_target = &G_h01_1926;
-        fade_palette_to_target(&G_h01_1926);
+        palette_fade_target = &newspaper_palette;
+        fade_palette_to_target(&newspaper_palette);
         break;
     case 12:
         LoadIT(39, archive_image_bitmap);
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
         switch_display_buffer();
-        palette_fade_target = &G_h01_1926;
-        fade_palette_to_target(&G_h01_1926);
+        palette_fade_target = &newspaper_palette;
+        fade_palette_to_target(&newspaper_palette);
         break;
     case 13:
         LoadIT(36, archive_image_bitmap);
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
         switch_display_buffer();
-        palette_fade_target = &G_h01_1966;
-        fade_palette_to_target(&G_h01_1966);
+        palette_fade_target = &magazine_won_palette;
+        fade_palette_to_target(&magazine_won_palette);
         break;
     case 14:
         LoadIT(37, archive_image_bitmap);
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 320L, 200L, 192L, 255L, 0L);
         switch_display_buffer();
-        palette_fade_target = &G_h01_19A6;
-        fade_palette_to_target(&G_h01_19A6);
+        palette_fade_target = &magazine_lost_palette;
+        fade_palette_to_target(&magazine_lost_palette);
         break;
     default:
         switch_display_buffer();

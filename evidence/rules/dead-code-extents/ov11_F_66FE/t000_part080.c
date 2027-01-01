@@ -1,51 +1,53 @@
-struct Record { int unused0, unused2; int left, right, top, bottom; int initial_x, initial_y, offset_y; int x, y, flags; int unused24, unused26, unused28; int step, active; };
+extern int F_h00_57D2();
+#define HANG 8
+#define OF_VINE 4
+struct Vine {
+    int tile, other_tile;
+    int drawn_x, previous_x, drawn_y, previous_y;
+    int top_x, top_y, length;
+    int x, y;
+    int angle, first_angle, last_angle, turn;
+    int pen;
+    int unused;
+};
 extern int G_h01_94AE;
 extern int G_h01_94D8;
-extern struct Record G_h01_A554[10];
-extern int F_h00_57D2();
-extern int F_h11_4696();
-extern int F_h11_5962();
-extern int F_h11_727A();
-extern int F_h11_729C();
+extern struct Vine G_h01_A554[10];
 
-F_h11_6CFE(index)
-int index;
+/* The vine swings between its two angles; a player on it hears it turn. */
+F_h11_6CFE(number)
+int number;
 {
-    struct Record *record;
-    int dx;
-    int dy;
+    struct Vine *vine;
+    int width;
+    int height;
 
-    record = &G_h01_A554[index];
-    record->flags += record->unused28;
-    if (record->flags > record->unused26) {
-        record->unused28 *= -1;
-        if (G_h01_94AE == 8 && index == G_h01_94D8)
-            F_h00_57D2(0x5a);
+    vine = &G_h01_A554[number];
+    vine->angle += vine->turn;
+    if (vine->angle > vine->last_angle) {
+        vine->turn *= -1;
+        if (G_h01_94AE == HANG && number == G_h01_94D8)
+            F_h00_57D2(90);
     } else {
-        if (record->flags < record->unused24) {
-            record->unused28 *= -1;
-            if (G_h01_94AE == 8 && index == G_h01_94D8)
-                F_h00_57D2(0x5d);
+        if (vine->angle < vine->first_angle) {
+            vine->turn *= -1;
+            if (G_h01_94AE == HANG && number == G_h01_94D8)
+                F_h00_57D2(93);
         }
     }
-
-    record->x = record->initial_x +
-        (F_h11_729C(record->flags - 0x80) * record->offset_y) / 0x100;
-    record->y = record->initial_y +
-        (F_h11_727A(record->flags - 0x80) * record->offset_y) / 0x100;
-
-    if (record->initial_x <= record->right) {
-        dx = record->right - record->initial_x;
-        record->right = record->initial_x;
+    vine->x = vine->top_x + (F_h11_729C(vine->angle - 128) * vine->length) / 256;
+    vine->y = vine->top_y + (F_h11_727A(vine->angle - 128) * vine->length) / 256;
+    if (vine->top_x <= vine->previous_x) {
+        width = vine->previous_x - vine->top_x;
+        vine->previous_x = vine->top_x;
     } else {
-        dx = record->initial_x - record->right;
+        width = vine->top_x - vine->previous_x;
     }
-    dx += 0x10;
-    dy = record->bottom - record->initial_y + 1;
-    F_h11_4696(record->right, record->initial_y, dx, dy, index + 0x1c);
-
-    if (record->unused0)
-        F_h11_5962(record->unused0, 4);
-    if (record->unused2)
-        F_h11_5962(record->unused2, 4);
+    width += 16;
+    height = vine->previous_y - vine->top_y + 1;
+    F_h11_4696(vine->previous_x, vine->top_y, width, height, number + 28);
+    if (vine->tile)
+        F_h11_5962(vine->tile, OF_VINE);
+    if (vine->other_tile)
+        F_h11_5962(vine->other_tile, OF_VINE);
 }

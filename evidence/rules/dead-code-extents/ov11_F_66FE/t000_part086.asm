@@ -78,9 +78,9 @@ _F_h11_7194:
 	dc.b	88,32,37,100,0,37,100,32,0,37,42,100,32,37,100
 	dc.b	32,37,100,10,0
 	ds	0
-	public	_F_h00_3674
-	public	_F_h00_704E
 	public	_F_h00_75D8
+	public	_F_h00_704E
+	public	_F_h00_3674
 	public	.begin
 	dseg
 	public	_G_h01_A6A8

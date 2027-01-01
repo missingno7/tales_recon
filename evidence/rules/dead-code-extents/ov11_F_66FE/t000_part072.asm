@@ -89,7 +89,7 @@ _F_h11_6486:
 	public	_F_h11_45EC
 	public	.begin
 	dseg
+	public	_G_h01_A464
 	public	_G_h01_94AE
 	public	_G_h01_8A3C
-	public	_G_h01_A464
 	end

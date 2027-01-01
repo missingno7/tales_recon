@@ -1,44 +1,71 @@
-struct Record {
-    int field0;
-    int field2;
-    char unused[30];
-    int field34;
-    int field36;
-    char unused2[2];
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
-
-extern long F_h00_75D8();
-extern int F_h00_704E();
 extern int F_h00_3674();
-extern struct Record G_h01_A464[1];
+extern int F_h00_704E();
+#define NEXT_LINE(line) line = F_h00_75D8(line, '\n') + 1
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct Snake {
+    int column, row;
+    int tile, other_tile;
+    int unused;
+    struct Animation animation;
+    int state;
+    int x, y;
+    int countdown;
+};
+extern struct Snake G_h01_A464[6];
+extern long F_h00_75D8();
 
+/* "S": the snakes. */
 F_h11_67B0(text)
 char *text;
 {
     char *line;
     int i;
     int rows;
-    int index;
-    struct Record *record;
+    int number;
+    struct Snake *snake;
 
     line = F_h00_75D8(text, 'S');
     F_h00_704E(line, "S %d", &rows);
-    line = F_h00_75D8(line, '\n') + 1;
+    NEXT_LINE(line);
     for (i = 0; i < rows; i++) {
-        if (F_h00_704E(line, " %d ", &index) < 1) {
+        if (F_h00_704E(line, " %d ", &number) < 1) {
             F_h00_3674(521);
-            goto next_record;
+            goto next_row;
         }
-        record = &G_h01_A464[index];
+        snake = &G_h01_A464[number];
         if (F_h00_704E(line, "%*d %d %d %d %d\n",
-                         &record->field0, &record->field2,
-                         &record->field34, &record->field36) != 4)
-            goto bad_record;
-        line = F_h00_75D8(line, '\n') + 1;
-        goto next_record;
-bad_record:
+                   &snake->column, &snake->row, &snake->x, &snake->y) != 4)
+            goto bad_row;
+        NEXT_LINE(line);
+        goto next_row;
+    bad_row:
         F_h00_3674(523);
-next_record:
+    next_row:
         ;
     }
 }

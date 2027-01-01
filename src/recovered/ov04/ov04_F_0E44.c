@@ -74,7 +74,7 @@ extern int free_bitmap_planes();
 extern int poll_controller_and_keyboard_input();
 extern int play_sound();
 extern int BltBitMap();
-extern int load_opening_animation_assets();
+extern int load_opening_pictures();
 extern int show_opening_speech_left();
 extern int show_opening_speech_right();
 extern int free_opening_animation_sprites();
@@ -95,7 +95,7 @@ recovered()
     coordinates[8] = 99;
     coordinates[9] = 29;
 
-    load_opening_animation_assets();
+    load_opening_pictures();
     request_disk(1);
     LoadIT(8, &office_scrooge_head_sprite);
     poll_controller_and_keyboard_input();

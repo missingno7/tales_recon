@@ -2,7 +2,7 @@
 Every canonical read replays the registered natural unit. Existing reachable
 prefix proofs stay valid; accounting counts their remainder only once.
 """
-from names import read_source
+from names import read_source, read_source_text, split_source_ref, identity, mechanical
 import argparse,copy,json,sys
 from pathlib import Path
 from common import require,sha256,json_bytes,write_json,FormatError
@@ -14,13 +14,13 @@ MAP='dead_code_functions'
 def records(root):
  return {r['id']:r for r in json.loads(canonical_path(root,dead.ADMISSIONS).read_bytes())['admissions']}
 
-def proof_for(root,blob,model,analysis,row,record):
+def proof_for(root,blob,model,analysis,row,record,reference=None):
  fid=row['id'];base=next(f for f in analysis['functions'] if f['id']==fid)
  view=dead.make_view(base,analysis,blob,model,root);boundary=dead.admission_boundary(view)
  receipt=json.loads(canonical_path(root,record['receipt']['path']).read_bytes())
  return dict(schema_version=1,id=fid,kind='EXACT_C_OBJECT_WITH_DEAD_CODE',
   state='FUNCTION_WITH_DATA_MATCH' if row['owned_literal_end']>view['end'] else 'FUNCTION_CODE_MATCH',
-  source='src/recovered/complete-c/'+fid+'.c',source_sha256=record['source']['sha256'],source_acceptance=True,
+  source=reference or 'src/recovered/complete-c/'+fid+'.c',source_sha256=record['source']['sha256'],source_acceptance=True,
   game_sha256=sha256(blob),extent_basis=BASIS,complete_extent=copy.deepcopy(row['complete_extent']),
   reachable_cfg={k:copy.deepcopy(base[k]) for k in ['start','end','size','sha256','extent_status','confidence','return_sites','cfg','boundary_stops','undecoded_gaps']},
   dead_spans=copy.deepcopy(row['dead_spans']),boundary=boundary,owned_literal_end=row['owned_literal_end'],
@@ -37,12 +37,13 @@ def canonical_rows(root,blob,model,analysis,ledger):
  for row in rows:
   if row['status']=='STALE_ADMISSION':
    result.append(dict(row,acceptance=False,extent_basis=BASIS));continue
-  expected=proof_for(root,blob,model,analysis,row,registry[row['id']]);fid=row['id']
+  fid=row['id'];reference=entries.get(fid,{}).get('source');expected=proof_for(root,blob,model,analysis,row,registry[fid],reference)
   fact=dict(row,acceptance=False,extent_basis=BASIS,boundary=expected['boundary'],reachable_cfg=expected['reachable_cfg'])
   if fid in entries:
-   item=entries[fid];source=canonical_path(root,item['source']);proof=canonical_path(root,item['proof'])
+   item=entries[fid];source=read_source(root,item['source']);proof=canonical_path(root,item['proof']);name=split_source_ref(item['source'])[1]
+   require(name is None or identity(name,root)==mechanical(fid),'complete-C module function has another identity')
    require(item['source']==expected['source'] and item['proof']=='recovery/proofs/complete-c/'+fid+'.json' and item['state']==expected['state'],'canonical complete-C identity differs')
-   require(read_source(root, source, names_root=None)==canonical_path(root,registry[fid]['source']['path']).read_bytes() and sha256(read_source(root, source, names_root=None))==item['source_sha256']==expected['source_sha256'],'canonical complete-C source changed')
+   require(source==canonical_path(root,registry[fid]['source']['path']).read_bytes() and sha256(source)==item['source_sha256']==expected['source_sha256'],'canonical complete-C source changed')
    observed=json.loads(proof.read_bytes());gate=observed.pop('regression_provenance',None)
    require(isinstance(gate,dict) and gate.get('passed') is True,'canonical complete-C regression provenance missing')
    require(sha256(proof.read_bytes())==item['proof_sha256'] and observed==expected,'canonical complete-C proof does not rederive')
@@ -120,6 +121,71 @@ def commit(root,fid,source,proof,expected_state,input_guard=None):
     else:path.write_bytes(raw)
    raise
  return item
+
+def reproduce(root,fid,references):
+ """Compile the registered unit again with the present and rewritten sources; (record, receipt, producer)."""
+ import check_unit
+ from compiler_oracle import cached
+ record=records(root)[fid];old=json.loads(canonical_path(root,record['receipt']['path']).read_bytes());entry=record['unit_entry']
+ ledger=json.loads(canonical_path(root,'recovery/ledger.json').read_bytes())
+ # The complete object of a function is preferred to the prefix its reachable proof covers.
+ where=lambda x:references.get(x) or (ledger.get(MAP,{}).get(x) or ledger['functions'][x])['source']
+ profile=old['profile'];members=[x for x in record['member_sources']]
+ # A function that shares an object with a supplied one is supplied too: its own receipt may name that object.
+ members+=sorted({x for group in old.get('object_groups') or () for x in group}-{entry,*members})
+ with dead.isolated_view(fid),check_unit.rewritten_sources({k:v for k,v in references.items() if k not in (entry,*members)}):
+  report=check_unit.check(entry,where(entry),[profile],isolated=True,owned_code_data=bool(old.get('owned_code_tails')),
+   member_sources={x:where(x) for x in members},natural_interval='0x%X..0x%X'%tuple(old['natural_interval']['interval']),
+   object_groups=old.get('object_groups'),per_member_profiles=old.get('per_member_profiles',False),with_m_lib=bool(old['compiler'].get('additional_libraries')))[0]
+ require(report['verdict']=='EQUAL' and report['unclaimed_bytes']==0,'complete-C unit is not equal with the new sources: %s %s'%(report['verdict'],report.get('reason')))
+ texts={x:read_source_text(root,where(x),encoding='ascii') for x in (entry,*members)}
+ return record,check_unit.stable_receipt(report),cached(report['cache_key']),texts
+
+
+def refresh(root,fid,references,regression):
+ """Admit the same complete object again after its unit's sources changed; the caller holds the transaction.
+
+ Returns the files it wrote with their earlier bytes, so that a failed publication can restore them.
+ """
+ record,receipt,producer,texts=reproduce(root,fid,references);entry=record['unit_entry']
+ folder=canonical_path(root,record['receipt']['path']).parent;saved={}
+ def write(path,raw):
+  saved.setdefault(path,path.read_bytes() if path.exists() else None);path.write_bytes(raw);return dict(path=path.relative_to(root).as_posix(),sha256=sha256(raw))
+ try:
+  directory=Path(producer['directory'])
+  for artifact in producer['artifacts']:write(folder/artifact['path'],(directory/artifact['path']).read_bytes())
+  record['compiler']=write(folder/'compiler.json',(directory/'receipt.json').read_bytes())
+  record['receipt']=write(folder/'receipt.json',json_bytes(receipt))
+  record['source']=write(folder/'source.c',texts[fid].encode('ascii'))
+  record['entry_source']=record['source'] if entry==fid else write(folder/'entry.c',texts[entry].encode('ascii'))
+  record['member_sources']={x:record['source'] if x==fid else write(folder/(x+'.c'),texts[x].encode('ascii')) for x in texts if x!=entry or x in record['member_sources']}
+  path=canonical_path(root,dead.ADMISSIONS);document=json.loads(path.read_bytes())
+  document['admissions']=[record if r['id']==fid else r for r in document['admissions']];write(path,json_bytes(document))
+  # The function census reads which objects are admitted, never their sources: only its input hash changes.
+  path=canonical_path(root,'evidence/functions/ledger.json');analysis=json.loads(path.read_bytes())
+  before=sha256(path.read_bytes());analysis['dead_code_input_identity']=dead.identity(root);write(path,json_bytes(analysis))
+  # The observed types were read from that census, whose observations stay the same.
+  path=canonical_path(root,'evidence/types.json')
+  if path.is_file():
+   types=json.loads(path.read_bytes());require(types['inputs']['function_ledger_sha256']==before,'type observations were already stale')
+   types['inputs']['function_ledger_sha256']=sha256(json_bytes(analysis));write(path,json_bytes(types))
+  from game_image import game
+  blob,model,_=game();path=canonical_path(root,'recovery/ledger.json');ledger=json.loads(path.read_bytes());item=ledger[MAP][fid]
+  reference=references.get(fid,item['source'])
+  row=next(r for r in dead.verified_admissions(root,blob,model,analysis,ledger,only=fid) if r['id']==fid)
+  proof=dict(proof_for(root,blob,model,analysis,row,record,reference),regression_provenance=regression)
+  raw=json_bytes(proof);write(canonical_path(root,item['proof']),raw)
+  item.update(source=reference,source_sha256=sha256(texts[fid].encode('ascii')),proof_sha256=sha256(raw));write(path,json_bytes(ledger))
+ except BaseException:
+  restore(saved);raise
+ return saved
+
+
+def restore(saved):
+ for path,raw in saved.items():
+  if raw is None:path.unlink(missing_ok=True)
+  else:path.write_bytes(raw)
+
 
 def run(fid,*,promote=False,output_dir=None):
  from analysis_support import ROOT

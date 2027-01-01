@@ -1,5 +1,5 @@
 struct DP_Line { short x, y; char *text; };
-struct DP_Line G_h01_0320[15] = {
+struct DP_Line opening_scrooge_lines[15] = {
   {160, 12, "HA! I'VE"},
   {142, 24, "BEEN DUCK OF"},
   {160, 36, "THE YEAR"},
@@ -16,7 +16,7 @@ struct DP_Line G_h01_0320[15] = {
   {168, 24, "AND"},
   {160, 36, "SQUARE!"},
 };
-struct DP_Line G_h01_0398[26] = {
+struct DP_Line opening_glomgold_lines[26] = {
   {32, 14, "I'M  TIRED"},
   {24, 26, "OF BEING THE"},
   {16, 38, "SECOND RICHEST"},

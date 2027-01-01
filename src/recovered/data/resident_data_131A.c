@@ -1,1 +1,1 @@
-int G_h01_131A[3] = {25, 50, 50};
+int jg_monkey_chances[3] = {25, 50, 50};

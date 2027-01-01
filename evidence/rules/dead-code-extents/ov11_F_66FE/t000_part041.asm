@@ -72,7 +72,7 @@ _F_h11_4790:
 	public	_F_h00_8A46
 	public	.begin
 	dseg
+	public	_G_h01_34EC
 	public	_G_h01_46D2
 	public	_G_h01_46CE
-	public	_G_h01_34EC
 	end

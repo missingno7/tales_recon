@@ -1,26 +1,30 @@
-struct Record {
-    int unused0, unused2;
-    int left, right, top, bottom;
-    int initial_x, initial_y, offset_y;
-    int x, y, flags;
-    int unused24, unused26, unused28;
-    int step, active;
+struct Vine {
+    int tile, other_tile;
+    int drawn_x, previous_x, drawn_y, previous_y;
+    int top_x, top_y, length;
+    int x, y;
+    int angle, first_angle, last_angle, turn;
+    int pen;
+    int unused;
 };
-extern struct Record G_h01_A554[10];
+extern struct Vine G_h01_A554[10];
+
+/* A vine hangs straight down at first: 192 of 256 parts of a turn. */
 F_h11_69A4()
 {
-    struct Record *p;
+    struct Vine *vine;
     int i;
+
     i = 0;
     do {
-        p = &G_h01_A554[i];
-        p->x = p->initial_x;
-        p->y = p->initial_y + p->offset_y;
-        p->left = p->right = p->x;
-        p->top = p->bottom = p->y;
-        p->flags = 192;
-        p->step = 8;
-        p->active = 1;
+        vine = &G_h01_A554[i];
+        vine->x = vine->top_x;
+        vine->y = vine->top_y + vine->length;
+        vine->drawn_x = vine->previous_x = vine->x;
+        vine->drawn_y = vine->previous_y = vine->y;
+        vine->angle = 192;
+        vine->pen = 8;
+        vine->unused = 1;
         ++i;
     } while (i < 10);
 }

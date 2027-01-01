@@ -1,37 +1,60 @@
-struct ClusterRecord {
-    char pad0[8];
-    int value8;
-    int value10;
-    char pad12[2];
-    int value14;
-    int value16;
-    char pad18[12];
-    int state30;
-    int value32;
-    char pad34[6];
-    int state40;
-    int value42;
-    int value2c;
-    int value2e;
-    char tail[4];
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
+#define OF_TILE 2
+#define OF_PLATFORM 3
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct Tile {
+    int column, row;
+    int purpose_unknown, frame;
+    int is_platform, snake;
+    int purpose_unknown_too;
+    int neighbour, other_neighbour;
+    struct Animation animation;
+    int draws, redrawn_by;
+    int x, y;
+    int state;
+    int unused;
+};
+extern struct Tile G_h01_8BEC[40];
 
-extern struct ClusterRecord G_h01_8BEC[1];
-extern int F_h11_4696();
-extern int F_h11_5962();
-
-F_h11_5C42(index,mode)
-int index;
-int mode;
+F_h11_5C42(number, who)
+int number;
+int who;
 {
-    struct ClusterRecord *record;
+    struct Tile *tile;
 
-    record=&G_h01_8BEC[index];
-    record->state30=2;
-    if (record->value32==0 || mode==3) record->value32=mode;
-    if (mode==3) {
-        F_h11_4696(record->value2c,record->value2e-6,72,32,24);
-        if (record->value14) F_h11_5962(record->value14,2);
-        if (record->value16) F_h11_5962(record->value16,2);
+    tile = &G_h01_8BEC[number];
+    tile->animation.draws = 2;
+    if (tile->animation.redrawn_by == 0 || who == OF_PLATFORM)
+        tile->animation.redrawn_by = who;
+    if (who == OF_PLATFORM) {
+        F_h11_4696(tile->x, tile->y - 6, 72, 32, 24);
+        if (tile->neighbour)
+            F_h11_5962(tile->neighbour, OF_TILE);
+        if (tile->other_neighbour)
+            F_h11_5962(tile->other_neighbour, OF_TILE);
     }
 }

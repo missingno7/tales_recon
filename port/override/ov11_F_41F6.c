@@ -1,4 +1,4 @@
-/* Port version of src/recovered/ov11/ov11_F_41F6.c (jg_start_animation_sequence).
+/* Port version of src/jungle/jungle.c (jg_start_animation_sequence).
    The original reads the animation descriptor's first countdown through state->address
    even when no case set it. On the Amiga a NULL address reads low memory (the ExecBase
    pointer at 4); on the host it faults. That read goes through amiga_read16, which
@@ -30,9 +30,7 @@ struct Target {
 extern char G_h01_9F0C[1];
 extern char G_h01_9C2C[1];
 extern char G_h01_9CBC[1];
-extern char G_h01_9CFC[1];
 extern char G_h01_9CEC[1];
-extern char G_h01_9EBC[1];
 extern char G_h01_9EAC[1];
 extern char G_h01_9D9C[1];
 extern char G_h01_9E5C[1];
@@ -81,7 +79,7 @@ int16_t value2;
             break;
         case 18:
             state->code = 0;
-            state->address = G_h01_9CFC;
+            state->address = G_h01_9CEC + 16;    /* the second step */
             break;
         case 19:
             state->code = 3;
@@ -97,7 +95,7 @@ int16_t value2;
             break;
         case 45:
             state->code = 5;
-            state->address = G_h01_9EBC;
+            state->address = G_h01_9EAC + 16;    /* the second step */
             break;
         }
         break;
@@ -137,7 +135,7 @@ int16_t value2;
         }
         break;
     }
-    /* Mode 2 has no case for kind 14, which jg_initialize_actor_states passes: a fresh
+    /* Mode 2 has no case for kind 14, which jg_initialize_monkeys passes: a fresh
        record keeps address 0 and the 68000 reads the word at address 6. */
     if ((uintptr_t)state->address < 0x10000)
         state->value8 = (int16_t)amiga_read16((uint32_t)(uintptr_t)state->address + 6);

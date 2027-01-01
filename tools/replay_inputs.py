@@ -4,7 +4,7 @@ No stat-based content cache: every listed file is read and hashed on each scan.
 Directory targets are resolved once per scan; leaf reparse points are resolved
 individually. A later scan rechecks every directory and leaf target.
 """
-from names import read_source
+from names import read_source,source_files,split_source_ref
 from pathlib import Path
 import os,stat
 from common import require,sha256
@@ -44,6 +44,9 @@ class ContentScan:
  def read(self,path,*,scratch=False):
   target=self.canonical(path,scratch=scratch);name=str(target)
   if name not in self.values:
+   if split_source_ref(name)[1] is not None and not scratch:
+    for file in source_files(self.root,target):
+     if file.is_file():self.read(file)
    try:raw=(read_source(self.root, target, names_root=None) if target.is_relative_to(self.root / 'src') else target.read_bytes())
    except FileNotFoundError:raw=None
    self.raw[name]=raw;self.values[name]=sha256(raw) if raw is not None else None

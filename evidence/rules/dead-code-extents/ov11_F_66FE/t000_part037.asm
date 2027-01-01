@@ -127,6 +127,6 @@ _F_h11_4474:
 	public	_F_h00_57D2
 	public	.begin
 	dseg
-	public	_G_h01_9C2C
 	public	_G_h01_9F0C
+	public	_G_h01_9C2C
 	end

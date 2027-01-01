@@ -145,19 +145,19 @@ _F_h11_62B4:
 	rts
 .2	equ	-6
 .3	reg	
-	public	_F_h00_463E
+	public	_F_h11_5A12
+	public	_F_h11_5A62
 	public	_F_h11_41F6
 	public	_F_h11_5C42
-	public	_F_h11_5A62
-	public	_F_h11_5A12
 	public	_F_h11_5962
+	public	_F_h00_463E
 	public	.begin
 	dseg
+	public	_G_h01_37F2
+	public	_G_h01_37EC
 	public	_G_h01_940C
 	public	_G_h01_8BEC
-	public	_G_h01_46E0
-	public	_G_h01_37F2
-	public	_G_h01_37F0
 	public	_G_h01_37EE
-	public	_G_h01_37EC
+	public	_G_h01_37F0
+	public	_G_h01_46E0
 	end

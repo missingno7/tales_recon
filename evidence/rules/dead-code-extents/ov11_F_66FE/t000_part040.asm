@@ -90,7 +90,7 @@ _F_h11_4696:
 .3	reg	
 	public	.begin
 	dseg
-	public	_G_h01_8A3E
-	public	_G_h01_8A3C
 	public	_G_h01_34EC
+	public	_G_h01_8A3C
+	public	_G_h01_8A3E
 	end

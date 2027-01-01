@@ -1,1 +1,1 @@
-short G_h01_060A[2] = {76, 36};
+short cave_torch_places[2] = {76, 36};

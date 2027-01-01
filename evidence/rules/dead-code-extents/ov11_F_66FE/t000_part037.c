@@ -1,62 +1,78 @@
-struct Counter {
-    char pad[6];
-    int value;
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
-
-struct State {
-    char pad0[6];
-    int index;
-    int countdown;
-    int limit;
-    char pad1[4];
-    char *counter;
-    int action;
-};
-
-extern char G_h01_9F0C;
-extern char G_h01_9C2C;
 extern int F_h00_57D2();
+#define PLATFORM_AT_REST 1
+#define PLATFORM_TILTS 3
+#define PLATFORM_ANIMATION 24
+#define BIRD_ANIMATION 33
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+extern struct Step G_h01_9C2C[6];
+extern struct Step G_h01_9F0C[4];
 
-F_h11_4474(action,state)
-int action;
-struct State *state;
+/* The bird and the platforms start again after their last step. */
+F_h11_4474(whose, animation)
+int whose;
+struct Animation *animation;
 {
-    if (state->countdown > 0)
-        state->countdown--;
+    if (animation->countdown > 0)
+        animation->countdown--;
     else {
-        state->index++;
-        if (state->index < state->limit && state->counter)
-            state->counter += 16;
-        switch (action) {
-        case 33:
-            if (state->action && state->index >= state->limit) {
-                state->index = 0;
-                state->limit = 4;
-                state->counter = &G_h01_9F0C;
+        animation->step++;
+        if (animation->step < animation->steps && animation->shown)
+            animation->shown++;
+        switch (whose) {
+        case BIRD_ANIMATION:
+            if (animation->kind && animation->step >= animation->steps) {
+                animation->step = 0;
+                animation->steps = 4;
+                animation->shown = G_h01_9F0C;
             }
             break;
-        case 24:
-            switch (state->action) {
-            case 1:
-                if (state->index >= state->limit) {
-                    state->index = 0;
-                    state->limit = 1;
-                    state->counter = &G_h01_9C2C;
+        case PLATFORM_ANIMATION:
+            switch (animation->kind) {
+            case PLATFORM_AT_REST:
+                if (animation->step >= animation->steps) {
+                    animation->step = 0;
+                    animation->steps = 1;
+                    animation->shown = G_h01_9C2C;
                 }
                 break;
-            case 3:
-                if (state->index >= state->limit) {
-                    state->index = 0;
-                    state->limit = 6;
-                    state->counter = &G_h01_9C2C;
+            case PLATFORM_TILTS:
+                if (animation->step >= animation->steps) {
+                    animation->step = 0;
+                    animation->steps = 6;
+                    animation->shown = G_h01_9C2C;
                     F_h00_57D2(94);
-                } else if (state->index == 3)
+                } else if (animation->step == 3)
                     F_h00_57D2(87);
                 break;
             }
             break;
         }
-        if (state->index < state->limit && state->counter)
-            state->countdown = ((struct Counter *)state->counter)->value;
+        if (animation->step < animation->steps && animation->shown)
+            animation->countdown = animation->shown->duration;
     }
 }

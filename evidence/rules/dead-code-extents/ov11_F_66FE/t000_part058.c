@@ -1,13 +1,14 @@
+#define COLUMN_WIDTH 53
 extern int G_h01_3844[40];
 
-F_h11_5A62(flag, index)
-int flag, index;
+F_h11_5A62(fill, column)
+int fill, column;
 {
     int i;
 
-    if (flag) {
+    if (fill) {
         for (i = 0; i < 40; i++)
-            G_h01_3844[i] = i * 53 - 2;
+            G_h01_3844[i] = i * COLUMN_WIDTH - 2;
     } else
-        return G_h01_3844[index];
+        return G_h01_3844[column];
 }

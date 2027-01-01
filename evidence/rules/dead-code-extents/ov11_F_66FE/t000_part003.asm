@@ -50,11 +50,11 @@ _F_h11_0B4C:
 	public	_F_h11_5FB2
 	public	.begin
 	dseg
-	public	_G_h01_94D6
 	public	_G_h01_94D4
+	public	_G_h01_94B6
+	public	_G_h01_94D6
+	public	_G_h01_94B4
 	public	_G_h01_94C0
 	public	_G_h01_94BE
-	public	_G_h01_94B6
-	public	_G_h01_94B4
 	public	_G_h01_94AE
 	end

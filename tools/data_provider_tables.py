@@ -4,6 +4,7 @@ These are reconstructed provider objects. Historical owner, TU and filenames
 remain unknown. Complete object alignment is checked but earns no DATA credit.
 """
 from names import read_source
+from consumer_rebinding import quoted_text
 import json,re
 from common import require,sha256
 from repo_paths import canonical_path
@@ -163,7 +164,7 @@ def canonical_anchors(root,f,analysis,ledger,promotions):
         require(fid in accepted and fid in ledger['functions'] and fid in by,'table bounds consumer not currently canonical')
         item=ledger['functions'][fid];src=read_source(root, item['source'], names_root=None);pr=canonical_path(root,item['proof']).read_bytes()
         require(pin==dict(source_sha256=item['source_sha256'],proof_sha256=item['proof_sha256']) and sha256(src)==pin['source_sha256'] and sha256(pr)==pin['proof_sha256'],'stale table bounds anchor')
-        out[fid]=(src.decode('ascii'),json.loads(pr),by[fid])
+        out[fid]=(quoted_text(root,item,src).decode('ascii'),json.loads(pr),by[fid])
     return out
 
 

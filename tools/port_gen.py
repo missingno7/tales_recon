@@ -405,42 +405,23 @@ def scalar_views(text, notes=None):
 # byte order). The two byte members are swapped, so the named byte holds the same value bits
 # on a little-endian host; the word views of the same storage stay as they are.
 WORD_BYTE_PAIRS = {
-    ('Cell', 'pad', 'bits'): 'ov10 cave cell: an int word (F_h10_0000 parses and tests it as one)',
-    ('BoardCell', 'pad', 'bits'): 'ov10 cave cell word',
-    ('Flags', 'pad', 'bits'): 'ov10 cave cell word',
-    ('Flags', 'reserved', 'bits'): 'ov10 cave cell word (union with its int view)',
-    ('Descriptor', 'pad4', 'state'): 'ov11 animation descriptor: word4 is an int (F_h11_15C8 stores it)',
-    ('Holder', 'pad0', 'state'): 'ov11 animation descriptor (word4)',
-    ('Source', 'pad0', 'value'): 'ov11 animation descriptor (word4)',
-}
-# The same for a byte that ends a run of padding: function -> (structure, padding, byte, word).
-WORD_BYTE_TAILS = {
-    'ov11_F_6C3A': ('Record', 'pad1', 'state', "ov11 moving object: the low byte of the word at 30, which 6CFE and 69A4 write"),
+    ('Cell', 'unused', 'ways'): 'cave cell: an int word (cave_run parses and tests it as one)',
+    ('CellWord', 'passages', 'ways'): 'cave cell word (union with its int view)',
 }
 
 
 # Reads past a local array whose value on the 68000 is known: function -> (pattern, port text). Reviewed.
 FRAME_READS = {
-    # The first photograph finds c == 32 from the loop before it: flags lies at -30(a5), so flags[32]
+    # The first photograph finds i == 32 from the loop before it: taken lies at -30(a5), so taken[32]
     # is the third byte of the saved a5, a stack address 00C0A6xx on the reference machine: not zero.
-    'ov09_F_0000': (r'else if \(flags\[c\] != 0\)(\s*\w+\(0x6b\);)', r'else if (c >= 12 || flags[c] != 0)\1'),
+    'ov09_F_0000': (r'else if \(taken\[i\] != 0\)(\s*\w+\(107\);)', r'else if (i >= 12 || taken[i] != 0)\1'),
 }
-
-
-def move_word_tail(text, tag, padding, name, why):
-    """`char padding[n]; char name;` with name at an odd offset: name moves to the word's host low byte."""
-    found = re.search(r'(struct\s+%s\s*\{[^{}]*?)char\s+%s\s*\[(\d+)\]\s*;(\s*)char\s+%s\s*;' % (tag, padding, name), text)
-    if not found:
-        raise ValueError('no %s.%s after %s to move' % (tag, name, padding))
-    size = int(found[2])
-    return text[:found.start()] + '%schar %s[%d];%schar %s; char %s_high; /* big-endian word: %s */' % (
-        found[1], padding, size - 1, found[3], name, name, why) + text[found.end():]
 
 
 # Functions that receive an int word's address as `char *` and test its low byte by index,
 # reviewed once: (parameter, 68000 index, bytes of the word). The host keeps the low byte first.
 WORD_BYTE_INDEXES = {
-    'ov10_F_2FA0': ('p', 1, 2),              # cave cell word: the passage bits
+    'ov10_F_2FA0': ('cell', 1, 2),              # cave cell word: the passage bits
 }
 
 
@@ -513,17 +494,48 @@ def code_only(text):
 NOISE_BYTE = 'F_h00_559E'                          # audio_noise_byte, which the assembly provides
 
 
+STATEMENT_MACRO = re.compile(r'^[ \t]*#[ \t]*define[ \t]+(\w+)\(([^()]*)\)[ \t]*((?:\\\n|[^\n])*)\n', re.M)
+
+
+def statement_macros(text):
+    """Write out the macros of a module that stand for statements.
+
+    The rules below look at each wait and each input poll where it stands, and number the polls.
+    A macro would hide its wait from them and give one number to every poll it makes.
+    """
+    macros = {m[1]: ([a.strip() for a in m[2].split(',') if a.strip()], re.sub(r'\\\n', '\n', m[3]))
+              for m in STATEMENT_MACRO.finditer(text) if ';' in m[3] or re.match(r'\s*while\b', m[3])}
+    if not macros:
+        return text
+    text = STATEMENT_MACRO.sub(lambda m: '' if m[1] in macros else m[0], text)
+    use = re.compile(r'\b(%s)\s*\(' % '|'.join(macros))
+    while True:
+        m = use.search(code_only(text))
+        if not m:
+            return text
+        end = closing(text, m.end() - 1); inner = text[m.end():end]; values, depth, at = [], 0, 0
+        for i, char in enumerate(code_only(inner)):
+            depth += (char in '([{') - (char in ')]}')
+            if char == ',' and not depth:
+                values.append(inner[at:i].strip()); at = i + 1
+        values.append(inner[at:].strip())
+        names, body = macros[m[1]]
+        if len(names) != (len(values) if names else 0) and (names or values != ['']):
+            raise ValueError('arguments of ' + m[1])
+        for token, value in zip(names, values):
+            body = re.sub(r'\b%s\b' % token, lambda _: value, body)
+        text = text[:m.start()] + '\n' + body.strip() + text[end + 1:]
+
+
 def staged_word_views(text, notes=None):
     """Preserve word positions where a 68000 caller and reader use different widths."""
     # 2430 pushes five words. 247C reads the second and fourth at 10(a5)
     # and 14(a5). Its K&R definition groups words two and three as a long.
     # A host call with five promoted arguments loses that grouping.
     rewrites = (
-        ('ov11_F_2430', 'F_h11_247C(12, G_h01_9FC8, G_h01_9FCA, 40, 32);',
-         'F_h11_247C(12, (int32_t)(((uint32_t)(uint16_t)G_h01_9FC8 << 16) | '
+        ('ov11_F_2430', 'F_h11_247C(OF_BIRD, G_h01_9FC8, G_h01_9FCA, 40, 32);',
+         'F_h11_247C(OF_BIRD, (int32_t)(((uint32_t)(uint16_t)G_h01_9FC8 << 16) | '
          '(uint16_t)G_h01_9FCA), 40);'),
-        # 6080 parses an int at +6. 55B8 passes its low byte to the sprite at +0x34.
-        ('ov11_F_55B8', 'object->prefix[7]', 'object->prefix[6]'),
         # Loading takes the original longer than a short sound lasts; here it takes no time. So a
         # sound that still plays gets its time before its samples are freed.
         ('resident_F_4EC6', 'for (i = 0;', 'platform_finish_sound(); for (i = 0;'),
@@ -536,14 +548,12 @@ def staged_word_views(text, notes=None):
 
 def rewrite_staged_views(text, rewrites, notes=None):
     """Scope reviewed edits to their own source, including multi-function objects."""
-    if not any(source in text for source, _, _ in rewrites):
-        return text
     code = code_only(text)
     end = len(text)
     for marker in reversed(list(STAGED_SOURCE.finditer(text))):
         body = code[marker.end():end]
         for source, original, replacement in rewrites:
-            if Path(marker[1]).stem != source:
+            if source_key(marker[1]) != source:
                 continue
             if body.count(original) != 1:
                 raise ValueError('review word view in ' + source)
@@ -557,7 +567,7 @@ def rewrite_staged_views(text, rewrites, notes=None):
 
 
 def translate(text, notes=None):
-    text = staged_word_views(text, notes)
+    text = staged_word_views(statement_macros(text), notes)
     text = byte_order_aliases(translate_types(rename_runtime(text)))
     body, names = explicit_returns(swap_word_bytes(scalar_views(text, notes), notes))
     forward = ''.join('int16_t %s();\n' % name for name in dict.fromkeys(names))
@@ -682,22 +692,21 @@ RUNTIME_CELLS = ('GfxBase', 'IntuitionBase', 'LayersBase', 'DOSBase', 'IconBase'
 STAGED_SOURCE = re.compile(r'staged from accepted source: (\S+?);')
 
 
-def unit_key(text, root=None):
-    """Keep port adaptations keyed by function identity when its source becomes a module.
-
-    Plain sources retain their source stem; object numbers are not stable.
-    """
-    sources = STAGED_SOURCE.findall(text)
-    if len(sources) != 1:
-        return None
+def source_key(source, root=None):
+    """The function of a staged source: the stem of a plain file, the identity of a module's function."""
     import names
-    path, selector = names.split_source_ref(sources[0])
-    key = Path(path).stem
-    if selector is not None:
-        match = re.fullmatch(r'F_h([0-9]{2})_([0-9A-F]{4})', names.identity(selector, root or ROOT))
-        if not match:return None
-        key = ('resident' if match[1] == '00' else 'ov' + match[1]) + '_F_' + match[2]
-    return key
+    path, selector = names.split_source_ref(source)
+    if selector is None:
+        return Path(path).stem
+    match = re.fullmatch(r'F_h([0-9]{2})_([0-9A-F]{4})', names.identity(selector, root or ROOT))
+    if not match:return None
+    return ('resident' if match[1] == '00' else 'ov' + match[1]) + '_F_' + match[2]
+
+
+def unit_key(text, root=None):
+    """Keep port adaptations keyed by function identity when its source becomes a module."""
+    sources = STAGED_SOURCE.findall(text)
+    return source_key(sources[0], root) if len(sources) == 1 else None
 
 
 def unit_override(text, override_dir, root=None):
@@ -788,9 +797,6 @@ def generate(source, output, override_dir=None, cpp=None):
             if count != 1:
                 raise ValueError('reviewed frame read not found in ' + key)
             report.setdefault('frame_reads', []).append(key)
-        if not override and key in WORD_BYTE_TAILS:
-            target_text = move_word_tail(target_text, *WORD_BYTE_TAILS[key])
-            report['byte_order'].setdefault('word_byte_tails', []).append(key)
         if not override and key in WORD_BYTE_INDEXES:
             target_text, count = word_byte_indexes(target_text, *WORD_BYTE_INDEXES[key])
             report['byte_order'].setdefault('word_byte_indexes', {})[key] = count

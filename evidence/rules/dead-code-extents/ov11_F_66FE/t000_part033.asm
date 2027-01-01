@@ -6,7 +6,7 @@ _F_h11_405A:
 	move.w	8(a5),d0
 	ext.l	d0
 	asl.l	#5,d0
-	lea	_G_h01_A16A,a0
+	lea	_G_h01_A15E+12,a0
 	cmp.w	#4,(a0,d0.l)
 	bne	.4
 	move.l	#1,d0
@@ -22,5 +22,5 @@ _F_h11_405A:
 .3	reg	
 	public	.begin
 	dseg
-	public	_G_h01_A16A
+	public	_G_h01_A15E
 	end

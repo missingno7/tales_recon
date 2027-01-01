@@ -1,45 +1,62 @@
-/* Direct reconstruction candidate for ov11_F_36F8. */
-struct Object {
-    char pad0[46];
-    int active;
-    int pad1;
-    int x;
-    int y;
-    int old_x;
-    int previous_x;
-    int old_y;
-    int previous_y;
-    char pad2[2];
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
-
-struct Controller {
-    int x;
-    int y;
-    char pad[48];
-    char state;
-};
-
-extern struct Object G_h01_9FCE[16];
-extern struct Controller *G_h01_9F6E;
-extern int G_h01_8A3E;
 extern int F_h00_34E0();
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct Monkey {
+    int climbs;
+    struct Animation animation;
+    int tiles[3];
+    int x, y, home_x;
+    int drawn_x, previous_x, drawn_y, previous_y;
+    int state;
+    int coconut_flies, coconut_falls;
+    int coconut_x, coconut_y;
+    int coconut_drawn_x, coconut_previous_x, coconut_drawn_y, coconut_previous_y;
+    int countdown;
+};
+extern int G_h01_8A3E;
+extern struct Monkey G_h01_9FCE[6];
+extern struct Sprite *G_h01_9F6E;
 
-F_h11_36F8(index)
-int index;
+F_h11_36F8(number)
+int number;
 {
-    struct Object *object;
+    struct Monkey *monkey;
 
-    object = &G_h01_9FCE[index];
-    if (object->active) {
-        G_h01_9F6E->x = object->x - G_h01_8A3E;
-        G_h01_9F6E->y = object->y;
-        G_h01_9F6E->state = 0;
+    monkey = &G_h01_9FCE[number];
+    if (monkey->coconut_flies) {
+        G_h01_9F6E->x = monkey->coconut_x - G_h01_8A3E;
+        G_h01_9F6E->y = monkey->coconut_y;
+        G_h01_9F6E->frame = 0;
         if (G_h01_9F6E->x > 0)
             if (G_h01_9F6E->y < 154)
                 F_h00_34E0(G_h01_9F6E);
-        object->previous_x = object->old_x;
-        object->previous_y = object->old_y;
-        object->old_x = G_h01_9F6E->x + G_h01_8A3E;
-        object->old_y = G_h01_9F6E->y;
+        monkey->coconut_previous_x = monkey->coconut_drawn_x;
+        monkey->coconut_previous_y = monkey->coconut_drawn_y;
+        monkey->coconut_drawn_x = G_h01_9F6E->x + G_h01_8A3E;
+        monkey->coconut_drawn_y = G_h01_9F6E->y;
     }
 }

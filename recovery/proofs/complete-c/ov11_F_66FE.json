@@ -13,11 +13,11 @@
   },
   "candidate": {
     "path": "evidence/rules/dead-code-extents/ov11_F_66FE/source.c",
-    "sha256": "27cb0bc8037b56cf6125ead609ba87fd9c2b3d308ac8ca1f91ac855372be0896"
+    "sha256": "2f9a8f9f47be53cf24db2fd61670012f9245d58d81dba1301e852044aa05e158"
   },
   "compiler": {
     "path": "evidence/rules/dead-code-extents/ov11_F_66FE/compiler.json",
-    "sha256": "55b31b139f0f310c49ad0a7a8746f9032a34d88191d67508f90b331390ea7fb4"
+    "sha256": "f10f7b0635a89321f336bdb89fab689a6d8f4c070f6eaa991cf70340305e7333"
   },
   "complete_extent": {
     "end": 26544,
@@ -34,44 +34,48 @@
   ],
   "entry_source": {
     "path": "evidence/rules/dead-code-extents/ov11_F_66FE/entry.c",
-    "sha256": "7d7983e08b6383e19a52f4a59c9cc1ebbd76453e3e4f396e3503c9ce51c1f0e5"
+    "sha256": "6a53bc215b721499e570117cf3467cc60b1f8583a6db018227e2bc82e28c8911"
   },
   "exact_receipt": {
     "path": "evidence/rules/dead-code-extents/ov11_F_66FE/receipt.json",
-    "sha256": "0153af965a5f931c2aa840534f1a5f9239db449435d4d9f095058dedbee7c066"
+    "sha256": "45ec95ad0bb338b01be66aa59b00fb52bcdda5ee1e38912d35e6c5471ebaa430"
   },
   "extent_basis": "CURATED_UNREACHABLE_C_OBJECT_AND_EXACT_NATURAL_UNIT",
   "game_sha256": "00ad5a2860110701d5fe2acd6834d0a9c819d6659a8af9bdbc1a9e1a99aea481",
   "id": "ov11_F_66FE",
   "kind": "EXACT_C_OBJECT_WITH_DEAD_CODE",
   "member_sources": {
+    "ov11_F_049C": {
+      "path": "evidence/rules/dead-code-extents/ov11_F_66FE/ov11_F_049C.c",
+      "sha256": "011d87a2861bdc9398b30115451eb7a554fff03b3e6970d8217ec3b40b2951e7"
+    },
     "ov11_F_20AE": {
       "path": "evidence/rules/dead-code-extents/ov11_F_66FE/ov11_F_20AE.c",
-      "sha256": "446331236414d7f382832e4181fe6286ae19fb8eeeeb712a16a7baf5290a79b7"
+      "sha256": "db37af8a7c0016b26c901732a389f620b9a5959a29acbb89c3f47a90fc2774ea"
     },
     "ov11_F_2664": {
       "path": "evidence/rules/dead-code-extents/ov11_F_66FE/ov11_F_2664.c",
-      "sha256": "eaba1a47c1eaad3b497481ea4e047df51c5095d613896744222ffbb80898528a"
+      "sha256": "73bf3756944678290370514566178d550d39662dd34ea0cb738024902d919291"
     },
     "ov11_F_59E6": {
       "path": "evidence/rules/dead-code-extents/ov11_F_66FE/ov11_F_59E6.c",
-      "sha256": "13f921a23e7fbca4cb9be595511108dc840b2ad0349af8ed329e2eb2a8982b03"
+      "sha256": "7a0cb9638b02000f4fe247fa2b69a97ca6bfbfd80259cb155a0d62289bbf834e"
     },
     "ov11_F_5CEA": {
       "path": "evidence/rules/dead-code-extents/ov11_F_66FE/ov11_F_5CEA.c",
-      "sha256": "628b5c8bd067c5e583678e839f31fcec95ac613a13dc73ef7cb07e1afb431e2c"
+      "sha256": "3640a25d98cc4094eba4bdff4ca5bae2aab3380e8edb8c40223defee7a0ecf1d"
     },
     "ov11_F_5F2A": {
       "path": "evidence/rules/dead-code-extents/ov11_F_66FE/ov11_F_5F2A.c",
-      "sha256": "19adba9c234c4ee847019b10caeb1e753c14a2a69861c79af331fea1aaf8a889"
+      "sha256": "e1aaa9396bfcc143fb4d95d7a48b20d96ab6b7e65705fdf8713301dcb97ad583"
     },
     "ov11_F_5F90": {
       "path": "evidence/rules/dead-code-extents/ov11_F_66FE/ov11_F_5F90.c",
-      "sha256": "f68ea6ffb291a4d290b12a34a5f914f318f7990074a35f0e61ad1818241e80bb"
+      "sha256": "4ee1c505a48fdc0fb78da47b97d29124612770428d01dbeb6a69e2b5eed16203"
     },
     "ov11_F_66FE": {
       "path": "evidence/rules/dead-code-extents/ov11_F_66FE/source.c",
-      "sha256": "27cb0bc8037b56cf6125ead609ba87fd9c2b3d308ac8ca1f91ac855372be0896"
+      "sha256": "2f9a8f9f47be53cf24db2fd61670012f9245d58d81dba1301e852044aa05e158"
     }
   },
   "natural_overlay_layout_proved": false,
@@ -114,23 +118,28 @@
     "undecoded_gaps": []
   },
   "regression_provenance": {
-    "command": "python -m pytest -n 16 -q -p no:cacheprovider --dist=loadscope -m not regression_serial tests && python -m pytest -q -p no:cacheprovider -m regression_serial tests",
-    "input_sha256": "2bfb4dfe762318c88bd9f17f797825dede9f2182788580f9e7b923830dff2eb1",
-    "output_sha256": "1cc63a0d1d1612b80eb514a45872ae444956c0567026ec630f6f66f289411f2c",
-    "passed": true
+    "command": "python tools/census.py --check && python tools/hybrid_image.py --check && python tools/type_evidence.py --check",
+    "full_pass": {
+      "input_sha256": "77cc270b9389359c0c0ec6fd65ad52c609bb9ef6ed78831e1d591cce5fa5d115",
+      "output_sha256": "c8f37b13cad29cae4e91ceb64102d84990cf4509ffa850c19e986cb3b7a52371"
+    },
+    "input_sha256": "77cc270b9389359c0c0ec6fd65ad52c609bb9ef6ed78831e1d591cce5fa5d115",
+    "output_sha256": "dcdeb5e8946d6fd32c446f79616f97238f6816f83717bd4cb88873fbf855996c",
+    "passed": true,
+    "tier": "CANONICAL"
   },
   "schema_version": 1,
-  "source": "src/recovered/complete-c/ov11_F_66FE.c",
+  "source": "src/jungle/jungle.c#jg_redraw_snake",
   "source_acceptance": true,
-  "source_sha256": "27cb0bc8037b56cf6125ead609ba87fd9c2b3d308ac8ca1f91ac855372be0896",
+  "source_sha256": "2f9a8f9f47be53cf24db2fd61670012f9245d58d81dba1301e852044aa05e158",
   "state": "FUNCTION_CODE_MATCH",
   "unit_entry": "ov11_F_0000",
   "verifier_provenance": {
-    "check_function.py": "dc6a862a0a9937a0fcb5d3f8d6dd8f03a709fa19299d922ae7fc4020dc94df8e",
-    "check_unit.py": "43ff2ae92a775655f2ff080659b87db4dd23676d158b5bf09b6f4a5b70d1a787",
-    "compiler_oracle.py": "3f7d4da820be17368a455df315c5ef217902ca276edad1ba4754a460f88a9bb1",
-    "dead_code_extents.py": "12d156e543bb6115e4f391baf8d7f49c7e2258163b4316ac63b7b70eb4766e7e",
-    "function_compare.py": "27cf1c22f1c11ed82e4a9c24423532051984ab1ae8b3cb38ca1ad0448f9503cf",
+    "check_function.py": "178f82476b320f014e963854126fad2bc32e4390923a458b60a6ad197526a337",
+    "check_unit.py": "470516c970879b7a39470925864f28921b12e72438285cfb8f9076faaa2909d3",
+    "compiler_oracle.py": "0a959640eb40338463ec9d18a55e118aa2fb0d4fd9cc51084916de837891ecde",
+    "dead_code_extents.py": "68a157d246f2ac6cf85ebae6724b04850a8bd6f2432c1459c88319e80452f332",
+    "function_compare.py": "bf302230197a553b915d9369f015e69cff17e6f3e9aa8f008cc2f1ace31afe76",
     "mixed_profile_oracle.py": "7f836efd274ce1715a95c4928315347db325f252e865b8a6ae4f36b795a177b2",
     "profile_compat.py": "57201e67db87331f1555ca730bbb0720f1f3660f4e926c82fe5f4cdd4f697507",
     "runtime_arithmetic.py": "3b9cf4f3cc4defad6cc7834b28433e53d481b49b71e8d6556f14f00158c5dbe7"

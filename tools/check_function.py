@@ -498,8 +498,8 @@ def check_many(requests,promote_equal=True,isolated=False,output_dir=None,regres
             elif req.get('replace_canonical'):
                 if regression is None:regression=regression_receipt()
                 import canonical_replacement
-                report['dependent_reproofs']=[dict(id=r['id'],verdict=r['verdict']) for r in canonical_replacement.replace(
-                    f['id'],lambda gate:report.__setitem__('promotion',promote(f['id'],source,report,compiled,f,proof_level,True,regression=gate,canonical_ref=canonical_ref)),regression=regression)]
+                report['promotion']=canonical_replacement.replace(f['id'],lambda gate:promote(
+                    f['id'],source,report,compiled,f,proof_level,True,regression=gate,canonical_ref=canonical_ref),regression=regression)
         reports.append(report)
     if not isolated:save_rank()
     return reports
@@ -533,22 +533,7 @@ def main():
             item['extra_libraries']=extras
     from evidence_snapshot import isolated_verification
     with isolated_verification(ROOT,args.isolated):
-        if len(req)>1 and not args.isolated and not args.no_promote and any(r.get('canonical_ref') for r in req):
-            # Replacement can change canonical dependency source hashes. Prepare
-            # each target against the current inputs, sharing only the gate.
-            gate=regression_receipt()
-            reports=[]
-            from recovery_transaction import replacement_scope
-            from consumer_rebinding import pin_scope
-            import census
-            with replacement_scope(ROOT,LEDGER,lambda:census.derive(ROOT,promotion_evidence=True)), pin_scope(ROOT):
-                for request in req:
-                    result=check_many([request],regression=gate)
-                    reports.extend(result)
-                    require(all(r['verdict']=='EQUAL' and r.get('promotion') for r in result),
-                            'module batch stopped at a failed exact publication')
-        else:
-            reports=check_many(req,not args.no_promote,args.isolated,args.output_dir)
+        reports=check_many(req,not args.no_promote,args.isolated,args.output_dir)
     for r in reports:
         if args.json:print(json.dumps(r))
         else:

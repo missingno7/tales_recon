@@ -1,4 +1,4 @@
-short G_h01_04DA[24] = {
+short cave_enter_from_back_path[24] = {
   258,
   -1,
   237,

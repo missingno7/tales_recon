@@ -1,1 +1,1 @@
-int plane_reward_already_collected = 0;
+int plane_barn_is_paid = 0;

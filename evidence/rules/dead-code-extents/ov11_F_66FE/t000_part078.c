@@ -1,71 +1,64 @@
-/* Parse adjacent V and J sections. */
-struct VRecord {
-    int field0;
-    int field2;
-    char unused0[8];
-    int field12;
-    int field14;
-    int field16;
-    char unused1[6];
-    int field24;
-    int field26;
-    int field28;
-    char unused2[4];
-};
-
-extern long F_h00_75D8();
-extern int F_h00_704E();
 extern int F_h00_3674();
-extern struct VRecord G_h01_A554[1];
-extern int G_h01_945C[1];
+extern int F_h00_704E();
+#define NEXT_LINE(line) line = F_h00_75D8(line, '\n') + 1
+struct Vine {
+    int tile, other_tile;
+    int drawn_x, previous_x, drawn_y, previous_y;
+    int top_x, top_y, length;
+    int x, y;
+    int angle, first_angle, last_angle, turn;
+    int pen;
+    int unused;
+};
+extern struct Vine G_h01_A554[10];
+extern int G_h01_945C[40];
+extern long F_h00_75D8();
 
+/* "V": the vines. "J": which vine a player can grab from each column. */
 F_h11_6A44(text)
 char *text;
 {
     char *line;
     int i;
     int rows;
-    int index;
-    struct VRecord *record;
+    int number;
+    struct Vine *vine;
 
     line = F_h00_75D8(text, 'V');
     F_h00_704E(line, "V %d", &rows);
-    line = F_h00_75D8(line, '\n') + 1;
+    NEXT_LINE(line);
     for (i = 0; i < rows; i++) {
-        if (F_h00_704E(line, "%d", &index) < 1) {
+        if (F_h00_704E(line, "%d", &number) < 1) {
             F_h00_3674(888);
-            goto next_v;
+            goto next_vine;
         }
-        record = &G_h01_A554[index];
+        vine = &G_h01_A554[number];
         if (F_h00_704E(line, "%*d %d %d %d %d %d %d %d %d\n",
-                         &record->field12, &record->field14,
-                         &record->field16, &record->field24,
-                         &record->field26, &record->field28,
-                         &record->field0, &record->field2) != 8)
-            goto bad_v;
-        line = F_h00_75D8(line, '\n') + 1;
-        goto next_v;
-bad_v:
+                   &vine->top_x, &vine->top_y, &vine->length, &vine->first_angle,
+                   &vine->last_angle, &vine->turn, &vine->tile, &vine->other_tile) != 8)
+            goto bad_vine;
+        NEXT_LINE(line);
+        goto next_vine;
+    bad_vine:
         F_h00_3674(890);
-next_v:
+    next_vine:
         ;
     }
-
     line = F_h00_75D8(text, 'J');
     F_h00_704E(line, "J %d", &rows);
-    line = F_h00_75D8(line, '\n') + 1;
+    NEXT_LINE(line);
     for (i = 0; i < rows; i++) {
-        if (F_h00_704E(line, "%d", &index) < 1) {
+        if (F_h00_704E(line, "%d", &number) < 1) {
             F_h00_3674(988);
-            goto next_j;
+            goto next_column;
         }
-        if (F_h00_704E(line, "%*d %d \n", &G_h01_945C[index]) != 1)
-            goto bad_j;
-        line = F_h00_75D8(line, '\n') + 1;
-        goto next_j;
-bad_j:
+        if (F_h00_704E(line, "%*d %d \n", &G_h01_945C[number]) != 1)
+            goto bad_column;
+        NEXT_LINE(line);
+        goto next_column;
+    bad_column:
         F_h00_3674(990);
-next_j:
+    next_column:
         ;
     }
 }

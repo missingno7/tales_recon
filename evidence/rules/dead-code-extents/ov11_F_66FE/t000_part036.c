@@ -1,130 +1,156 @@
-struct State {
-    int value0;
-    int value2;
-    int unused4;
-    int value6;
-    int value8;
-    int code;
-    int unusedc;
-    int unusede;
-    char *address;
-    int value14;
+#define NO_SOUND 0
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
-
-struct Target {
-    char padding[6];
-    int value6;
-};
-
-extern char G_h01_9F0C[1];
-extern char G_h01_9C2C[1];
-extern char G_h01_9CBC[1];
-extern char G_h01_9CFC[1];
-extern char G_h01_9CEC[1];
-extern char G_h01_9EBC[1];
-extern char G_h01_9EAC[1];
-extern char G_h01_9D9C[1];
-extern char G_h01_9E5C[1];
-extern char G_h01_9D6C[1];
-extern char G_h01_9D3C[1];
-extern char G_h01_9D4C[1];
-extern char G_h01_9D2C[1];
 extern int F_h00_57D2();
 extern int F_h00_86A8();
+#define MONKEY_CLIMBS_UP 11
+#define MONKEY_CLIMBS_DOWN 12
+#define MONKEY_WAITS 13
+#define MONKEY_THROWS 15
+#define MONKEY_IS_ABOVE 16
+#define MONKEY_THROWS_DOWN 17
+#define MONKEY_LAUGHS 18
+#define PLATFORM_AT_REST 1
+#define PLATFORM_TILTS 3
+#define TWIG_AT_REST 14
+#define TWIG_BENT 18
+#define TWIG_SNAPS 19
+#define SNAKE_WAITS 20
+#define SNAKE_BITES 45
+#define OF_MONKEY 2
+#define OF_SNAKE 8
+#define TWIG_ANIMATION 11
+#define PLATFORM_ANIMATION 24
+#define BIRD_ANIMATION 33
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+extern struct Step G_h01_9C2C[6];
+extern struct Step G_h01_9F0C[4];
+extern struct Step G_h01_9CBC[3];
+extern struct Step G_h01_9CEC[4];
+extern struct Step G_h01_9EAC[6];
+extern struct Step G_h01_9D2C[2];
+extern struct Step G_h01_9D3C[1];
+extern struct Step G_h01_9D4C[2];
+extern struct Step G_h01_9D6C[3];
+extern struct Step G_h01_9D9C[12];
+extern struct Step G_h01_9E5C[5];
 
-F_h11_41F6(mode, state, kind, value0, value2)
-int mode;
-struct State *state;
+/* A monkey that is away has no steps: the record keeps what the animation before it left. */
+F_h11_41F6(whose, animation, kind, x, y)
+int whose;
+struct Animation *animation;
 int kind;
-int value0;
-int value2;
+int x;
+int y;
 {
-    state->value6 = 0;
-    state->value14 = kind;
-    state->value0 = value0;
-    state->value2 = value2;
-
-    switch (mode) {
-    case 33:
-        state->address = G_h01_9F0C;
-        state->code = 4;
+    animation->step = 0;
+    animation->kind = kind;
+    animation->x = x;
+    animation->y = y;
+    switch (whose) {
+    case BIRD_ANIMATION:
+        animation->shown = G_h01_9F0C;
+        animation->steps = 4;
         F_h00_57D2(89);
         break;
-    case 24:
+    case PLATFORM_ANIMATION:
         switch (kind) {
-        case 1:
-            state->code = 1;
-            state->address = G_h01_9C2C;
+        case PLATFORM_AT_REST:
+            animation->steps = 1;
+            animation->shown = G_h01_9C2C;
             break;
-        case 3:
-            state->code = 6;
-            state->address = G_h01_9C2C;
+        case PLATFORM_TILTS:
+            animation->steps = 6;
+            animation->shown = G_h01_9C2C;
             break;
         }
         break;
-    case 11:
+    case TWIG_ANIMATION:
         switch (kind) {
-        case 14:
-            state->code = 0;
-            state->address = G_h01_9CEC;
+        case TWIG_AT_REST:
+            animation->steps = 0;
+            animation->shown = G_h01_9CEC;
             break;
-        case 18:
-            state->code = 0;
-            state->address = G_h01_9CFC;
+        case TWIG_BENT:
+            animation->steps = 0;
+            animation->shown = &G_h01_9CEC[1];
             break;
-        case 19:
-            state->code = 3;
-            state->address = G_h01_9CBC;
+        case TWIG_SNAPS:
+            animation->steps = 3;
+            animation->shown = G_h01_9CBC;
             break;
         }
         break;
-    case 8:
+    case OF_SNAKE:
         switch (kind) {
-        case 20:
-            state->code = 1;
-            state->address = G_h01_9EAC;
+        case SNAKE_WAITS:
+            animation->steps = 1;
+            animation->shown = G_h01_9EAC;
             break;
-        case 45:
-            state->code = 5;
-            state->address = G_h01_9EBC;
+        case SNAKE_BITES:
+            animation->steps = 5;
+            animation->shown = &G_h01_9EAC[1];
             break;
         }
         break;
-    case 2:
+    case OF_MONKEY:
         switch (kind) {
-        case 12:
-            state->code = 2;
-            state->address = G_h01_9D4C;
+        case MONKEY_CLIMBS_DOWN:
+            animation->steps = 2;
+            animation->shown = G_h01_9D4C;
             break;
-        case 11:
-            state->code = 2;
-            state->address = G_h01_9D2C;
+        case MONKEY_CLIMBS_UP:
+            animation->steps = 2;
+            animation->shown = G_h01_9D2C;
             break;
-        case 15:
-            state->code = 3;
-            state->address = G_h01_9D6C;
+        case MONKEY_THROWS:
+            animation->steps = 3;
+            animation->shown = G_h01_9D6C;
             break;
-        case 13:
-            state->code = 0;
-            state->address = G_h01_9D3C;
+        case MONKEY_WAITS:
+            animation->steps = 0;
+            animation->shown = G_h01_9D3C;
             break;
-        case 18:
-            state->code = 12;
-            state->address = G_h01_9D9C;
-            F_h00_57D2(0);
-            F_h00_86A8((long)5);
+        case MONKEY_LAUGHS:
+            animation->steps = 12;
+            animation->shown = G_h01_9D9C;
+            F_h00_57D2(NO_SOUND);
+            F_h00_86A8(5L);
             F_h00_57D2(97);
             break;
-        case 17:
-            state->code = 5;
-            state->address = G_h01_9E5C;
+        case MONKEY_THROWS_DOWN:
+            animation->steps = 5;
+            animation->shown = G_h01_9E5C;
             break;
-        case 16:
-            state->code = 0;
-            state->address = G_h01_9E5C;
+        case MONKEY_IS_ABOVE:
+            animation->steps = 0;
+            animation->shown = G_h01_9E5C;
             break;
         }
         break;
     }
-    state->value8 = ((struct Target *)state->address)->value6;
+    animation->countdown = animation->shown->duration;
 }

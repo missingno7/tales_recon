@@ -1,6 +1,7 @@
 """Exact complete-function comparison with explicit relocation/address identity proofs."""
 from difflib import SequenceMatcher
 import re
+from math import prod
 from analysis_support import decoder,instruction,K,basic,ROOT
 from common import require,sha256,FormatError
 from compare import first_bytes
@@ -59,6 +60,15 @@ def target_identity(hunk,offset,symbols,bounds=None):
     return dict(hunk=identity[0],offset=identity[1]+delta,symbol=name,addend=delta)
 
 
+def declared_bounds(source,int_size):
+    """{symbol: bytes} of the plain cells and arrays a source declares; an address beyond them has no identity."""
+    bounds={}
+    for m in re.finditer(r'extern\s+(?:(?:signed|unsigned)\s+)?(char|short|int|long|float|double)\s+(\**)(\w+)((?:\[\d+\])*)\s*;',source):
+        width=4 if m[2] else dict(char=1,short=2,int=int_size,long=4,float=4,double=8)[m[1]]
+        bounds['_'+m[3]]=width*prod(map(int,re.findall(r'\d+',m[4])))
+    return bounds
+
+
 def overlay_trampoline_identity(contribution,stub,symbols,bounds=None):
     """Resolve one parsed Manx trampoline without treating its bytes as data.
 
@@ -111,11 +121,8 @@ def compare_function(f,compiled,a4_bias,allow_pc_relative_data=False,source_text
     # verifier; standalone comparisons continue to read their candidate file.
     source=source_text if source_text is not None else (Path(compiled['directory'])/(compiled['prefix']+'.c')).read_text()
     int_size=2 if compiled['identity']['profile'] in ('aztec36','aztec36-x3','aztec36-large-data','aztec50-short') else 4
-    bounds={}
-    for m in re.finditer(r'extern\s+(?:(?:signed|unsigned)\s+)?(char|short|int|long|float|double)\s+(\**)(\w+)(?:\[(\d+)\])?\s*;',source):
-        width=4 if m[2] else dict(char=1,short=2,int=int_size,long=4,float=4,double=8)[m[1]]
-        bounds['_'+m[3]]=width*int(m[4] or 1)
-    for m in re.finditer(r'extern\s+struct\s+\w+\s+(\w+)(?:\[\d+\])?\s*;',source):
+    bounds=declared_bounds(source,int_size)
+    for m in re.finditer(r'extern\s+struct\s+\w+\s+(\w+)(?:\[\d+\])*\s*;',source):
         s=next((s for s in symbol_map if s['name']=='_'+m[1] and s['hunk']==1),None)
         if s:
             end=min((t['offset'] for t in symbol_map if t['hunk']==1 and t['offset']>s['offset']),default=data_hunk['allocated_size'])
@@ -159,7 +166,7 @@ def compare_function(f,compiled,a4_bias,allow_pc_relative_data=False,source_text
     runtime_evidence=None
     if runtime_evidence_path.exists():
         import json
-        from analysis_support import game
+        from game_image import game
         from runtime_arithmetic import aliases
         runtime_evidence=json.loads(runtime_evidence_path.read_text())
         # Complete library members (runtime_members.py), e.g. m.lib's FFP

@@ -7,8 +7,8 @@ extern int keyboard_direction_value;
 extern char keyboard_direction_input_enabled;
 extern char input_fire_action_capture_enabled;
 extern char input_fire_action_pending;
-extern char G_h01_A7CC;
-extern char G_h01_A7CD;
+extern char quit_box_is_open;
+extern char pause_box_is_open;
 extern char input_quit_key_seen;
 extern char keyboard_fire_key_held;
 extern int sound_toggle_state;
@@ -34,7 +34,7 @@ int recovered()
     case 27:
     case 113:
         input_quit_key_seen = 1;
-        if (G_h01_A7CC == 0 && G_h01_A7CD == 0) {
+        if (quit_box_is_open == 0 && pause_box_is_open == 0) {
             confirm_quit_game();
             e = 0;
         } else {
@@ -86,7 +86,7 @@ int recovered()
         keyboard_direction_value = 2;
         break;
     case 112:
-        if (G_h01_A7CD == 0 && G_h01_A7CC == 0) {
+        if (pause_box_is_open == 0 && quit_box_is_open == 0) {
             pause_game();
             e = 0;
         } else {

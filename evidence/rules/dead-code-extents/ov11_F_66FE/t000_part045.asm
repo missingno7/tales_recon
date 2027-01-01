@@ -56,15 +56,15 @@ _F_h11_49EA:
 .2	equ	0
 .3	reg	
 	public	_F_h00_3B16
-	public	_F_h00_34E0
-	public	_F_h00_8A46
 	public	_F_h00_8BC8
+	public	_F_h00_8A46
+	public	_F_h00_34E0
 	public	.begin
 	dseg
-	public	_G_h01_8A3E
-	public	_G_h01_A45E
-	public	_G_h01_A460
 	public	_G_h01_9F5A
+	public	_G_h01_A460
+	public	_G_h01_A45E
+	public	_G_h01_8A3E
 	public	_G_h01_46D2
 	public	_G_h01_46CE
 	public	_G_h01_46CA

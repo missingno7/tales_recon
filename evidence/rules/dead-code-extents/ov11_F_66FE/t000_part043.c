@@ -1,43 +1,45 @@
-extern int F_h00_8A46();
-extern int F_h11_55B8();
-extern int F_h11_645E();
 extern long G_h01_46CE;
 extern long G_h01_46D2;
-extern long G_h01_A460;
-extern int G_h01_8A6E[1];
+extern int F_h00_8A46();
+#define BITTEN 45
+#define PART_WIDTH 104
+struct ScreenPart {
+    int platform, twig, vine, second_vine, snake, monkey, treasure;
+};
 extern int G_h01_8A3E;
-extern int G_h01_94AE;
 extern int G_h01_A45E;
+extern long G_h01_A460;
+extern int G_h01_94AE;
+extern struct ScreenPart G_h01_8A66[13];
 
-F_h11_487E(x,y,width,height)
-int x,y,width,height;
+/* The jungle is one picture of a tree, 104 pixels wide, side by side. The leaves come on top. When the
+ * camera has come to rest, the picture becomes the background things are restored from. */
+F_h11_487E(camera_x, x, width, is_background)
+int camera_x, x, width, is_background;
 {
-    int last,column,step,local_y,progress,spare;
+    int part, last, step, screen_x, done, unused;
 
-    local_y=y;
-    progress=0;
-    last=(x+48)%104;
-    while (progress<width) {
-        step=(104-last<width-progress)?(104-last):(width-progress);
-        F_h00_8A46((long)G_h01_A460,(long)last,(long)0,
-            (long)G_h01_46D2,(long)local_y,(long)0,(long)step,
-            (long)176,(long)192,(long)255,(long)0);
-        progress+=step;
-        local_y+=step;
-        last=0;
+    screen_x = x;
+    done = 0;
+    part = (camera_x + 48) % PART_WIDTH;
+    while (done < width) {
+        step = (PART_WIDTH - part < width - done) ? (PART_WIDTH - part) : (width - done);
+        F_h00_8A46(G_h01_A460, (long)part, 0L, G_h01_46D2, (long)screen_x, 0L,
+                  (long)step, 176L, 192L, 255L, 0L);
+        done += step;
+        screen_x += step;
+        part = 0;
     }
     F_h11_55B8();
-
-    last=x/104;
-    column=(x+320)/104;
-    for (;last<=column;last++) {
-        if (*((int *)((char *)G_h01_8A6E+((long)last*14))) && G_h01_94AE!=45)
-            F_h11_645E(*((int *)((char *)G_h01_8A6E+((long)last*14))));
+    part = camera_x / PART_WIDTH;
+    last = (camera_x + 320) / PART_WIDTH;
+    for (; part <= last; part++) {
+        if (G_h01_8A66[part].snake && G_h01_94AE != BITTEN)
+            F_h11_645E(G_h01_8A66[part].snake);
     }
-    if (height) {
-        F_h00_8A46((long)G_h01_46D2,(long)y,(long)0,
-            (long)G_h01_46CE,(long)y,(long)0,(long)width,
-            (long)200,(long)192,(long)255,(long)0);
-        G_h01_A45E=G_h01_8A3E;
+    if (is_background) {
+        F_h00_8A46(G_h01_46D2, (long)x, 0L, G_h01_46CE, (long)x, 0L,
+                  (long)width, 200L, 192L, 255L, 0L);
+        G_h01_A45E = G_h01_8A3E;
     }
 }

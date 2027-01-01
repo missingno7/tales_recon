@@ -73,10 +73,10 @@ _F_h11_3F90:
 	public	_F_h11_25D6
 	public	.begin
 	dseg
-	public	_G_h01_A15E
-	public	_G_h01_A158
 	public	_G_h01_A154
+	public	_G_h01_A158
 	public	_G_h01_A152
+	public	_G_h01_A15E
 	public	_G_h01_94BE
 	public	_G_h01_94B0
 	end

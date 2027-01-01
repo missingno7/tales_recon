@@ -128,6 +128,6 @@ _F_h11_2664:
 	public	_F_h00_8B88
 	public	.begin
 	dseg
-	public	_G_h01_46CA
 	public	_G_h01_5370
+	public	_G_h01_46CA
 	end

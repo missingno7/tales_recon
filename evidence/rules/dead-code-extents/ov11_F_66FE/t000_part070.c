@@ -1,74 +1,88 @@
-struct ClusterRecord {
-    char pad0[8];
-    int value8;
-    int value10;
-    char pad12[2];
-    int value14;
-    int value16;
-    char pad18[12];
-    int state30;
-    int value32;
-    char pad34[6];
-    int state40;
-    int value42;
-    int value2c;
-    int value2e;
-    char tail[4];
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
-
-extern int G_h01_37EC;
-extern int G_h01_37EE;
-extern int G_h01_37F0;
-extern int G_h01_37F2;
-extern char G_h01_46E0[3];
-extern struct ClusterRecord G_h01_8BEC[1];
-extern short G_h01_940C[1];
-extern int F_h11_5962();
-extern int F_h11_5A12();
-extern int F_h11_5A62();
-extern int F_h11_5C42();
-extern int F_h11_41F6();
+extern char G_h01_46E0;
 extern unsigned int F_h00_463E();
+#define PLATFORM_AT_REST 1
+#define OF_TILE 2
+#define OF_PLATFORM 3
+#define PLATFORM_ANIMATION 24
+#define COLUMN_WIDTH 53
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct Tile {
+    int column, row;
+    int purpose_unknown, frame;
+    int is_platform, snake;
+    int purpose_unknown_too;
+    int neighbour, other_neighbour;
+    struct Animation animation;
+    int draws, redrawn_by;
+    int x, y;
+    int state;
+    int unused;
+};
+extern int G_h01_37F0;
+extern int G_h01_37EE;
+extern struct Tile G_h01_8BEC[40];
+extern int G_h01_940C[40];
+extern int G_h01_37EC;
+extern int G_h01_37F2;
 
-F_h11_62B4(mode)
-int mode;
+/* One branch in four gets a diamond. The difficulty chooses a number here that nothing uses. */
+F_h11_62B4(is_first)
+int is_first;
 {
-    int i, selected, result;
+    int i, unused, unused_too;
 
     G_h01_37F2 = 1;
-    switch (G_h01_46E0[0]) {
+    switch (G_h01_46E0) {
     case 0:
-        selected = 35;
+        unused = 35;
         break;
     case 1:
-        selected = 25;
+        unused = 25;
         break;
     case 2:
-        selected = 15;
+        unused = 15;
         break;
     }
-
     for (i = 1; i < G_h01_37EC; i++) {
-        F_h11_5962(i, 2);
-        if (G_h01_8BEC[i].value8 != 0) {
-            ((int *)&G_h01_8BEC[i])[24] = 1;
-            G_h01_8BEC[i].value2c =
-                ((int *)&G_h01_8BEC[i])[0] * 53 +
-                ((((((int *)&G_h01_8BEC[i])[0] & 1) ^ 1) == 0) ? 4 : -8) - 1;
-            G_h01_8BEC[i].value2e = ((int *)&G_h01_8BEC[i])[1] * 32 + 48;
-            F_h11_5C42(i, 3);
-            F_h11_41F6(24, G_h01_8BEC[i].pad18, 1,
-                       G_h01_8BEC[i].value2c,
-                       G_h01_8BEC[i].value2e);
-        }
-        else if (mode && F_h00_463E() % 100 < 25)
+        F_h11_5962(i, OF_TILE);
+        if (G_h01_8BEC[i].is_platform != 0) {
+            G_h01_8BEC[i].state = PLATFORM_AT_REST;
+            G_h01_8BEC[i].x = G_h01_8BEC[i].column * COLUMN_WIDTH + ((((G_h01_8BEC[i].column & 1) ^ 1) == 0) ? 4 : -8) - 1;
+            G_h01_8BEC[i].y = G_h01_8BEC[i].row * 32 + 48;
+            F_h11_5C42(i, OF_PLATFORM);
+            F_h11_41F6(PLATFORM_ANIMATION, &G_h01_8BEC[i].animation, PLATFORM_AT_REST, G_h01_8BEC[i].x, G_h01_8BEC[i].y);
+        } else if (is_first && F_h00_463E() % 100 < 25)
             G_h01_940C[i] = 1;
     }
-
     G_h01_37F0 = 0;
     G_h01_37EE = 0;
-    if (mode) {
-        result = F_h11_5A62(1, 0);
-        result = F_h11_5A12(1, 0);
+    if (is_first) {
+        unused_too = F_h11_5A62(1, 0);
+        unused_too = F_h11_5A12(1, 0);
     }
 }

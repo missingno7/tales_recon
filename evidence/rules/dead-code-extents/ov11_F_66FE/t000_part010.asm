@@ -28,9 +28,9 @@ _F_h11_20AE:
 .1
 	dc.b	67,32,37,100,0
 	ds	0
-	public	_F_h00_3674
-	public	_F_h00_704E
 	public	_F_h00_75D8
+	public	_F_h00_704E
+	public	_F_h00_3674
 	public	.begin
 	dseg
 	public	_G_h01_7A94

@@ -1,1 +1,1 @@
-long grid_background_bitmap = 0L;
+long mountain_background_bitmap = 0L;

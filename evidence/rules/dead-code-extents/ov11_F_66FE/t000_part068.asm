@@ -68,10 +68,10 @@ _F_h11_5FB2:
 .3	reg	
 	public	.begin
 	dseg
+	public	_G_h01_8BEC
+	public	_G_h01_37EE
+	public	_G_h01_37F0
 	public	_G_h01_94C0
 	public	_G_h01_94BE
 	public	_G_h01_94B0
-	public	_G_h01_8BEC
-	public	_G_h01_37F0
-	public	_G_h01_37EE
 	end

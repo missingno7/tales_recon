@@ -1,4 +1,4 @@
-int G_h01_1E32[8] = {
+int adpcm_index_steps[8] = {
   -1,
   -1,
   -1,
@@ -8,7 +8,7 @@ int G_h01_1E32[8] = {
   6,
   8
 };
-int G_h01_1E42[49] = {
+int adpcm_steps[49] = {
   16,
   17,
   19,

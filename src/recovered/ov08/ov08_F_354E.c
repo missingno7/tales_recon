@@ -1,11 +1,11 @@
 struct Entry { unsigned char kind; unsigned char active; int pos; char rest[2]; };
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
-extern struct Entry *grid_entity_state_table;
-extern struct Entry G_h01_12B4;
-extern struct Entry G_h01_12BA;
-extern int G_h01_34E2;
-extern int G_h01_34E4;
+extern struct Entry *mountain_things;
+extern struct Entry mountain_beagle_boy_on_rope;
+extern struct Entry mountain_boulder;
+extern int mountain_boulder_row;
+extern int mountain_boulder_height;
 extern int G_h01_704E;
 extern int BltBitMap();
 
@@ -16,7 +16,7 @@ int P;
     struct Entry *p;
 
     for (i = P; i < P + 5 && i < 25; i++) {
-        p = grid_entity_state_table + i;
+        p = mountain_things + i;
         flag = 0;
         switch (p->kind) {
         case 4:
@@ -101,7 +101,7 @@ int P;
     }
 
     flag = 0;
-    p = &G_h01_12B4;
+    p = &mountain_beagle_boy_on_rope;
     y = 0;
     x = p->pos - 16;
     if (x < 0)
@@ -140,21 +140,21 @@ int P;
     }
     BltBitMap(archive_image_bitmap, (long)x, (long)y, active_screen_bitmap, (long)x, (long)y, (long)w, (long)h, 192L, 255L, 0L);
 
-    p = &G_h01_12BA;
+    p = &mountain_boulder;
     switch (p->active) {
     case 0:
         break;
     case 1:
         x = p->pos;
-        y = 160 - (G_h01_34E2 - P) * 40 - G_h01_34E4 - 22;
+        y = 160 - (mountain_boulder_row - P) * 40 - mountain_boulder_height - 22;
         break;
     case 2:
         x = p->pos - 2;
-        y = 160 - (G_h01_34E2 - P) * 40 - G_h01_34E4 - 14;
+        y = 160 - (mountain_boulder_row - P) * 40 - mountain_boulder_height - 14;
         break;
     case 3:
         x = p->pos + 2;
-        y = 160 - (G_h01_34E2 - P) * 40 - G_h01_34E4 - 14;
+        y = 160 - (mountain_boulder_row - P) * 40 - mountain_boulder_height - 14;
         break;
     }
 

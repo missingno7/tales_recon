@@ -16,7 +16,7 @@ extern int draw_office_choice_outline();
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern char *palette_fade_target;
-extern char G_h01_14E6[1];
+extern char map_palette[1];
 recovered() {
  char chosen[5],other[5];
  int key,otherkey,index,command,inner,x,y;
@@ -57,7 +57,7 @@ recovered() {
  }
  play_sound(0);
  BltBitMap(active_screen_bitmap,0L,0L,archive_image_bitmap,0L,0L,320L,200L,192L,255L,0L);
- switch_display_buffer(); palette_fade_target=G_h01_14E6; fade_palette_to_target(G_h01_14E6); play_sound(111);
+ switch_display_buffer(); palette_fade_target=map_palette; fade_palette_to_target(map_palette); play_sound(111);
  BltBitMap(archive_image_bitmap,0L,0L,active_screen_bitmap,0L,0L,320L,200L,192L,255L,0L);
  switch_display_buffer(); clear_input_direction_and_fire_state(); index=0; draw_office_choice_outline(index); command=0;
  for(;;) {

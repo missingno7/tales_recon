@@ -1,4 +1,4 @@
-unsigned int G_h01_17E6[32] = {
+unsigned int gyro_palette[32] = {
   0,
   4095,
   4086,

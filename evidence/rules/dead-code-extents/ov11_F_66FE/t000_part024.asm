@@ -118,13 +118,13 @@ _F_h11_3532:
 	move.w	d0,-6(a5)
 	move.w	-6(a5),d0
 	muls.w	#14,d0
-	lea	_G_h01_8A68,a0
+	lea	_G_h01_8A66+2,a0
 	tst.w	(a0,d0.l)
 	beq	.11
 	move.w	#11,-(sp)
 	move.w	-6(a5),d0
 	muls.w	#14,d0
-	lea	_G_h01_8A68,a0
+	lea	_G_h01_8A66+2,a0
 	move.w	(a0,d0.l),-(sp)
 	jsr	_F_h11_54F8
 	add.w	#4,sp
@@ -143,8 +143,8 @@ _F_h11_3532:
 	public	.begin
 	dseg
 	public	_G_h01_A14E
-	public	_G_h01_8A68
-	public	_G_h01_8A3E
 	public	_G_h01_7A92
 	public	_G_h01_9FCE
+	public	_G_h01_8A66
+	public	_G_h01_8A3E
 	end

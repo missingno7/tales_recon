@@ -1,4 +1,4 @@
-unsigned int G_h01_18A6[32] = {
+unsigned int treasure_found_palette[32] = {
   0,
   4095,
   4095,

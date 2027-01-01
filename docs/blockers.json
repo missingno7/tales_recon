@@ -697,23 +697,23 @@
       "target": "resident_F_57D2, resident_F_701A and resident_F_702E"
     },
     {
-      "id": "RESIDENT-STDIO-001",
-      "status": "OPEN",
-      "target": "resident 806C-83E0: aputc, putc.o (putc, fclose, flsh_, newstream), getbuff, malloc",
-      "first_mismatch": "putc.o: one pointer subtraction, suba.l through a0 in 3.6a, sub.l through d0 in the game",
       "current_evidence": [
         "aputc, getbuff and malloc equal the pinned 3.6a c.lib objects but for their operands.",
         "malloc calls a private Free (3AC6) no other proof names.",
         "putc.o of the shipped 3.6a c.lib differs as well."
       ],
-      "hypotheses": [
-        "The game was linked with the library of another Manx release, as the four byte-return routines suggest."
-      ],
       "experiments_tried": [
         "2026-12-31: putc.o compiled with every accepted combination of the 3.6a compiler options; none gives the subtraction of the game."
       ],
+      "first_mismatch": "putc.o: one pointer subtraction, suba.l through a0 in 3.6a, sub.l through d0 in the game",
+      "hypotheses": [
+        "The game was linked with the library of another Manx release, as the four byte-return routines suggest."
+      ],
+      "id": "RESIDENT-STDIO-001",
       "missing_artifact": "An Aztec C68k/Amiga library between 3.3 and 5.0 other than the pinned ones.",
-      "next_experiment": "Only with that library."
+      "next_experiment": "Only with that library.",
+      "status": "OPEN",
+      "target": "resident 806C-83E0: aputc, putc.o (putc, fclose, flsh_, newstream), getbuff, malloc"
     }
   ],
   "function_blockers": {

@@ -1,7 +1,7 @@
-/* Port version of src/recovered/ov11/ov11_F_4610.c (jg_advance_scheduled_sprite_motion).
+/* Port version of src/jungle/jungle.c (jg_draw_animation).
    The original loads holder->target before it looks at `remaining`, and uses it only when
    `remaining` is positive. A record that was never started holds no valid holder: past the
-   right end of the jungle the level loop indexes jg_entity_row_dispatch_records beyond its
+   right end of the jungle the level loop indexes jg_screen_parts beyond its
    13 rows and arrives here with a record outside the platform table. The 68000 reads whatever
    lies at that address and goes on; the host faults. The load moves to where its value is
    used, through the guest memory check. Everything else is the recovered unit, translated. */

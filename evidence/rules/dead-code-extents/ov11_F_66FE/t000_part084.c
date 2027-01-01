@@ -1,31 +1,34 @@
-struct Record {
-    int unused0;
-    int unused1;
-    int first;
-    int second;
-    int count;
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
-struct Output {
-    int first;
-    int second;
-};
-
-extern struct Record G_h01_A6A8[1];
-extern int G_h01_8A3C;
-extern int G_h01_8A3E;
-extern struct Output *G_h01_9F76;
 extern int F_h00_34E0();
+struct Goal {
+    int column, row;
+    int x, y;
+    int draws;
+};
+extern int G_h01_8A3E;
+extern int G_h01_8A3C;
+extern struct Goal G_h01_A6A8[3];
+extern struct Sprite *G_h01_9F76;
 
-F_h11_706C(n)
-int n;
+F_h11_706C(number)
+int number;
 {
-    struct Record *record;
+    struct Goal *treasure;
 
-    record=&G_h01_A6A8[n];
-    if (G_h01_8A3C>0 || record->count>0) {
-        G_h01_9F76->first=record->first-G_h01_8A3E;
-        G_h01_9F76->second=record->second;
+    treasure = &G_h01_A6A8[number];
+    if (G_h01_8A3C > 0 || treasure->draws > 0) {
+        G_h01_9F76->x = treasure->x - G_h01_8A3E;
+        G_h01_9F76->y = treasure->y;
         F_h00_34E0(G_h01_9F76);
-        record->count=G_h01_8A3C ? 2 : record->count-1;
+        treasure->draws = G_h01_8A3C ? 2 : treasure->draws - 1;
     }
 }

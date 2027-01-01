@@ -1,4 +1,4 @@
-unsigned int G_h01_1826[32] = {
+unsigned int developer_palette[32] = {
   0,
   189,
   3470,

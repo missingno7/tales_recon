@@ -1,33 +1,35 @@
-/* Fingerprint-derived direct reconstruction candidate for ov11_F_6F78. */
-struct DistanceRecord {
-    char pad0[18];
-    int value18;
-    int value20;
-    char tail[12];
-};
-
 extern char G_h01_46E0;
-extern struct DistanceRecord G_h01_A554[1];
+struct Vine {
+    int tile, other_tile;
+    int drawn_x, previous_x, drawn_y, previous_y;
+    int top_x, top_y, length;
+    int x, y;
+    int angle, first_angle, last_angle, turn;
+    int pen;
+    int unused;
+};
+extern struct Vine G_h01_A554[10];
 extern long F_h11_2562();
 
-int F_h11_6F78(index,x,y,scale)
-int index;
+/* The squared reach is three times as large in the easy game and twice in the middle one. */
+int F_h11_6F78(number, x, y, reach)
+int number;
 int x;
 int y;
-int scale;
+int reach;
 {
-    struct DistanceRecord *record;
+    struct Vine *vine;
 
-    record=&G_h01_A554[index];
+    vine = &G_h01_A554[number];
     switch (G_h01_46E0) {
     case 0:
-        scale*=3;
+        reach *= 3;
         break;
     case 1:
-        scale*=2;
+        reach *= 2;
         break;
     case 2:
         break;
     }
-    return index>0 && (long)scale>F_h11_2562(x,y,record->value18,record->value20);
+    return number > 0 && (long)reach > F_h11_2562(x, y, vine->x, vine->y);
 }

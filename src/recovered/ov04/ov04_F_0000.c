@@ -1,6 +1,6 @@
-extern int initialize_location_treasure_tables();
+extern int initialize_contest_tables();
 
 recovered()
 {
-    initialize_location_treasure_tables();
+    initialize_contest_tables();
 }

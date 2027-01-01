@@ -1,5 +1,5 @@
 struct DP_LevelEntry { unsigned char kind, active; int pos, t; };
-struct DP_LevelEntry G_h01_1188[25] = {
+struct DP_LevelEntry mountain_things_2[25] = {
   {1, 1, 48, 0},
   {1, 1, 104, 0},
   {1, 1, 152, 0},

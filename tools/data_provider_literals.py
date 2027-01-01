@@ -58,13 +58,14 @@ def evidence_paths(root,fact):
 def typed_evidence(root,fact,blob,model,analysis,ledger,promotions):
  from data_providers import document
  from repo_paths import canonical_path
+ from consumer_rebinding import quoted_text
  shape(fact);accepted={p['id'] for p in promotions};by={f['id']:f for f in analysis['functions']};texts={};proofs={};ev=[]
  for fid in CONSUMERS:
   require(fid in accepted and fid in ledger['functions'],'story consumer not currently canonical')
   item=ledger['functions'][fid];src=read_source(root, item['source'], names_root=None);pr=canonical_path(root,item['proof']).read_bytes()
   require(sha256(src)==item['source_sha256'] and sha256(pr)==item['proof_sha256'],'canonical story consumer changed')
   require(fact['evidence'][fid]==dict(source_sha256=item['source_sha256'],proof_sha256=item['proof_sha256']),'stale story consumer pins')
-  texts[fid]=' '.join(src.decode('ascii').split());proofs[fid]=json.loads(pr)
+  texts[fid]=' '.join(quoted_text(root,item,src).decode('ascii').split());proofs[fid]=json.loads(pr)
   ev.append(dict(function=fid,source=item['source'],source_sha256=item['source_sha256'],proof=item['proof'],proof_sha256=item['proof_sha256']))
  require(ledger['functions']['resident_F_01BA']['evidence_extent']['hunk']==0 and ledger['functions']['resident_F_01BA']['evidence_extent']['start']==0x1ba,'independent next CODE definition boundary absent')
  renderer=texts['resident_F_35DC'];require('char *text;' in renderer and 'F_h00_8BEA(G_h01_46CA, text, (long)F_h00_8044(text));' in renderer,'canonical renderer character pointer and string length ABI absent')
@@ -87,7 +88,7 @@ def typed_evidence(root,fact,blob,model,analysis,ledger,promotions):
   domains[d['symbol']]=dict(indices=domain,calls=calls,field_offsets=[0,2,4],widths=[2,2,4],stride=8)
  # The second independently addressed definition bounds the first; the separate
  # mask-array base bounds the second. No mask payload or guessed array is claimed.
- require('extern char G_h01_0468[16];' in texts['ov09_F_298E'],'independent next-definition base absent')
+ require(re.search(r'extern (?:unsigned )?char G_h01_0468\[\d+\];',texts['ov09_F_298E']),'independent next-definition base absent')
  require(any(b.get('kind')=='A4_D16_SYMBOL' and b.get('expected')==[1,0x468] and b.get('identity',{}).get('symbol')=='_G_h01_0468' for b in proofs['ov09_F_298E']['comparison']['relocation_proof']),'next definition lacks canonical operand identity')
  sem=semantic(fact['definitions']);o=fact['literal_original'];require(sem['code']==payload(blob,model,0)[o['start']:o['start']+o['size']],'complete semantic literal bundle differs')
  # No CODE relocation/instruction is hidden in a literal section.

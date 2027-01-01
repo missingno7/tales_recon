@@ -80,11 +80,10 @@ leave the game as data:
 | `#define` alias inside a scalar | `G_h01_0971` = low byte of the int `G_h01_0970` | `byte_order_aliases`: the offset moves to the host byte |
 | separate name inside a scalar | the LZW decoder stores a 16-bit code in `G_h01_A9C2` and reads `G_h01_A9C3`; `A7D8` = low word of the long `A7D6` (7 names) | `access_widths` + `interior_aliases`: every unit's extern declarations give each name's access width; a name inside a wider scalar is placed at the host position of its bits in `data_hunk.c` |
 | cast of a scalar's address | `((char *)&i)[1]`, `((int16_t *)&b)[0]` | `scalar_views` -> `BE_VIEW(T, x, k)` (`aztec.h`): `_Generic` flips the index only when `x` is an integer scalar wider than `T` |
-| structure naming one byte of a word | ov10 cave cells `{char pad; char bits;}` over an int; ov11 animation descriptors read byte +5 of the int `word4` | `WORD_BYTE_PAIRS` (reviewed list): the two byte members are swapped |
-| `char *` to a word, tested by index | `draw_cave_cell_scene` tests `p[1] & 1` of a cell word: no warning of the neighbouring pit | `WORD_BYTE_INDEXES`: the index moves to the host byte |
-| byte behind padding inside a word | `jg_draw_moving_object_segment` reads the vine's colour at +31, the low byte of the word at +30: black vines | `WORD_BYTE_TAILS`: the byte member moves before the padding's end |
+| structure naming one byte of a word | ov10 cave cells `{char unused; char ways;}` over an int | `WORD_BYTE_PAIRS` (reviewed list): the two byte members are swapped |
+| `char *` to a word, tested by index | `draw_cave_cell_scene` tests `cell[1] & WAY_LEFT` of a cell word: no warning of the neighbouring pit | `WORD_BYTE_INDEXES`: the index moves to the host byte |
 
-  The last two were missed by the audit and found on the routes of 2026-12-31. An override in
+  The last was missed by the audit and found on the routes of 2026-12-31. An override in
   `port/override/` is not translated, so it has to apply these rules itself.
 
   Reviewed and left alone: byte arrays used only by address (`motion`, `prefix`, `pad18`
@@ -327,7 +326,7 @@ drives all three machines.
 | The port replays exactly | the log replayed twice; a live run recorded and replayed | byte-identical: 1,082 dumps (one per poll frame) and screenshots |
 | Original vs SDL3 port | the log, a dump at every poll frame (`game_compare.py --port --events`) | **sound commands 23/23 identical (same commands, same poll frames); 1,009 of 1,018 typed globals identical at all 1,082 checkpoints.** The other nine are the audio driver's state (below) |
 | Original vs reconstructed Amiga build | the log (`--replay`), every 25th poll frame | sound commands 23/23 identical; 964 of 978 globals identical at all 42 checkpoints; the rest are pointers (compared by value - the build's link layout differs) and the same audio-driver state |
-| A wrong rule is caught and located | mutation `% 37` to `% 36` in the treasure assignment (port) | against the original: exactly `location_records` and `location_treasure_slots` differ, from poll frame 1,054 (the first poll after the reseed that shuffles them) to the end; everything else as before |
+| A wrong rule is caught and located | mutation `% 37` to `% 36` in the treasure assignment (port) | against the original: exactly `location_records` and `treasures` differ, from poll frame 1,054 (the first poll after the reseed that shuffles them) to the end; everything else as before |
 | A replay proves only what it runs | mutation `>= 35` to `> 35` in `wrap_location_index` | not exercised by this script: no difference |
 
 How the comparison reads state (`tools/game_compare.py`): every typed global of
@@ -400,7 +399,7 @@ in front of the map ends after 66 frames of loading and 20 of waiting there, aft
 waiting in the port. So the driver and the emulated Paula keep the original's time, reloads
 included. One place turns this time into state: the
 idle title polls once a frame while the music plays, and the port enters that loop four
-frames early, because the computing in `expand_center_bitmap_to_screen` is not counted. An
+frames early, because the computing in `open_title_from_centre` is not counted. An
 idle title therefore plays its opening four poll frames late. The next reseed, at the difficulty
 choice, ends the difference.
 
@@ -471,7 +470,7 @@ office scene with the original graphics, copper palette and text. Found the hard
 | BltMaskBitMapRastPort indexes its minterm as source, mask, destination (0xE2 = cookie-cut) | (sprites would have been OR'd onto the background) | `F_h00_4692` in `os_graphics.c` |
 | byte views of words elsewhere: 7 interior names, 4 address casts, cave cells, animation descriptors (byte-order audit above) | (would have broken the LZW decoder, the ov10 cave and the ov11 animations) | `port_gen` byte-order rules |
 | the game double-buffers by swapping the View's copper list (`switch_display_buffer` sets `LOFCprList` to the list `MrgCop` built for the other bitmap) | the port showed `RasInfo->BitMap`, always the same buffer: sprites blinked, transitions showed the previous screen in the new palette (user report 2026-10-19) | `MrgCop` writes BPLCON0 and the bitplane pointers after the colour MOVEs; the display reads them back from the loaded list (`platform_planes`), and the window shows the picture taken on the game clock after the VBlank servers |
-| `jg_start_animation_sequence` has no case for the kind `jg_initialize_actor_states` passes (mode 2, kind 14): a fresh actor record keeps address 0 and the 68000 reads the word at address 6 (the low word of the ExecBase pointer) | segfault on entering the jungle (user report 2026-10-19) | `override/ov11_F_41F6.c` reads through `amiga_read16`; `m68k.c` holds the reference machine's first 8 bytes (measured: ExecBase 0x00C00276, KS1.3, 512K chip + 512K slow RAM) |
+| `jg_start_animation_sequence` has no case for the kind `jg_initialize_monkeys` passes (mode 2, kind 14): a fresh actor record keeps address 0 and the 68000 reads the word at address 6 (the low word of the ExecBase pointer) | segfault on entering the jungle (user report 2026-10-19) | `override/ov11_F_41F6.c` reads through `amiga_read16`; `m68k.c` holds the reference machine's first 8 bytes (measured: ExecBase 0x00C00276, KS1.3, 512K chip + 512K slow RAM) |
 | Aztec's `int` is 16 bits, so `sscanf("%d")` stores 16 bits | the host's stored 32: `jg_load_events` reads `value1` after `kind` and zeroed it, `ERROR #4555` | `runtime.c` `aztec_sscanf` (size `h` on every plain integer conversion); `port_gen` renames the game's `sscanf` |
 | a loop pass that polls without waiting for time busy-waits for input: `confirm_quit_game` (Y/N), `pause_game` (P), ov07's wait for the fire button's release, the investment menu and trade screen while idle (found from the code: every loop that polls, directly or through a callee, classified by whether each pass reaches a Delay/WaitBOVP); on the A500 frames pass while it spins and the input handler delivers keys | the port takes inputs and advances time only when the game waits: Esc froze the game (user report 2026-10-19) | `port_gen` wraps each of the 52 poll calls in `POLL_PASS`; when a call site polls again with no frame passed since its last poll, that pass waits one frame (`platform_input_pass`). One poll frame per frame, as `game_boot.py` counts a busy loop on the original; passes that wait are unaffected. Both verified replays record byte-identically |
 

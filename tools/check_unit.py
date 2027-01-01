@@ -6,6 +6,8 @@ canonical behavioral members must re-prove their separately recorded claim.
 """
 from names import read_source_text, read_source
 import argparse
+from contextlib import contextmanager
+from contextvars import ContextVar
 import copy
 import json
 from pathlib import Path
@@ -13,6 +15,7 @@ import re
 import sys
 from acceptance import accepted_unit
 from common import require,sha256,write_json,FormatError,json_bytes
+from consumer_rebinding import covers
 from analysis_support import ROOT
 from dead_code_extents import replay_root
 def verification_root():return replay_root(ROOT)
@@ -34,6 +37,34 @@ def unit_export_roots(members,names,fid):
     return same_overlay_exports(members,names,fid,blob,model)
 from evidence_snapshot import scoped
 from repo_paths import candidate_path,canonical_path
+
+
+_REWRITTEN=ContextVar('sources published together',default={})
+
+
+@contextmanager
+def rewritten_sources(references):
+    """Link functions that are replaced in one transaction with each other's new sources.
+
+    ``references`` maps function ids to source references. A receipt made here names the new
+    sources, so it holds only when all of them become canonical: ``publish_module`` replays the
+    canonical state before the transaction commits and restores everything otherwise.
+    """
+    token=_REWRITTEN.set(dict(references))
+    try:yield
+    finally:_REWRITTEN.reset(token)
+
+
+def dependency_source(fid,item):
+    """Text of a member another receipt proves, or of its rewritten source."""
+    rewritten=_REWRITTEN.get().get(fid)
+    text=read_source_text(verification_root(), rewritten or item['source'], names_root=None, encoding=None, errors='strict')
+    require(rewritten or sha256(text.encode())==item['source_sha256'],'recovered dependency source changed')
+    return text
+
+
+def dependency_digest(fid,item):
+    return sha256(dependency_source(fid,item).encode()) if fid in _REWRITTEN.get() else item['source_sha256']
 
 
 def stable_receipt(value):
@@ -309,8 +340,7 @@ def prepare_unit(fid,source,with_parts=False,allow_gaps=False,remove_stale_exter
             import behavioral
             require(dep_id not in r['functions'],'behavioral entry is also exact C')
             behavioral.validate(verification_root(),df,dep,l)
-        text=read_source_text(verification_root(), dep['source'], names_root=None, encoding=None, errors='strict')
-        require(sha256(text.encode())==dep['source_sha256'],'recovered dependency source changed')
+        text=dependency_source(dep_id,dep)
         name=mechanical_name(df);names[dep_id]=name;members[dep_id]=df
         parts[dep_id]=re.sub(r'\brecovered\b',name,text)
         import dead_code_extents
@@ -644,11 +674,12 @@ def retain_unit(fid,source,members,names,combined,compiled,a4_bias,owned_code_da
         require(parts is not None,'object groups require the linked member parts')
         report.update(object_record)
     member_sources=dict(member_sources or {})
-    new_ids={fid,*member_sources}
+    new_ids={fid,*member_sources};state=recovery()
     report.update(id=fid,profile=compiled['identity']['profile'],cache_key=compiled['cache_key'],cache_hit=compiled['cache_hit'],
                       compiler=compiled['identity'],
                       combined_source_sha256=sha256(combined.encode()),source_sha256=sha256(source.encode()),
-                      dependency_sources={f['id']:(recovery()['functions'].get(f['id']) or recovery().get('behavioral_functions',{})[f['id']])['source_sha256'] for f in members if f['id'] not in new_ids},
+                      dependency_sources={f['id']:dependency_digest(f['id'],state['functions'].get(f['id']) or state.get('behavioral_functions',{})[f['id']])
+                                          for f in members if f['id'] not in new_ids},
                       ordered_members=[{k:f[k] for k in ('id','hunk','start','end','size','sha256')} for f in members],
                       verification_policy=(NATURAL_POLICY if natural is not None else
                                            'Every byte and member of the complete naturally compiled object; no omitted padding or data'
@@ -807,7 +838,7 @@ def proven_object_members(fid,ledger):
     functions={**ledger.get('behavioral_functions',{}),**ledger['functions']}
     for ids in partition:
         if fid in ids and len(ids)>1:
-            if any((functions.get(x) or {}).get('source_sha256')!=proved.get(x) for x in ids):return []
+            if not all(covers(functions.get(x) or {},proved.get(x)) for x in ids):return []
             return [x for x in ids if x!=fid]
     return []
 
@@ -854,7 +885,7 @@ def proven_unit_groups(members,new_ids,ledger=None):
             if len(ids)<2:continue
             if any(x not in order or x in new_ids for x in ids):
                 skip('PROVEN_MEMBERS_NOT_ALL_CANONICAL_IN_UNIT',ids);continue
-            if any((functions.get(x) or {}).get('source_sha256')!=proved.get(x) for x in ids):
+            if not all(covers(functions.get(x) or {},proved.get(x)) for x in ids):
                 skip('PROVEN_SOURCE_CHANGED',ids);continue
             at=order.index(ids[0])
             if order[at:at+len(ids)]!=ids:
@@ -987,7 +1018,7 @@ def gap_partitioned_objects(members,names,parts,with_members=False):
         return partitioned_objects(members,names,parts,False,with_members)
 
 
-def promote_unit_members(fid,source,member_sources,members,report,comparison,compiled,state):
+def promote_unit_members(fid,source,member_sources,members,report,comparison,compiled,state,*,replace_canonical=False,regression=None,canonical_refs=None):
     """Promote every new member of one EQUAL unit, or none of them.
 
     All preconditions are checked before the first canonical write, and the
@@ -1008,7 +1039,7 @@ def promote_unit_members(fid,source,member_sources,members,report,comparison,com
         digest=sha256(text.encode('ascii'))
         require(report['member_sources'].get(member_id)==digest,'unit receipt does not name member source: '+member_id)
         canonical=ledger.get(member_id)
-        require(not canonical or canonical['source_sha256']==digest,
+        require(not canonical or canonical['source_sha256']==digest or replace_canonical,
                 'already promoted with another source; preserve canonical source: '+member_id)
         f=by_id[member_id]
         for other,item in list(ledger.items())+list(recovery().get('behavioral_functions',{}).items()):
@@ -1018,9 +1049,16 @@ def promote_unit_members(fid,source,member_sources,members,report,comparison,com
         member_report=comparison if member_id==fid else member_comparison(report,member_id,digest)
         member_report=dict(member_report,complete_unit_receipt=comparison['complete_unit_receipt'],
                            complete_unit_receipt_sha256=comparison['complete_unit_receipt_sha256'])
-        plan.append((member_id,text,member_report,state if member_id==fid else 'FUNCTION_CODE_MATCH'))
-    regression=check_function.regression_receipt()
-    return [promote(member_id,text,member_report,compiled,by_id[member_id],state=member_state,regression=regression)
+        member_state=state if member_id==fid else 'FUNCTION_CODE_MATCH'
+        if member_report.get('proof_level')=='FUNCTION_WITH_DATA_MATCH':
+            # A member that owned its literal tail before keeps it (``proven_tail``).
+            check_function.owned_code_data_boundary(f,evidence(),member_report)
+            member_state='FUNCTION_WITH_DATA_MATCH'
+        plan.append((member_id,text,member_report,member_state))
+    if regression is None:regression=check_function.regression_receipt()
+    refs=canonical_refs or {}
+    return [promote(member_id,text,member_report,compiled,by_id[member_id],state=member_state,replace_canonical=replace_canonical,
+                    regression=regression,canonical_ref=refs.get(member_id))
             for member_id,text,member_report,member_state in plan]
 
 
@@ -1240,7 +1278,8 @@ def trial_cache_key(trial,inspect_cache=True):
 
 @scoped
 def check(fid,path,profiles,promote_equal=True,owned_code_data=False,separate_objects=True,allow_gaps=False,join_direct_callees=False,isolated=False,output_dir=None,member_sources=None,natural_interval=None,prepare_only=False,
-          object_groups=None,per_member_profiles=False,member_profiles=None,replace_canonical=False,with_m_lib=False):
+          object_groups=None,per_member_profiles=False,member_profiles=None,replace_canonical=False,with_m_lib=False,
+          regression=None,canonical_refs=None):
     """Complete-unit check (exact members plus recorded behavioral dependencies). ``member_sources`` ({id: path}) adds new
     members authored with the entry; acceptance is then the complete unit.
 
@@ -1359,16 +1398,16 @@ def check(fid,path,profiles,promote_equal=True,owned_code_data=False,separate_ob
             else:
                 state='FUNCTION_CODE_MATCH'
             if member_sources:
-                report['promotions']=promote_unit_members(fid,source,member_sources,members,report,comparison,compiled,state)
+                report['promotions']=promote_unit_members(fid,source,member_sources,members,report,comparison,compiled,state,
+                    replace_canonical=replace_canonical,regression=regression,canonical_refs=canonical_refs)
             elif not canonical or canonical['source_sha256']==report['source_sha256']:
                 promote(fid,source,comparison,compiled,target,state=state)
             elif replace_canonical:
                 # A structured rewrite of a proved source needs the same exact
-                # unit verdict, and every receipt that pinned the old source is
-                # re-proved in the same transaction (or nothing changes).
+                # unit verdict and the same compiled result, or nothing changes.
                 import canonical_replacement
-                report['dependent_reproofs']=[dict(id=r['id'],verdict=r['verdict']) for r in canonical_replacement.replace(
-                    fid,lambda gate:promote(fid,source,comparison,compiled,target,state=state,replace_canonical=True,regression=gate))]
+                report['promotion']=canonical_replacement.replace(fid,lambda gate:promote(fid,source,comparison,compiled,target,state=state,
+                    replace_canonical=True,regression=gate,canonical_ref=(canonical_refs or {}).get(fid)),regression=regression)
         if isolated and output_root is not None:
             base=output_root/fid/(compiled['identity']['profile']+'-'+compiled['cache_key'][:12]);base.mkdir(parents=True,exist_ok=True)
             (base/'unit.c').write_text(combined,encoding='ascii',newline='\n')

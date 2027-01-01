@@ -79,12 +79,12 @@ _F_h11_0558:
 .3	reg	
 	public	.begin
 	dseg
-	public	_G_h01_1300
-	public	_G_h01_94AE
 	public	_G_h01_94BE
+	public	_G_h01_94AE
+	public	_G_h01_1300
+	public	_G_h01_8A44
+	public	_G_h01_8A48
+	public	_G_h01_8A42
 	public	_G_h01_8A4A
 	public	_G_h01_8A3E
-	public	_G_h01_8A48
-	public	_G_h01_8A44
-	public	_G_h01_8A42
 	end

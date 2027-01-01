@@ -18,9 +18,7 @@ C_KEYWORDS = frozenset(('auto break case char const continue default do double e
     '_Generic _Imaginary _Noreturn _Static_assert _Thread_local alignas alignof bool constexpr '
     'false nullptr static_assert thread_local true typeof typeof_unqual _BitInt').split())
 # Pre-existing tokens (including comments), measured before enabling renames.
-EXCLUDED = frozenset(('resident_F_75D8', 'resident_F_8690', 'resident_F_86C0',
-    'resident_F_86E0', 'resident_F_86EE', 'resident_F_897C',
-    'resident_F_89D0'))
+EXCLUDED = frozenset(('resident_F_8690', 'resident_F_86C0', 'resident_F_86E0', 'resident_F_86EE'))
 # Comments precede literals so apostrophes/quotes in prose do not hide tokens.
 TOKENS = re.compile(r"""/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?<![A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*""", re.S)
 WORDS = re.compile(r'(?<![A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*(?![A-Za-z0-9_])')
@@ -129,6 +127,16 @@ def source_path(root, ref, *, scratch=False, external=False):
     return candidate_path(root, Path(root) / path) if scratch else canonical_path(root, path)
 
 
+def source_files(root, ref):
+    """The files a module reference reads: the module and the headers it includes, each once."""
+    found = [source_path(root, ref)]
+    for path in (p for p in found if p.is_file()):
+        for header in _INCLUDE.findall(path.read_bytes().decode('latin-1')):
+            target = Path(root) / 'src' / header
+            if target not in found:found.append(target)
+    return found
+
+
 # Modules are readability groups, not object/TU claims. Masking comments and
 # literals keeps braces in prose/strings harmless. Support ANSI and K&R headers.
 _C_NONCODE = re.compile(r"""/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""", re.S)
@@ -139,6 +147,13 @@ _C_DEFINITION = re.compile(
 
 
 def module_parts(text):
+    """The shared prefix of a module and its functions (``_module_parts``); one parse for each text."""
+    shared, parts = _module_parts(text)
+    return shared, dict(parts)
+
+
+@lru_cache(maxsize=64)
+def _module_parts(text):
     """Return (shared prefix, {name: commented definition}); refuse ambiguity.
 
     No preprocessor conditionals or inter-function declarations: everything
@@ -147,7 +162,8 @@ def module_parts(text):
     """
     if re.search(r'^\s*#\s*(?:if|ifdef|ifndef|elif|else|endif)\b', text, re.M):
         raise ValueError('module source conditionals are unsupported')
-    masked = _C_NONCODE.sub(lambda m: re.sub(r'[^\r\n]', ' ', m[0]), text)
+    blank = lambda m: re.sub(r'[^\r\n]', ' ', m[0])
+    masked = re.sub(r'^[ \t]*#(?:[^\\\n]|\\\r?\n|\\.)*', blank, _C_NONCODE.sub(blank, text), flags=re.M)
     headers = {m.end()-1: m for m in _C_DEFINITION.finditer(masked)}
     spans = []; depth = 0; header = None
     for i, char in enumerate(masked):
@@ -191,7 +207,75 @@ def module_parts(text):
         cursor = end
     if _C_NONCODE.sub('', text[cursor:]).strip():
         raise ValueError('unexpected text after module functions')
-    return text[:spans[0][1]], parts
+    return text[:spans[0][1]], tuple(parts.items())
+
+
+_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]+"([A-Za-z0-9_/]+\.h)"[ \t]*\r?\n', re.M)
+_DECLARATION = re.compile(r"""[ \t]*\#[ \t]*define[ \t]+(?P<macro>\w+)(?:[^\\\n]|\\\r?\n|\\.)*\n?
+    |[ \t]*(?:struct|union)\s+(?P<tag>\w+)\s*\{(?:[^{}]|\{[^{}]*\})*\}\s*;[ \t]*\r?\n?
+    |[ \t]*extern\s+(?P<extern>[^;{}]+);[ \t]*\r?\n?
+    |[ \t]*(?:struct\s+\w+|(?:unsigned\s+)?(?:char|short|int|long))\s+\**(?P<function>\w+)\s*\(\s*\)\s*;[ \t]*\r?\n?""", re.X)
+# The last form is for a function of the module itself that does not return an int. The harness would
+# define an extern one a second time.
+
+
+def declarators(declaration):
+    """[(name, extern declaration of that name alone)] of the text between extern and its semicolon."""
+    match = re.match(r'((?:(?:unsigned|signed|register)\s+)?(?:struct\s+\w+|\w+))\s*(.*)\Z', declaration.strip(), re.S)
+    if match is None:
+        raise ValueError('unsupported extern declaration: ' + declaration.strip()[:80])
+    result = []
+    for part in match[2].split(','):
+        name = re.fullmatch(r'\s*(\**)\s*(\w+)\s*((?:\[[^\]]*\]|\(\s*\))*)\s*', part)
+        if name is None:
+            raise ValueError('unsupported extern declaration: ' + declaration.strip()[:80])
+        result.append((name[2], 'extern %s %s%s%s;\n' % (' '.join(match[1].split()), name[1], name[2], name[3])))
+    return result
+
+
+def shared_declarations(root, shared, text, own=None):
+    """The shared part of a module that includes headers, as one of its functions needs it.
+
+    A header of src/ stands in place of its #include line. Only the declarations ``text`` uses stay,
+    with those they use themselves, in their order. So a function's compile unit does not change
+    when a header gains a declaration for another one, and the linker sees no unused call.
+    ``own`` is the function itself: its declaration is for the others.
+    """
+    def expand(source, seen):
+        def replace(match):
+            if match[1] in seen:
+                return ''
+            seen.add(match[1])
+            return expand((Path(root) / 'src' / match[1]).read_bytes().decode('latin-1'), seen)
+        return _INCLUDE.sub(replace, source)
+    return _used_declarations(expand(shared, set()), text, own)
+
+
+@lru_cache(maxsize=4096)
+def _used_declarations(shared, text, own=None):
+    source = re.sub(r'/\*.*?\*/', '', shared, flags=re.S)
+    # The provers read array bounds as numbers, so a named one is written out.
+    sizes = dict(re.findall(r'^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+([1-9]\d*)[ \t\r]*$', source, re.M))
+    source = re.sub(r'\[(\w+)\]', lambda m: '[' + sizes.get(m[1], m[1]) + ']', source)
+    items = []; cursor = 0
+    for match in _DECLARATION.finditer(source):
+        if source[cursor:match.start()].strip():
+            raise ValueError('unsupported shared declaration: ' + source[cursor:match.start()].strip()[:80])
+        cursor = match.end()
+        if match['extern'] is None:
+            items.append((match['macro'] or match['tag'] or match['function'], match[0].strip() + '\n'))
+        else:
+            items.extend(declarators(match['extern']))
+    if source[cursor:].strip():
+        raise ValueError('unsupported shared declaration: ' + source[cursor:].strip()[:80])
+    words = lambda value: set(WORDS.findall(_C_NONCODE.sub(' ', value)))
+    needed = words(text) - {own}; kept = set(); grown = True
+    while grown:
+        grown = False
+        for index, (introduced, item) in enumerate(items):
+            if index not in kept and introduced in needed:
+                kept.add(index); needed |= words(item) - {own}; grown = True
+    return ''.join(item for index, (_, item) in enumerate(items) if index in kept) + '\n'
 
 
 _SOURCE_NAMES = object()
@@ -205,6 +289,8 @@ def _source_unit(root, ref, *, scratch=False, external=False):
     shared, parts = module_parts(raw.decode('latin-1'))
     if name not in parts:
         raise ValueError('unknown module function: ' + name)
+    if _INCLUDE.search(shared):
+        shared = shared_declarations(root, shared, parts[name], name)
     return (shared + parts[name]).encode('latin-1'), name
 
 

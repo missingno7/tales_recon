@@ -1,1 +1,1 @@
-int plane_contact_suppression_kind = 0;
+int plane_last_contact_type = 0;

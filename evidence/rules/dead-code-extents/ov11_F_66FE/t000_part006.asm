@@ -41,16 +41,16 @@ _F_h11_1372:
 	public	_F_h00_34E0
 	public	.begin
 	dseg
-	public	_G_h01_8A3E
-	public	_G_h01_94AE
-	public	_G_h01_94DA
-	public	_G_h01_94C0
-	public	_G_h01_94BE
-	public	_G_h01_94B0
 	public	_G_h01_94CE
 	public	_G_h01_94CA
+	public	_G_h01_94DA
 	public	_G_h01_94C8
 	public	_G_h01_94C6
 	public	_G_h01_94C4
 	public	_G_h01_94C2
+	public	_G_h01_94C0
+	public	_G_h01_94BE
+	public	_G_h01_94B0
+	public	_G_h01_94AE
+	public	_G_h01_8A3E
 	end

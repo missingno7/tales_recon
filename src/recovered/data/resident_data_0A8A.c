@@ -1,1 +1,1 @@
-char G_h01_0A8A = 0;
+char plane_beam_passes = 0;

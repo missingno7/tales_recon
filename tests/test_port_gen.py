@@ -98,16 +98,10 @@ def test_narrow_views_of_scalars_go_through_be_view_and_offset_views_stay():
 
 
 def test_reviewed_byte_of_a_word_is_swapped_into_the_host_low_byte():
-    text = 'struct Cell {\n    char pad;\n    unsigned char bits;\n};\nstruct Other { char pad; char bits; };\n'
+    text = 'struct Cell {\n    char unused;\n    unsigned char ways;\n};\nstruct Other { char unused; char ways; };\n'
     out = port_gen.swap_word_bytes(text)
-    assert out.index('unsigned char bits;') < out.index('char pad;')
-    assert 'struct Other { char pad; char bits; };' in out
-
-
-def test_reviewed_byte_behind_padding_moves_to_the_host_low_byte():
-    text = 'struct Record {\n    int16_t y2;\n    char pad1[9];\n    char state;\n    char pad2[2];\n};\n'
-    out = port_gen.move_word_tail(text, 'Record', 'pad1', 'state', 'why')
-    assert 'char pad1[8];\n    char state; char state_high; /* big-endian word: why */\n    char pad2[2];' in out
+    assert out.index('unsigned char ways;') < out.index('char unused;')
+    assert 'struct Other { char unused; char ways; };' in out
 
 
 def test_reviewed_index_of_a_words_low_byte_moves_to_the_host_position():
@@ -184,3 +178,12 @@ def test_staged_view_is_scoped_to_its_source_and_requires_one_code_use():
         fix(prefix + other, rules)
     with pytest.raises(ValueError, match='review word view'):
         fix(prefix + 'obj->bytes[7] + obj->bytes[7];', rules)
+
+
+def test_statement_macros_are_written_out_where_they_are_used():
+    text = ('#define WAIT() while (G_h01_2A16 != 0)\n#define ASK(key, n) \\\n    key = F_h00_4376(); \\\n    F_h00_8788(n)\n'
+            '#define HALF(x) ((x) >> 1)\nint f() {\n    WAIT();\n    ASK(a, HALF(g(2, 3)));\n    ASK(b, 4);\n}\n')
+    out = port_gen.statement_macros(text)
+    assert 'WAIT' not in out and 'ASK' not in out and '#define HALF(x)' in out
+    assert out.count('F_h00_4376()') == 2 and 'F_h00_8788(HALF(g(2, 3)))' in out and 'b = F_h00_4376();' in out
+    assert port_gen.spin_waits(out)[1] == 1

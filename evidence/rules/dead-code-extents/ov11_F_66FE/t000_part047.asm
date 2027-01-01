@@ -39,10 +39,10 @@ _F_h11_4AA4:
 .3	reg	
 	public	.begin
 	dseg
-	public	_G_h01_94E8
 	public	_G_h01_94E4
 	public	_G_h01_94E0
 	public	_G_h01_94DE
+	public	_G_h01_94E8
 	public	_G_h01_94DA
 	public	_G_h01_94C0
 	public	_G_h01_94BE

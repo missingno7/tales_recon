@@ -8,7 +8,8 @@ function comparator to normalize relocations and A4 references.
 """
 import copy
 
-from analysis_support import K,decoder,instruction,game
+from analysis_support import K,decoder,instruction
+from game_image import game
 from common import FormatError,sha256
 from function_compare import compare_function,decode_all
 

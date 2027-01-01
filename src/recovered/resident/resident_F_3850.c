@@ -3,11 +3,11 @@
    second argument. Declarations follow the canonical ov04 view for the same
    global and callee. */
 extern long chip_memory_pool_base;
-extern int F_h00_897C();
+extern int free_memory();
 
 recovered(arg)
 long arg;
 {
     if (chip_memory_pool_base)
-        F_h00_897C(chip_memory_pool_base, arg);
+        free_memory(chip_memory_pool_base, arg);
 }

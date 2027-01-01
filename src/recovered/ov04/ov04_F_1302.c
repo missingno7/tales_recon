@@ -4,7 +4,7 @@ extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern long palette_fade_target;
 extern long arc_file;
-extern char G_h01_1426;
+extern char title_palette;
 extern long audio_channel_0_stream;
 extern char input_fire_action_capture_enabled;
 
@@ -23,8 +23,8 @@ extern int free_scene_sample_set();
 extern int play_sound();
 extern int BltBitMap();
 extern int SetRast();
-extern int expand_center_bitmap_to_screen();
-extern int run_opening_animation_sequence();
+extern int open_title_from_centre();
+extern int play_opening_scene();
 
 recovered()
 {
@@ -59,14 +59,14 @@ recovered()
 
     play_sound(1);
     switch_display_buffer();
-    palette_fade_target = (long)&G_h01_1426;
-    fade_palette_to_target(&G_h01_1426);
+    palette_fade_target = (long)&title_palette;
+    fade_palette_to_target(&title_palette);
     SetRast(screen_rast_port, 0L);
     switch_display_buffer();
     SetRast(screen_rast_port, 0L);
-    copy_palette_to_color_map(&G_h01_1426);
+    copy_palette_to_color_map(&title_palette);
     copy_palette_to_copper_lists();
-    expand_center_bitmap_to_screen();
+    open_title_from_centre();
     poll_controller_and_keyboard_input();
     if (input_fire_action_pending) {
         play_sound(0);
@@ -96,7 +96,7 @@ recovered()
         return;
     }
 
-    run_opening_animation_sequence();
+    play_opening_scene();
     input_fire_action_capture_enabled = 0;
     if (input_fire_action_pending)
         play_sound(0x24);

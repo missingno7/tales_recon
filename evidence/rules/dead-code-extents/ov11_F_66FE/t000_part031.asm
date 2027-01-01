@@ -178,13 +178,13 @@ _F_h11_3D9A:
 	public	.begin
 	dseg
 	public	_G_h01_A15A
-	public	_G_h01_A158
 	public	_G_h01_A154
-	public	_G_h01_A152
 	public	_G_h01_A150
+	public	_G_h01_A158
+	public	_G_h01_A152
+	public	_G_h01_A15E
 	public	_G_h01_94C0
+	public	_G_h01_8A3C
 	public	_G_h01_8A42
 	public	_G_h01_8A3E
-	public	_G_h01_8A3C
-	public	_G_h01_A15E
 	end

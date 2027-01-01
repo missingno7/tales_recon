@@ -2,11 +2,11 @@
 extern long screen_rast_port;
 extern long active_screen_bitmap;
 extern char *screen_foreground_pen;
-extern unsigned int G_h01_A7A4;
-extern unsigned int G_h01_A7A6;
-extern char G_h01_A7A9;
-extern long G_h01_A7AC;
-extern char G_h01_A7CD;
+extern unsigned int box_background_bytes_per_row;
+extern unsigned int box_background_rows;
+extern char box_background_depth;
+extern long box_background_planes;
+extern char pause_box_is_open;
 extern int AllocPlane();
 extern int free_bitmap_planes();
 extern int switch_display_buffer();
@@ -25,14 +25,14 @@ recovered()
     long l1;
 
     l1 = 0L;
-    G_h01_A7CD = 1;
-    G_h01_A7A4 = 14;
-    G_h01_A7A6 = 24;
-    G_h01_A7A9 = 5;
-    G_h01_A7AC = 0L;
-    AllocPlane(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
+    pause_box_is_open = 1;
+    box_background_bytes_per_row = 14;
+    box_background_rows = 24;
+    box_background_depth = 5;
+    box_background_planes = 0L;
+    AllocPlane(&box_background_planes, box_background_bytes_per_row, box_background_rows);
     switch_display_buffer();
-    BltBitMap(active_screen_bitmap, 104L, 80L, &G_h01_A7A4, 0L, 0L, 104L, 24L, 192L, 255L, 0L);
+    BltBitMap(active_screen_bitmap, 104L, 80L, &box_background_bytes_per_row, 0L, 0L, 104L, 24L, 192L, 255L, 0L);
     draw_text(104, 80, "             ", 15, 1);
     draw_text(104, 88, " GAME PAUSED ", 15, 1);
     draw_text(104, 96, "             ", 15, 1);
@@ -59,12 +59,12 @@ recovered()
         }
         c = poll_controller_and_keyboard_input();
     }
-    BltBitMap(&G_h01_A7A4, 0L, 0L, active_screen_bitmap, 104L, 80L, 104L, 24L, 192L, 255L, 0L);
+    BltBitMap(&box_background_bytes_per_row, 0L, 0L, active_screen_bitmap, 104L, 80L, 104L, 24L, 192L, 255L, 0L);
     switch_display_buffer();
-    BltBitMap(&G_h01_A7A4, 0L, 0L, active_screen_bitmap, 104L, 80L, 104L, 24L, 192L, 255L, 0L);
+    BltBitMap(&box_background_bytes_per_row, 0L, 0L, active_screen_bitmap, 104L, 80L, 104L, 24L, 192L, 255L, 0L);
     switch_display_buffer();
-    free_bitmap_planes(&G_h01_A7AC, G_h01_A7A4, G_h01_A7A6);
-    G_h01_A7CD = 0;
+    free_bitmap_planes(&box_background_planes, box_background_bytes_per_row, box_background_rows);
+    pause_box_is_open = 0;
     Delay(5L);
     clear_input_direction_and_fire_state();
 }

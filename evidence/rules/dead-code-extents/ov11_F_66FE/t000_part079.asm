@@ -66,8 +66,8 @@ _F_h11_6C3A:
 	public	_F_h00_8B88
 	public	.begin
 	dseg
-	public	_G_h01_8A3E
-	public	_G_h01_46CA
-	public	_G_h01_5370
 	public	_G_h01_A554
+	public	_G_h01_8A3E
+	public	_G_h01_5370
+	public	_G_h01_46CA
 	end

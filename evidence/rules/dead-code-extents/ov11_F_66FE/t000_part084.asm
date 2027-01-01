@@ -47,7 +47,7 @@ _F_h11_706C:
 	public	.begin
 	dseg
 	public	_G_h01_9F76
-	public	_G_h01_8A3E
-	public	_G_h01_8A3C
 	public	_G_h01_A6A8
+	public	_G_h01_8A3C
+	public	_G_h01_8A3E
 	end

@@ -17,7 +17,7 @@ extern long arc_file;
 extern char bombastium_location_index;
 extern char location_records;
 extern struct Loot G_h01_4732[35];
-extern char location_treasure_slots;
+extern char treasures;
 
 extern int request_disk();
 extern long Open();
@@ -48,7 +48,7 @@ recovered()
     request_disk(1);
     arc_file = Open("DT1:loot.arc", 0x3edL);
     arc_read_index(arc_file);
-    slot = (struct Slot *)&location_treasure_slots;
+    slot = (struct Slot *)&treasures;
     slot->value = 0;
     for (i = 1; i < 35; ++i) {
         loot = (struct Loot *)((char *)&location_records + (long)i * 40);
@@ -77,7 +77,7 @@ again:
                 goto again;
             }
         }
-        slot = (struct Slot *)((char *)&location_treasure_slots + (long)i * 6);
+        slot = (struct Slot *)((char *)&treasures + (long)i * 6);
         if (value == 9)
             bombastium_location_index = ((char *)&i)[1];
         --value;

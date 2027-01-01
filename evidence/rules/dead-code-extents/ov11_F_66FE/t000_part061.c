@@ -1,17 +1,48 @@
-struct MotionRecord {
-    char pad[18];
-    char motion;
-    char remainder[33];
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct Tile {
+    int column, row;
+    int purpose_unknown, frame;
+    int is_platform, snake;
+    int purpose_unknown_too;
+    int neighbour, other_neighbour;
+    struct Animation animation;
+    int draws, redrawn_by;
+    int x, y;
+    int state;
+    int unused;
+};
+extern struct Tile G_h01_8BEC[40];
 
-extern struct MotionRecord G_h01_8BEC[1];
-extern int F_h11_4610();
-
-F_h11_5C1A(n)
-int n;
+F_h11_5C1A(number)
+int number;
 {
-    struct MotionRecord *record;
+    struct Tile *tile;
 
-    record = &G_h01_8BEC[n];
-    F_h11_4610(&record->motion);
+    tile = &G_h01_8BEC[number];
+    F_h11_4610(&tile->animation);
 }

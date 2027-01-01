@@ -1,68 +1,74 @@
-struct Display {
-    long value0;
-    int value4;
-    int value6;
-    char padding[8];
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
-
-struct Record {
-    int input0;
-    int input2;
-    char padding0[28];
-    int value20;
-    int value22;
-    int value24;
-    int value26;
+#define SNAKE_WAITS 20
+#define OF_SNAKE 8
+#define COLUMN_WIDTH 53
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
 };
-
-extern char G_h01_9EAC[1];
-extern int G_h01_9EB0;
-extern int G_h01_9EC0;
-extern int G_h01_9EC2;
-extern int G_h01_9ED0;
-extern int G_h01_9ED2;
-extern int G_h01_9EE0;
-extern int G_h01_9EE2;
-extern int G_h01_9EF0;
-extern int G_h01_9EF2;
-extern int G_h01_9F00;
-extern int G_h01_9F02;
-extern long G_h01_9F7E;
-extern struct Record G_h01_A464[6];
-extern int F_h11_41F6();
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct Snake {
+    int column, row;
+    int tile, other_tile;
+    int unused;
+    struct Animation animation;
+    int state;
+    int x, y;
+    int countdown;
+};
+extern struct Snake G_h01_A464[6];
+extern struct Sprite *G_h01_9F7E;
+extern struct Step G_h01_9EAC[6];
 
 F_h11_68B0()
 {
-    struct Record *record;
+    struct Snake *snake;
     int i;
 
     i = 0;
     do {
-        ((struct Display *)G_h01_9EAC)[i].value0 = G_h01_9F7E;
+        G_h01_9EAC[i].sprite = G_h01_9F7E;
         ++i;
     } while (i < 6);
-
-    G_h01_9EB0 = 0;
-    G_h01_9EC0 = 1;
-    G_h01_9EC2 = 1;
-    G_h01_9ED0 = 2;
-    G_h01_9ED2 = 1;
-    G_h01_9EE0 = 3;
-    G_h01_9EE2 = 4;
-    G_h01_9EF0 = 2;
-    G_h01_9EF2 = 1;
-    G_h01_9F00 = 1;
-    G_h01_9F02 = 1;
-
+    G_h01_9EAC[0].frame = 0;
+    G_h01_9EAC[1].frame = 1;
+    G_h01_9EAC[1].duration = 1;
+    G_h01_9EAC[2].frame = 2;
+    G_h01_9EAC[2].duration = 1;
+    G_h01_9EAC[3].frame = 3;
+    G_h01_9EAC[3].duration = 4;
+    G_h01_9EAC[4].frame = 2;
+    G_h01_9EAC[4].duration = 1;
+    G_h01_9EAC[5].frame = 1;
+    G_h01_9EAC[5].duration = 1;
     i = 1;
     do {
-        record = &G_h01_A464[i];
-        record->value22 = record->input0 * 53;
-        record->value24 = record->input2 * 32 + 33;
-        record->value20 = 20;
-        record->value26 = 20;
-        F_h11_41F6(8, (char *)record + 10, 20,
-                    record->value22, record->value24);
+        snake = &G_h01_A464[i];
+        snake->x = snake->column * COLUMN_WIDTH;
+        snake->y = snake->row * 32 + 33;
+        snake->state = SNAKE_WAITS;
+        snake->countdown = 20;
+        F_h11_41F6(OF_SNAKE, &snake->animation, SNAKE_WAITS, snake->x, snake->y);
         ++i;
     } while (i < 6);
 }

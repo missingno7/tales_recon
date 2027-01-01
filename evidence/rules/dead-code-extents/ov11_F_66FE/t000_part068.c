@@ -1,49 +1,69 @@
-/* ov11_F_5FB2: per-record scroll delta from float position math (m.lib FFP). */
-struct ClusterRecord {
-    char f0[8];
-    int value8;
-    int value10;
-    char f12[2];
-    int value14;
-    int value16;
-    char f18[12];
-    int state30;
-    int value32;
-    int *ref34;
-    char f38[2];
-    int state40;
-    int value42;
-    int value2c;
-    int value2e;
-    char tail[4];
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
-
-extern int G_h01_37EE;
-extern int G_h01_37F0;
-extern struct ClusterRecord G_h01_8BEC[1];
+#define PLAYER_MIDDLE_X ((8 >> G_h01_94B0) + G_h01_94BE)
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct Tile {
+    int column, row;
+    int purpose_unknown, frame;
+    int is_platform, snake;
+    int purpose_unknown_too;
+    int neighbour, other_neighbour;
+    struct Animation animation;
+    int draws, redrawn_by;
+    int x, y;
+    int state;
+    int unused;
+};
 extern int G_h01_94B0;
 extern int G_h01_94BE;
 extern int G_h01_94C0;
+extern int G_h01_37F0;
+extern int G_h01_37EE;
+extern struct Tile G_h01_8BEC[40];
 
-F_h11_5FB2(index)
-int index;
+/* The player stands on the slope: his height follows the tilt and his place on the platform. At the
+ * steepest step he slides 5 pixels down when he stands near the low end. */
+F_h11_5FB2(number)
+int number;
 {
-    struct ClusterRecord *record;
-    int delta;
-    int shift;
+    struct Tile *platform;
+    int shift_y;
+    int shift_x;
 
-    record = &G_h01_8BEC[index];
-    delta = (int)(((float)G_h01_94BE - (float)record->value2c)
-                  * (float)record->ref34[4] / 104.0);
-    shift = 0;
-    if (record->ref34[2] == 2) {
-        if ((8 >> G_h01_94B0) + G_h01_94BE - G_h01_37F0 - record->value2c > 45) {
-            delta += 5;
-            shift = -5;
+    platform = &G_h01_8BEC[number];
+    shift_y = (int)(((float)G_h01_94BE - (float)platform->x) * (float)platform->animation.shown->tilt / 104.0);
+    shift_x = 0;
+    if (platform->animation.shown->frame == 2) {
+        if (PLAYER_MIDDLE_X - G_h01_37F0 - platform->x > 45) {
+            shift_y += 5;
+            shift_x = -5;
         }
     }
-    G_h01_94C0 += delta - G_h01_37EE;
-    G_h01_94BE += shift - G_h01_37F0;
-    G_h01_37EE = delta;
-    G_h01_37F0 = shift;
+    G_h01_94C0 += shift_y - G_h01_37EE;
+    G_h01_94BE += shift_x - G_h01_37F0;
+    G_h01_37EE = shift_y;
+    G_h01_37F0 = shift_x;
 }

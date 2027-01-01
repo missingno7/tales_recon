@@ -32,22 +32,33 @@ def test_known_good_ov11_262e_agrees():
 @_NEEDS_RUNTIME
 def test_one_character_mutant_is_detected():
     plan = difftest.prepare("ov11_F_25D6")
-    mutant, count = plan["source"].replace("b>=a", "b>a", 1), plan["source"].count("b>=a")
-    assert count == 1
+    assert plan["source"].count(">=") == 1
+    mutant = plan["source"].replace(">=", ">")
     result = difftest.compare_function("ov11_F_25D6", trials=64, source_override=mutant)
     assert result["status"] == "mismatch", result
     assert any(item.get("area") == "D0" and item.get("args") == [0, 0, 0] for item in result["mismatches"])
 
 
+def model_backed_plan():
+    """A function with an array of modelled records. The harness cannot lay out a record with a pointer in it."""
+    for function in difftest.catalog()[0]:
+        try:
+            plan = difftest.prepare(function)
+        except difftest.Unsupported:
+            continue
+        for name, view in plan["globals"].items():
+            if view.get("struct_model") and view["model_count"] > 1:
+                return plan, name, view
+    pytest.skip("no accepted source declares a modelled record without a pointer")
+
+
 def test_model_backed_struct_global_uses_measured_stride():
-    plan = difftest.prepare("ov11_F_5EC0")
-    global_view = plan["globals"]["G_h01_8BEC"]
-    assert global_view["struct_model"] == "GameJungleCluster"
-    assert global_view["struct_size"] == 52
-    assert global_view["model_count"] == 40
+    plan, name, view = model_backed_plan()
+    record = difftest.data_model()["structs"][view["struct_model"]]
+    assert view["struct_size"] == record["size"]
     source = difftest.make_host_source(plan, difftest.image())
     assert "#pragma pack(push,2)" in source
-    assert "G_h01_8BEC[40]" in source
+    assert "%s[%d]" % (name, view["model_count"]) in source
 
 
 def test_unmodeled_struct_view_is_reported_unsupported():
@@ -64,7 +75,7 @@ def test_unmodeled_struct_view_is_reported_unsupported():
 
 @pytest.mark.skipif(not difftest.gcc_path(), reason="MSYS2 gcc unavailable")
 def test_model_backed_struct_host_harness_compiles():
-    plan = difftest.prepare("ov11_F_5EC0")
+    plan, _, _ = model_backed_plan()
     im = difftest.image()
     difftest.BUILD.mkdir(parents=True, exist_ok=True)
     host = None

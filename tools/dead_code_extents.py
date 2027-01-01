@@ -194,7 +194,8 @@ def selected_view(f,ledger,blob,model,root):
 
 def comparison_allowed(f,context=None):
  if f.get('extent_status')!=STATUS or _ACTIVE.get()!=f['id']:return False
- from analysis_support import game,ROOT
+ from game_image import game
+ from analysis_support import ROOT
  from recovery_state import evidence
  blob,model,_=game() if context is None else (context['blob'],context['model'],None)
  root=ROOT if context is None else context['root'];ledger=(current_analysis() or evidence()) if context is None else context['analysis']
@@ -220,13 +221,14 @@ def admission_boundary(view):
  return dict(kind='POST_EPILOGUE_OWNER_BACK_TRANSFER',last_reachable_epilogue=last-2,tail=[last+2,view['end']],terminal_transfer=dict(site=terminal['offset'],target=last-2))
 
 
-def verified_admissions(root,blob,model,analysis,ledger=None,*,report_stale=False):
+def verified_admissions(root,blob,model,analysis,ledger=None,*,report_stale=False,only=None):
  """Re-derive exact complete source objects; never rewrite CLOSED_CFG evidence.
 
  Admissions are active, reviewed producing inputs, not a cached PASS. Both the
  current natural-unit recipe and every retained producing artifact must match,
  followed by an all-member exact comparison. Identical replay is memoized
  only by its complete current content identity; changed inputs always miss.
+ ``only`` replays one entry, while a batch still has to refresh the others.
  """
  p=canonical_path(root,ADMISSIONS)
  if not p.exists():return []
@@ -239,6 +241,7 @@ def verified_admissions(root,blob,model,analysis,ledger=None,*,report_stale=Fals
  for row in doc['admissions']:
   require(set(row)=={'id','unit_entry','source','entry_source','receipt','compiler','member_sources'},'dead-code admission entry schema differs')
   fid=row['id'];entry=row['unit_entry'];require(fid not in seen,'duplicate dead-code admission');seen.add(fid)
+  if only is not None and fid!=only:continue
   try:
    if common_key is None:common_key=replay_identity(root,blob,model,analysis,ledger,None)
    key=_row_identity(common_key,row)

@@ -1,31 +1,25 @@
-/* Direct reconstruction candidate for ov11_F_4790. */
-struct Rect {
-    int kind;
-    int x;
-    int y;
-    int width;
-    int height;
-    int index;
-    char pad[2];
-};
-
-extern struct Rect G_h01_34EC[40];
 extern long G_h01_46CE;
 extern long G_h01_46D2;
 extern int F_h00_8A46();
+struct Rectangle {
+    int passes;
+    int x, y, width, height;
+    int place;
+    int unused;
+};
+extern struct Rectangle G_h01_34EC[40];
 
 F_h11_4790()
 {
-    struct Rect *rect;
+    struct Rectangle *rectangle;
 
-    for (rect = G_h01_34EC; rect - G_h01_34EC < 40; rect++)
-        if (rect->kind) {
-            rect->kind--;
-            if (rect->width > 0)
-                if (rect->height > 0)
-                    F_h00_8A46(G_h01_46CE, (long)rect->x,
-                        (long)rect->y, G_h01_46D2, (long)rect->x,
-                        (long)rect->y, (long)rect->width,
-                        (long)rect->height, (long)192, (long)255, 0L);
+    for (rectangle = G_h01_34EC; rectangle - G_h01_34EC < 40; rectangle++)
+        if (rectangle->passes) {
+            rectangle->passes--;
+            if (rectangle->width > 0)
+                if (rectangle->height > 0)
+                    F_h00_8A46(G_h01_46CE, (long)rectangle->x, (long)rectangle->y,
+                              G_h01_46D2, (long)rectangle->x, (long)rectangle->y,
+                              (long)rectangle->width, (long)rectangle->height, 192L, 255L, 0L);
         }
 }

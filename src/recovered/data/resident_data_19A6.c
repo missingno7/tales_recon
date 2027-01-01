@@ -1,4 +1,4 @@
-unsigned int G_h01_19A6[32] = {
+unsigned int magazine_lost_palette[32] = {
   0,
   4095,
   3549,

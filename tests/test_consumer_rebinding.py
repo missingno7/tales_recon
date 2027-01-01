@@ -58,12 +58,40 @@ def test_live_relocation_coordinates_match_json_only_when_values_match(change):
     if change=='target':live['relocation_proof'][0]['expected']=(1,6)
     if change=='site':live['relocation_proof'][0]['offset']=2
     if change=='kind':live['relocation_proof'][0]['kind']='HUNK_RELOCATION'
-    if change=='identity':live['relocation_proof'][0]['identity']['addend']=2
+    if change=='identity':live['relocation_proof'][0]['identity']['offset']=6
     if change is None:
         binding.require_identical(retained,live)
     else:
         with pytest.raises(FormatError,match='compiled result differs'):
             binding.require_identical(retained,live)
+
+
+@pytest.mark.parametrize('kind',['A4_D16_SYMBOL','HUNK_RELOCATION'])
+def test_a_cell_may_be_spelled_as_a_field_of_its_record_but_not_become_another_one(kind):
+    old=proof();old['relocation_proof'][0].update(kind=kind,identity=dict(hunk=1,offset=4,addend=0,symbol='_door_y'))
+    new=deepcopy(old);new['relocation_proof'][0]['identity'].update(addend=2,symbol='_door')
+    binding.require_identical(old,new)
+    new['relocation_proof'][0]['identity']['offset']=6
+    with pytest.raises(FormatError,match='compiled result differs'):binding.require_identical(old,new)
+
+
+@pytest.mark.parametrize('kind,hunk',[('PC_RELATIVE_CALL_SYMBOL',7),('HUNK_RELOCATION',0),('A4_D16_SYMBOL',0)])
+def test_a_reference_to_code_keeps_its_symbol(kind,hunk):
+    old=proof();old['relocation_proof'][0].update(kind=kind,identity=dict(hunk=hunk,offset=4,addend=0,symbol='_draw'))
+    new=deepcopy(old);new['relocation_proof'][0]['identity'].update(addend=2,symbol='_load')
+    with pytest.raises(FormatError,match='compiled result differs'):binding.require_identical(old,new)
+
+
+def test_receipts_of_an_earlier_source_hold_only_while_the_result_is_the_same():
+    old=proof();new=deepcopy(old);new.update(source='src/module.c#draw',source_sha256='d'*64)
+    prior=dict(source_sha256='b'*64,equal_sources={'a'*64:binding.result_digest(old)})
+    item=binding.with_equal_sources(dict(source_sha256='d'*64),prior,old,new)
+    assert all(binding.covers(item,digest*64) for digest in 'abd')
+    assert not binding.covers(item,'e'*64) and not binding.covers(item,None) and not binding.covers({},'a'*64)
+    binding.check_equal_sources(item,new)
+    changed=deepcopy(new);changed['comparison'].update(expected_sha256='f'*64,normalized_sha256='f'*64)
+    with pytest.raises(FormatError,match='another compiled result'):binding.check_equal_sources(item,changed)
+    with pytest.raises(FormatError,match='compiled result differs'):binding.with_equal_sources(item,prior,old,changed)
 
 
 def test_owned_literal_tail_is_part_of_identity():
@@ -157,7 +185,8 @@ def test_module_snapshot_does_not_write_source(tmp_path,monkeypatch):
 
 @pytest.mark.parametrize('different_data',[False,True])
 def test_data_proof_is_rederived_and_changed_data_rolls_back(tmp_path,monkeypatch,different_data):
-    import data_providers, census, game_image
+    from contextlib import nullcontext
+    import data_providers, census, evidence_snapshot, game_image
     old=proof();old_path=put(tmp_path,'recovery/proofs/f.json',old)
     prior={k:old[k] for k in ('source','source_sha256','state','evidence_extent')}
     prior.update(proof='recovery/proofs/f.json',proof_sha256=sha256(old_path.read_bytes()))
@@ -192,6 +221,7 @@ def test_data_proof_is_rederived_and_changed_data_rolls_back(tmp_path,monkeypatc
         return result
     monkeypatch.setattr(data_providers,'verify',verify)
     monkeypatch.setattr(game_image,'game',lambda:(b'',{},None))
+    monkeypatch.setattr(evidence_snapshot,'isolated_verification',lambda root:nullcontext())  # no assets here
     strict=[]
     def replay(root,promotion_evidence):
         assert promotion_evidence is True
@@ -209,3 +239,14 @@ def test_data_proof_is_rederived_and_changed_data_rolls_back(tmp_path,monkeypatc
         binding.publish(tmp_path,ledger_path,{old_path:json_bytes(new)},ledger,prior,new)
         assert strict==[True]
     assert len(calls)==1
+
+
+def test_a_quotation_is_read_only_from_an_equal_source(tmp_path):
+    earlier=b'value = 4;\n';digest=sha256(earlier)
+    item=dict(proof='recovery/proofs/f.json',source_sha256='b'*64,equal_sources={digest:'result'})
+    assert binding.quoted_text(tmp_path,item,b'state = FOUR;\n')==b'state = FOUR;\n'
+    row=dict(source_sha256=digest,text=earlier.decode());put(tmp_path,binding.QUOTED+'f.json',row)
+    assert binding.quoted_text(tmp_path,item,b'state = FOUR;\n')==earlier
+    with pytest.raises(FormatError,match='not an equal source'):binding.quoted_text(tmp_path,dict(item,equal_sources={'e'*64:'result'}),b'')
+    put(tmp_path,binding.QUOTED+'f.json',dict(row,text='value = 5;\n'))
+    with pytest.raises(FormatError,match='quoted source changed'):binding.quoted_text(tmp_path,item,b'')

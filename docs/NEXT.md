@@ -1,4 +1,4 @@
-# Current state and next work — 2026-12-31
+# Current state and next work — 2027-01-01
 
 **Done.** On 21 recorded routes the port has the original's state, pictures and sound commands, and
 on 20 of them its writes to the sound hardware are equal *given 232 chance events that were fitted to the
@@ -75,12 +75,14 @@ reads any.
 * **Byte returns.** Keep the four routines behavioral until an independent compiler or ABI lead
   changes the experiment. The stream library points the same way: a Manx release between 3.6a and
   5.0 that is not among the references. [Blockers](blockers.json) retain the failed trials.
-* **Readability.** The [name registry](../recovery/names.json) contains 386 functions including
-  OS and runtime entries and 1,295 globals. Every sprite record is named after its picture in the
-  game's archives. 399 globals used outside the data files still have addresses for names, about a
-  hundred of them in the start and exit code. Use `tools/rename.py` with a one-line local use per
-  name. Keep unproven fields mechanical. Many per-function files still define `recovered()`.
-  Consolidate only with positive object evidence, following [the map module](../src/map/map.c).
+* **Readability.** Ten overlays are readable modules with 168 of the 282 exact functions: the jungle,
+  caves, photographs, flight, contest, investments, rival, money bin, wealth and the map. They share
+  [game.h](../src/game.h), and none but the map has a cell with an address for a name. 114 functions still
+  stand alone as `recovered()`: 73 of the resident program, 24 of the start and end, 11 of the mountains,
+  5 of the office and one prefix of the jungle. The [name registry](../recovery/names.json) contains 388
+  functions including OS and runtime entries and 1,477 globals. 89 globals used outside the data files
+  still have addresses for names, most of them in the start and exit code. Use `tools/rename.py` with a
+  one-line local use per name.
 
 ## Verification and priorities
 
@@ -129,7 +131,47 @@ python tools/check_function.py TARGET build/workers/NAME/candidate.c --profile a
 # Every proof class publishes through one CLI (registry: tools/acceptance.py):
 python tools/promote.py CLASS MANIFEST --verify-only   # functions, asm, data, code_data, behavioral, dead_code, mixed
 python tools/promote.py CLASS MANIFEST                 # publish: tiered gate, then census and accounting refresh
+# Replace accepted sources by a readable module:
+python tools/publish_module.py src/SUBJECT/SUBJECT.c --check   # compare with the executable, write nothing
+python tools/publish_module.py src/SUBJECT/SUBJECT.c [MORE]    # one gate, one transaction, one strict replay
 ```
+
+### Readable modules
+
+`publish_module.py` takes whole modules. An overlay module is compiled and linked as one unit, so a
+check costs seconds, not minutes for each function. Functions beside a behavioral claim and functions of
+the resident program go by the recipe of their accepted receipts.
+
+* A module may include `src/game.h`. Each function is proved with only the declarations it uses, so a new
+  declaration changes no other function. Write `long f();` without `extern` for a function of the module
+  itself that does not return an `int`.
+* `equal_sources` in the ledger lists earlier sources of a function whose compiled result was identical.
+  Receipts and DATA proofs that pinned one of them still hold; the strict replay compares the results.
+* DATA providers quote accepted source letter by letter. The quoted text of a replaced source is kept in
+  `evidence/quoted-sources/` with its digest, and counts only while the ledger lists it as an equal source.
+* Replaced files move to `to_delete/replaced-by-modules/`.
+
+Some pins still stop a replacement, because a proof of another class names the source and nothing derives
+it again. The office, the mountains and the start and end wait for that:
+
+| Function | Named by |
+|---|---|
+| `ov13_F_02BE` | the witnesses in the layout hash of the sound catalogue (`audio_h1_catalogue.py`, `audio_h1_provider.py`) |
+| `ov08_F_1F4C` | `register_calibration` in the proofs and `accepted.json` of the reconstructed assembly |
+| `ov04_F_037E`, `ov04_F_1E36`, `resident_F_7B24` | `runtime-natural-members.json` and `runtime-glue-tail.json` |
+| `resident_F_4376`, `resident_F_3674`, `ov04_F_1E36` | three proofs of reconstructed assembly |
+
+Teach `consumer_rebinding.py` to derive these again. The three modules are written and were equal to the
+executable when they were compared; they lie outside Git in `build/native2/ready/`. The drafts of the
+resident program in `build/native2/resident/` have not been compared as a whole.
+
+`tools/difftest.py` cannot lay out a record that holds a pointer. Since the modules use whole records, two of its
+tests find no function to run and skip. Teach it pointers before it is used for new proofs.
+
+After a module, run `python tools/boundary_refresh.py`, relink with `python tools/game_build.py --build`,
+configure and build the port, and run `python tools/route_check.py`. `tools/port_gen.py` has a few reviewed
+rules for the host's byte order that name a struct or a statement of one function: a renamed field needs
+its rule renamed.
 
 Workers are Codex sessions (`build/workers/NAME`) or Agent subagents. Each
 gets one target and a task card, as AGENTS.md describes. The supervisor owns

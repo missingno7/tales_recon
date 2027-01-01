@@ -64,7 +64,7 @@ _F_h11_717A:
 	movem.l	.8,-(sp)
 	move.w	8(a5),d0
 	muls.w	#10,d0
-	lea	_G_h01_A6B0,a0
+	lea	_G_h01_A6A8+8,a0
 	move.w	#2,(a0,d0.l)
 .9
 	movem.l	(sp)+,.8
@@ -76,11 +76,10 @@ _F_h11_717A:
 	public	_F_h11_25D6
 	public	.begin
 	dseg
-	public	_G_h01_A6B0
 	public	_G_h01_A6A8
+	public	_G_h01_94BA
 	public	_G_h01_94C0
 	public	_G_h01_94BE
-	public	_G_h01_94BA
 	public	_G_h01_94B0
 	public	_G_h01_12FE
 	end

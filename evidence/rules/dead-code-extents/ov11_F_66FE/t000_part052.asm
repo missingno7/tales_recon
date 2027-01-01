@@ -226,13 +226,13 @@ _F_h11_51C0:
 	move.w	d0,-10(a5)
 	move.w	-10(a5),d0
 	muls.w	#14,d0
-	lea	_G_h01_8A6A,a0
+	lea	_G_h01_8A66+4,a0
 	tst.w	(a0,d0.l)
 	bne	.30
 	move.w	-10(a5),d0
 	sub.w	#1,d0
 	muls.w	#14,d0
-	lea	_G_h01_8A6A,a0
+	lea	_G_h01_8A66+4,a0
 	tst.w	(a0,d0.l)
 	beq	.29
 .30
@@ -264,28 +264,28 @@ _F_h11_51C0:
 	rts
 .2	equ	-10
 .3	reg	
+	public	_F_h11_41F6
+	public	_F_h11_54F8
+	public	_F_h11_4474
+	public	_F_h11_25F8
+	public	_F_h11_4B0C
+	public	_F_h11_2562
+	public	_F_h11_45EC
 	public	_F_h00_57D2
 	public	_F_h00_463E
-	public	_F_h11_41F6
-	public	_F_h11_2562
-	public	_F_h11_4474
-	public	_F_h11_45EC
-	public	_F_h11_4B0C
-	public	_F_h11_25F8
-	public	_F_h11_54F8
 	public	.begin
 	dseg
-	public	_G_h01_94C0
-	public	_G_h01_94BE
-	public	_G_h01_94BA
-	public	_G_h01_94B6
-	public	_G_h01_94B0
-	public	_G_h01_94AE
-	public	_G_h01_8A3C
-	public	_G_h01_8A6A
 	public	_G_h01_3722
 	public	_G_h01_3720
 	public	_G_h01_371E
 	public	_G_h01_371C
 	public	_G_h01_3724
+	public	_G_h01_8A66
+	public	_G_h01_94B6
+	public	_G_h01_94BA
+	public	_G_h01_94C0
+	public	_G_h01_94BE
+	public	_G_h01_94B0
+	public	_G_h01_94AE
+	public	_G_h01_8A3C
 	end

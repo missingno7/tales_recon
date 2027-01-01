@@ -1,4 +1,4 @@
-short G_h01_050A[26] = {
+short cave_leave_front_path[26] = {
   66,
   42,
   46,

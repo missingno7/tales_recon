@@ -43,6 +43,7 @@ def view_extent(view, structs):
 
 def source_views(text):
     """Keep all alternatives; float support is local, with no parser monkeypatch."""
+    text = re.sub(r'(?m)^[ \t]*#[ \t]*define\b(?:[^\\\n]|\\\r?\n|\\.)*','',text)  # macros declare nothing
     declarations, structs, bad = dv.parse_source(clean(text))
     for statement in bad:
         match = re.fullmatch(r'float\s+(.+)', statement)
@@ -74,11 +75,40 @@ def private_layout(view, structs):
     return result
 
 
+def quoted_sources(root, ledger, curation, files):
+    """{path: text} of the replaced files the curated notes quote; see ``consumer_rebinding.quoted_text``."""
+    from consumer_rebinding import quoted_text
+    def named(value):
+        if isinstance(value,dict):
+            if isinstance(value.get('source'),str):yield value['source']
+            for child in value.values():yield from named(child)
+        elif isinstance(value,list):
+            for child in value:yield from named(child)
+    quotes = {}
+    for source in sorted(set(named(curation or {})) - set(files)):
+        item = ledger.get('functions',{}).get(Path(source).stem)
+        text = quoted_text(root,item,None) if item else None
+        if text is not None:quotes[source] = text.decode('ascii')
+    return quotes
+
+
+def source_text(facts, source):
+    return facts['sources'].get(source,facts.get('quotes',{}).get(source))
+
+
 def collect(root, curation=None):
     """Read active sources and existing evidence. Never read oracle payload files."""
     root = Path(root)
     files = {p.relative_to(root).as_posix(): read_source_text(root, p, names_root=None, encoding='ascii', errors='strict')
              for p in active_files(root / 'src') if p.suffix.lower() in ('.c','.s','.asm','.a68')}
+    ledger = json.loads((root / 'recovery/ledger.json').read_text())
+    # A module that includes a header is read function by function, each with the declarations it uses.
+    for name in [n for n,text in files.items() if n.endswith('.c') and '#include "' in text]:
+        del files[name]
+        files.update({item['source']:read_source_text(root, item['source'], names_root=None, encoding='ascii', errors='strict')
+                      for kind in ('functions','dead_code_functions') for item in ledger.get(kind,{}).values()
+                      if item['source'].startswith(name+'#')})
+    quotes = quoted_sources(root,ledger,curation,files)
     hunks = json.loads((root / 'evidence/executable/hunks.json').read_text())['hunks']
     regions = []
     for h in hunks:
@@ -138,13 +168,13 @@ def collect(root, curation=None):
                 is_active_repo_path(root/path,root),'inactive/external binding evidence path')
         external_evidence[relative]=read_source_text(root, root / path, names_root=None, encoding='utf-8', errors='strict')
     return dict(external_evidence=external_evidence,a4_bias=document['inputs']['a4_bias_evidence']['relocation']['addend_raw'],
-                regions=regions,sources=files,widths=widths,providers=providers,model=model,names=json.loads((root / 'recovery/names.json').read_text()).get('globals',{}))
+                regions=regions,sources=files,quotes=quotes,widths=widths,providers=providers,model=model,names=json.loads((root / 'recovery/names.json').read_text()).get('globals',{}))
 
 
 def declarations(facts):
     grouped,identities,layouts,definitions = defaultdict(dict),defaultdict(set),{},{}
     for source,text in sorted(facts['sources'].items()):
-        assembly = Path(source).suffix.lower() != '.c'
+        assembly = Path(source.partition('#')[0]).suffix.lower() != '.c'
         used = {m[1] for m in NAME.finditer(clean(text,assembly))}
         for name in used:
             identities[name].add(source)
@@ -177,6 +207,7 @@ def declarations(facts):
         if sources-supplied:
             grouped[name][('UNKNOWN',())] = dict(type='UNKNOWN',private_layouts=[],
                 declared_extent=None,sources=sorted(sources-supplied))
+    definitions.update({source:source_views(text)[1] for source,text in facts.get('quotes',{}).items()})
     for row in layouts.values():
         row['sources'] = sorted(set(row['sources']))
     return ({n:[dict(v,sources=sorted(set(v['sources']))) for _,v in sorted(rows.items())]
@@ -191,8 +222,9 @@ def capture(extractor,facts,allow_zero=False):
     require(type(offset) is int,'extractor offset must be an integer')
     require(type(radix) is int and radix in (10,16),'extractor radix must be 10 or 16')
     source = extractor['source']
-    require(source in facts['sources'],'missing storage bound source: '+source)
-    found = re.findall(extractor['pattern'],clean(facts['sources'][source]),re.S)
+    text = source_text(facts,source)
+    require(text is not None,'missing storage bound source: '+source)
+    found = re.findall(extractor['pattern'],clean(text),re.S)
     require(found and all(isinstance(v,str) and re.fullmatch(r'[0-9]+' if radix==10 else r'[0-9A-Fa-f]+',v) for v in found),
             source+': numeric storage evidence missing/ambiguous')
     values = {int(v,radix) for v in found}
@@ -209,8 +241,8 @@ def check_dependencies(curation,facts):
             coordinate(name)
         for e in note['evidence']:
             require(set(e)=={'source','text'},'source evidence keys')
-            require(e['source'] in facts['sources'] and e['text'].strip()
-                    and e['text'] in facts['sources'][e['source']],'stale storage dependency: '+e['source'])
+            require(source_text(facts,e['source']) is not None and e['text'].strip()
+                    and e['text'] in source_text(facts,e['source']),'stale storage dependency: '+e['source'])
 
 
 def supported_bounds(curation,facts,views,definitions):
@@ -225,8 +257,8 @@ def supported_bounds(curation,facts,views,definitions):
             size = dv.struct_size(stride['struct'],definitions[stride['source']])
             require(size is not None and size>0,'unknown record stride')
         elif set(stride)=={'source','element_of'}:
-            require(stride['source'] in facts['sources'],'missing element-stride source')
-            ds,ss=source_views(facts['sources'][stride['source']])
+            require(source_text(facts,stride['source']) is not None,'missing element-stride source')
+            ds,ss=source_views(source_text(facts,stride['source']))
             sizes=set()
             for d in ds:
                 if d['name']==stride['element_of'] and '[' in d['view']:
@@ -238,8 +270,8 @@ def supported_bounds(curation,facts,views,definitions):
             size=sizes.pop()
         elif set(stride)=={'source','access'}:
             # Element size from the accessing instruction's size suffix.
-            require(stride['source'] in facts['sources'],'missing access-stride source')
-            sizes={dict(b=1,w=2,l=4)[m.lower()] for m in re.findall(stride['access'],clean(facts['sources'][stride['source']]),re.S)}
+            require(source_text(facts,stride['source']) is not None,'missing access-stride source')
+            sizes={dict(b=1,w=2,l=4)[m.lower()] for m in re.findall(stride['access'],clean(source_text(facts,stride['source'])),re.S)}
             require(len(sizes)==1,'ambiguous or missing access size')
             size=sizes.pop()
         else:
@@ -275,7 +307,7 @@ def supported_bounds(curation,facts,views,definitions):
         pattern=r'\b'+re.escape(rule['callee'])+r'\(\s*(?:\([^()]+\)\s*)?&\s*(G_h(?:01|02)_[0-9A-F]{4})\s*\)'
         targets=defaultdict(list)
         for source,text in sorted(facts['sources'].items()):
-            if Path(source).suffix.lower()=='.c':
+            if Path(source.partition('#')[0]).suffix.lower()=='.c':
                 for m in re.finditer(pattern,clean(text)):
                     targets[m[1]].append(source)
         for symbol,sources in sorted(targets.items()):
@@ -378,7 +410,7 @@ def external_bindings(curation,facts):
 def use_sites(facts):
     result=defaultdict(list)
     for source,text in sorted(facts['sources'].items()):
-        assembly=Path(source).suffix.lower()!='.c'
+        assembly=Path(source.partition('#')[0]).suffix.lower()!='.c'
         text=clean(text,assembly)
         if assembly:
             text=re.sub(r'(?im)^\s*(?:public|extern|xref)\b[^\n]*','',text)
@@ -393,7 +425,7 @@ def use_sites(facts):
 def address_equates(facts):
     result=[]
     for source,text in sorted(facts['sources'].items()):
-        if Path(source).suffix.lower()=='.c':
+        if Path(source.partition('#')[0]).suffix.lower()=='.c':
             continue
         for m in re.finditer(r'(?im)^\s*(_?G_h(01|02)_([0-9A-F]{4})_A4)\s+equ\s+(-?\d+)\s*$',clean(text,True)):
             require(m[2]=='01','A4 equate needs independently established DATA-hunk base')

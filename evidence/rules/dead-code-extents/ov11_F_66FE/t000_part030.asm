@@ -163,18 +163,18 @@ _F_h11_3B92:
 	rts
 .2	equ	-18
 .3	reg	
-	public	_F_h00_34E0
 	public	_F_h11_40E0
 	public	_F_h11_25F8
 	public	_F_h11_37A0
+	public	_F_h00_34E0
 	public	.begin
 	dseg
-	public	_G_h01_A158
-	public	_G_h01_A154
-	public	_G_h01_A152
-	public	_G_h01_8A3E
-	public	_G_h01_7A92
 	public	_G_h01_9F8A
 	public	_G_h01_9F66
+	public	_G_h01_A154
+	public	_G_h01_A158
+	public	_G_h01_A152
 	public	_G_h01_A15E
+	public	_G_h01_7A92
+	public	_G_h01_8A3E
 	end

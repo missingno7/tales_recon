@@ -697,23 +697,24 @@ _F_h11_15C8:
 	public	_F_h11_506A
 	public	_F_h11_6080
 	public	_F_h11_20F2
+	public	_F_h00_86DC
+	public	_F_h00_3674
 	public	_F_h00_3BD2
 	public	_F_h00_3C0E
-	public	_F_h00_3674
 	public	_F_h00_291E
 	public	_F_h00_2816
-	public	_F_h00_86DC
 	public	_F_h00_0FDE
 	public	.begin
 	dseg
+	public	_G_h01_9FA6
 	public	_G_h01_9C2C
 	public	_G_h01_9BBC
 	public	_G_h01_9B4C
 	public	_G_h01_9AFC
-	public	_G_h01_9AEC
-	public	_G_h01_9ABC
 	public	_G_h01_9A6C
 	public	_G_h01_9A1C
+	public	_G_h01_9AEC
+	public	_G_h01_9ABC
 	public	_G_h01_99FC
 	public	_G_h01_99DC
 	public	_G_h01_98BC
@@ -726,35 +727,34 @@ _F_h11_15C8:
 	public	_G_h01_962C
 	public	_G_h01_958C
 	public	_G_h01_94EC
-	public	_G_h01_9F5A
-	public	_G_h01_9F8E
 	public	_G_h01_9F9A
 	public	_G_h01_9F96
 	public	_G_h01_9F92
-	public	_G_h01_9FA2
-	public	_G_h01_9F9E
-	public	_G_h01_9F8A
 	public	_G_h01_9F76
+	public	_G_h01_9F8A
 	public	_G_h01_9F66
-	public	_G_h01_9F6E
+	public	_G_h01_9F9E
 	public	_G_h01_9F7E
 	public	_G_h01_9F82
+	public	_G_h01_9F6E
 	public	_G_h01_9F6A
+	public	_G_h01_9FA2
 	public	_G_h01_9F62
 	public	_G_h01_9F5E
+	public	_G_h01_9F5A
+	public	_G_h01_9F8E
 	public	_G_h01_9F56
 	public	_G_h01_9F52
 	public	_G_h01_9F4E
-	public	_G_h01_9FA6
-	public	_G_h01_46DA
-	public	_G_h01_46CE
+	public	_G_h01_8A3C
 	public	_G_h01_8A42
 	public	_G_h01_8A40
 	public	_G_h01_8A3E
-	public	_G_h01_8A3C
 	public	_G_h01_8A3A
 	public	_G_h01_7A9A
 	public	_G_h01_7A96
-	public	_G_h01_7A94
 	public	_G_h01_12FE
+	public	_G_h01_7A94
+	public	_G_h01_46DA
+	public	_G_h01_46CE
 	end

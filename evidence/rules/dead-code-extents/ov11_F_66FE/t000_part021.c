@@ -1,30 +1,54 @@
-struct MotionRecord {
-    char pad0[2];
-    char motion[28];
-    short v30;
-    short v32;
-    short pad34;
-    short v36;
-    short v38;
-    short v40;
-    short v42;
-    short state;
-    char remainder[18];
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
+#define MONKEY_IS_AWAY 14
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct Monkey {
+    int climbs;
+    struct Animation animation;
+    int tiles[3];
+    int x, y, home_x;
+    int drawn_x, previous_x, drawn_y, previous_y;
+    int state;
+    int coconut_flies, coconut_falls;
+    int coconut_x, coconut_y;
+    int coconut_drawn_x, coconut_previous_x, coconut_drawn_y, coconut_previous_y;
+    int countdown;
+};
+extern struct Monkey G_h01_9FCE[6];
 
-extern struct MotionRecord G_h01_9FCE[1];
-extern int F_h11_4610();
-
-F_h11_2DBA(n)
-int n;
+F_h11_2DBA(number)
+int number;
 {
-    struct MotionRecord *record;
+    struct Monkey *monkey;
 
-    record = &G_h01_9FCE[n];
-    if (record->state != 14)
-        F_h11_4610(record->motion);
-    record->v38 = record->v36;
-    record->v42 = record->v40;
-    record->v40 = record->v32;
-    record->v36 = record->v30;
+    monkey = &G_h01_9FCE[number];
+    if (monkey->state != MONKEY_IS_AWAY)
+        F_h11_4610(&monkey->animation);
+    monkey->previous_x = monkey->drawn_x;
+    monkey->previous_y = monkey->drawn_y;
+    monkey->drawn_y = monkey->y;
+    monkey->drawn_x = monkey->x;
 }

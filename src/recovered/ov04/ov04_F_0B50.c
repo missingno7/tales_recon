@@ -1,4 +1,4 @@
-extern int G_h01_0398[1]; extern int G_h01_039A[1]; extern long G_h01_039C[1];
+extern int opening_glomgold_lines[1]; extern int G_h01_039A[1]; extern long G_h01_039C[1];
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
 extern int opening_large_balloon_sprite;
@@ -52,7 +52,7 @@ int limit;
 		draw_masked_sprite(&opening_glomgold_talking_head_sprite);
 
 		for (row = first - 1; row < last; ++row)
-			draw_text(*((int *)((char *)G_h01_0398 + ((long)row << 3))),
+			draw_text(*((int *)((char *)opening_glomgold_lines + ((long)row << 3))),
 				*((int *)((char *)G_h01_039A + ((long)row << 3))),
 				*((long *)((char *)G_h01_039C + ((long)row << 3))), 0, 1);
     switch_display_buffer();
@@ -81,7 +81,7 @@ int limit;
 		draw_masked_sprite(&opening_glomgold_head_sprite);
 
 		for (row = first - 1; row < last; ++row)
-			draw_text(*((int *)((char *)G_h01_0398 + ((long)row << 3))),
+			draw_text(*((int *)((char *)opening_glomgold_lines + ((long)row << 3))),
 				*((int *)((char *)G_h01_039A + ((long)row << 3))),
 				*((long *)((char *)G_h01_039C + ((long)row << 3))), 0, 1);
     switch_display_buffer();

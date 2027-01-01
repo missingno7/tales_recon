@@ -1,46 +1,49 @@
-/* Ownership probe for ov11_F_3926: parse F header and indexed records. */
-struct Record {
-    char unused0[4];
-    int value1;
-    int value2;
-    char unused1[10];
-    int value3;
-    char unused2[12];
-};
-
-extern long F_h00_75D8();
-extern int F_h00_704E();
 extern int F_h00_3674();
+extern int F_h00_704E();
+#define NEXT_LINE(line) line = F_h00_75D8(line, '\n') + 1
+struct Hippo {
+    int unused;
+    int y;
+    int is_there, kind;
+    int width, height;
+    int depth, depths;
+    int movement;
+    int restlessness;
+    int x, previous_x, drawn_y, previous_y;
+    int draws, redrawn_by;
+};
+extern struct Hippo G_h01_A15E[24];
 extern int G_h01_A152;
-extern struct Record G_h01_A15E[1];
+extern long F_h00_75D8();
 
+/* "F": what floats in the river. */
 F_h11_3926(text)
 char *text;
 {
     char *line;
     int i;
     int rows;
-    int index;
-    struct Record *record;
+    int number;
+    struct Hippo *hippo;
 
     line = F_h00_75D8(text, 'F');
     F_h00_704E(line, "F %d", &rows);
     G_h01_A152 = rows;
-    line = F_h00_75D8(line, '\n') + 1;
+    NEXT_LINE(line);
     for (i = 0; i < rows; i++) {
-        if (F_h00_704E(line, " %d ", &index) < 1) {
+        if (F_h00_704E(line, " %d ", &number) < 1) {
             F_h00_3674(1021);
-            goto next_record;
+            goto next_row;
         }
-        record = &G_h01_A15E[index];
+        hippo = &G_h01_A15E[number];
         if (F_h00_704E(line, "%*d %d %d %d\n",
-                &record->value2, &record->value1, &record->value3) != 3)
-            goto bad_record;
-        line = F_h00_75D8(line, '\n') + 1;
-        goto next_record;
-bad_record:
+                   &hippo->kind, &hippo->is_there, &hippo->restlessness) != 3)
+            goto bad_row;
+        NEXT_LINE(line);
+        goto next_row;
+    bad_row:
         F_h00_3674(1032);
-next_record:
+    next_row:
         ;
     }
 }

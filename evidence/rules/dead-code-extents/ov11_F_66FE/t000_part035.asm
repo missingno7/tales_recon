@@ -61,11 +61,11 @@ _F_h11_415A:
 	public	_F_h11_3F90
 	public	.begin
 	dseg
-	public	_G_h01_A15E
 	public	_G_h01_A15A
+	public	_G_h01_A15E
 	public	_G_h01_A156
 	public	_G_h01_94D4
-	public	_G_h01_94C0
 	public	_G_h01_94B6
+	public	_G_h01_94C0
 	public	_G_h01_94AE
 	end

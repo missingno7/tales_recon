@@ -147,10 +147,10 @@ _F_h11_6CFE:
 	rts
 .2	equ	-8
 .3	reg	
-	public	_F_h11_729C
-	public	_F_h11_727A
 	public	_F_h11_5962
 	public	_F_h11_4696
+	public	_F_h11_727A
+	public	_F_h11_729C
 	public	_F_h00_57D2
 	public	.begin
 	dseg

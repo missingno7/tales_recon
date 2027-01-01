@@ -1,0 +1,4 @@
+{
+  "source_sha256": "c85b81401cbdb8a193f8e58be531285f06b58527892ee0ee58a95d062635892c",
+  "text": "extern int G_h01_5E40;\nextern char G_h01_5E41;\nextern char G_h01_5482;\nextern int G_h01_544E;\nextern int F_h05_131C();\nextern int F_h00_307C();\nextern unsigned int F_h00_463E();\nextern int F_h00_57D2();\n\nrecovered()\n{\n    int i;\n    int saved;\n    int cur;\n    int flag;\n\n    saved = G_h01_5E40;\n    cur = G_h01_5E40;\n    flag = 1;\n    F_h00_57D2(46);\n    for (i = 0; i < 6 || flag; i++) {\n        if (flag) {\n            cur = F_h00_463E() & 15;\n            if (cur != saved)\n                flag = 0;\n            if (i >= 6)\n                i = 0;\n        }\n        G_h01_5E40 += 2;\n        if (G_h01_5E40 > 15)\n            G_h01_5E40 = 0;\n        G_h01_5482 = G_h01_5E41;\n        F_h05_131C(&G_h01_544E);\n        F_h00_307C();\n    }\n    if (cur == 4)\n        cur = 5;\n    G_h01_5E40 = cur;\n}\n"
+}

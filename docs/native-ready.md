@@ -21,8 +21,14 @@ it begins (owner's decision, 2026-12-31). This page is what that work starts fro
 
 The original's data, pictures and font are not in Git and may not be: the player brings the disks.
 
-Paths without a folder are below `src/recovered/`, so `ov10/ov10_F_0000` is
-`src/recovered/ov10/ov10_F_0000.c`. Readable names are in
+Ten overlays stand in one readable file per subject: `src/map/map.c`, `src/money_bin/money_bin.c`,
+`src/wealth/wealth.c`, `src/jungle/jungle.c`, `src/caves/caves.c`, `src/photographs/photographs.c`,
+`src/flight/flight.c`, `src/contest/contest.c`, `src/investments/investments.c` and `src/rival/rival.c`,
+with what they share in `src/game.h`. A function is named here by its overlay and address, such as `ov10_F_0000`;
+[names.json](../recovery/names.json) gives its readable name. The office (ov13), the mountains (ov08), the
+start and end (ov04), three functions of the rival and the resident program are still one file for each
+function below `src/recovered/`.
+Readable names are in
 [names.json](../recovery/names.json), types in [data_model.json](../recovery/data_model.json).
 What was compared with the original, and how, is in
 [sdl3-port.md](sdl3-port.md#replay-checkpoint-2026-12-31).
@@ -36,7 +42,7 @@ host before this was reproduced.
 |---|---|
 | `int` is 16 bits and wraps; `unsigned char` and `unsigned short` become `unsigned`; unsigned wins, also for `>>` | `plane_populate_course_objects` (ov05/ov05_F_467E): `f23 > r - 10` with an unsigned `r` below 10 is false. The host's 32-bit int makes it true and builds another course |
 | `float` is Motorola FFP with the rounding of `mathffp.library` | The plane: ov05_F_0000, 131C, 1860, 1EFC, 2CD4, 318E, 3836, and `jg_follow_moving_platform` (ov11/ov11_F_5FB2). Nothing else uses `float` |
-| A function without a declaration returns the low word of D0 | `jg_advance_event_track` (ov11/ov11_F_415A) asks `jg_find_event_at_world_x(...) < 0`: the player falls off the log |
+| A function without a declaration returns the low word of D0 | `jg_ride_hippo` (ov11/ov11_F_415A) asks `jg_find_hippo_at(...) < 0`: the player falls off the log |
 | The random state is one 16-bit word, advanced by one routine for the whole game | `next_random_number` (resident_F_463E): `t = x + 0x9248; x = (t >> 3) ^ (t << 13)`. Idle scenes draw numbers too, so every pass counts |
 
 `tools/aztec_int.py` lists the conversion rules with the measured compiler output in
@@ -49,18 +55,18 @@ a function that decides. "Mixed" functions hold both and have to be cut.
 
 | Module | Rules | Mixed: rule and presentation in one body | Presentation only |
 |---|---|---|---|
-| Contest, ov03 | `calculate_travel_days` | `game_run_adventure` (day loop, destinations 0x00-0x28, crash loss, rewards; 63 strings), `bank_cash_and_settle_rival` | |
-| Start and end, ov04 | `initialize_location_treasure_tables`, `location_index_is_available`, `wrap_location_index`, `next_non_office_location_index` | `arc_load_locations`, `arc_load_treasures`, `invest_load_market_data` (read records and draw random numbers), `ui_choose_difficulty` (reseeds) | the opening (`run_opening_animation_sequence`, `show_opening_speech_left`, `_right`), `show_contest_magazine_cover`, `show_contest_ending_scene`, `show_credit_lines`, `show_closing_credits` |
-| Flight, ov05 | `plane_generate_course_segment_types`, `plane_populate_course_objects`, `plane_append_object_record`, `plane_set_object_spawn_chances`, `plane_heading_nose_down` | `plane_update_flight_state`, `plane_check_segment_interactions`, `plane_update_segment_actors` and `plane_draw_and_check_segment_objects` (move the objects while drawing them), `plane_draw_scrolling_frame` (writes object x, current segment and the rival's position), `plane_scene` | `plane_draw_flight_progress` (but it counts the day up), `plane_shake_scene_object`, `plane_load_course_scene_assets` |
+| Contest, ov03 | `calculate_travel_days` | `play_contests` (day loop, destinations 0x00-0x28, crash loss, rewards; 63 strings), `bank_cash_and_settle_rival` | |
+| Start and end, ov04 | `initialize_contest_tables`, `location_index_is_available`, `wrap_location_index`, `next_non_office_location_index` | `arc_load_locations`, `arc_load_treasures`, `invest_load_market_data` (read records and draw random numbers), `choose_difficulty` (reseeds) | the opening (`play_opening_scene`, `show_opening_speech_left`, `_right`), `show_contest_magazine_cover`, `show_contest_ending_scene`, `show_credit_lines`, `show_closing_credits` |
+| Flight, ov05 | `plane_generate_ground`, `plane_populate_course_objects`, `plane_add_object`, `plane_set_chances`, `plane_heading_nose_down` | `plane_update_flight_state`, `plane_check_contacts`, `plane_update_segment_actors` and `plane_draw_segment_objects` (move the objects while drawing them), `plane_draw_scrolling_frame` (writes object x, current segment and the rival's position), `plane_scene` | `plane_draw_flight_progress` (but it counts the day up), `plane_roll_into_shed`, `plane_load_course_scene_assets` |
 | Wealth comparison, ov06 | | `endgame_present_wealth_result` (draws random numbers for the scene) | the rest |
-| Investments, ov07 | `invest_calculate_share_price`, `invest_update_daily_market` | `invest_trade_company_shares`, `invest_show_stock_change` (moves the event states on), `invest_run_office_menu` | header, rows, panel, bulletin |
-| Mountains, ov08 | `reset_grid_entity_activity_for_life`, `_for_game` | `run_grid_movement_minigame` (whole player), `advance_grid_player_and_entities` (entities and their sprites) | `draw_grid_*`, `refresh_grid_view` |
-| Photographs, ov09 | `get_timed_event_frame_limit`, `configure_timed_item_animation`, `load_timed_scene_route_indices` | `run_timed_event_minigame`, `update_timed_scene_event_slots`, `spawn_timed_scene_event` | `draw_timed_scene_*`, `place_timed_scene_event_sprite` |
-| Caves, ov10 | `cave_column_delta`, `cave_row_delta`, `cave_cell_manhattan_distance` | `run_cave_maze_minigame` (party, wandering actor, time) | cell, wall, map and actor drawing, the timeout and traversal scenes |
-| Jungle, ov11 | about 70 of 99 functions: input, player, platforms, events, actors, hazards, vines, camera and the level parser | `jg_run`, `jg_update_visible_events`, `jg_update_player_world_position` | background restore queue, scroll copy, status bar, `jg_draw_*` |
+| Investments, ov07 | `invest_calculate_share_price`, `invest_update_daily_market` | `invest_trade_company_shares`, `invest_show_news` (moves the event states on), `invest_run_office_menu` | header, rows, panel, bulletin |
+| Mountains, ov08 | `reset_mountain_things_for_life`, `_for_game` | `mountain_run` (whole player), `advance_mountain_things` (entities and their sprites) | `draw_grid_*`, `refresh_mountain_view` |
+| Photographs, ov09 | `photo_startled_frame`, `photo_startle_animal`, `photo_choose_animals` | `photo_run`, `photo_update_animals`, `photo_new_animal` | `draw_timed_scene_*`, `photo_draw_animal` |
+| Caves, ov10 | `cave_column_delta`, `cave_row_delta`, `cave_cell_manhattan_distance` | `cave_run` (party, wandering actor, time) | cell, wall, map and actor drawing, the timeout and traversal scenes |
+| Jungle, ov11 | about 70 of 99 functions: input, player, platforms, events, actors, hazards, vines, camera and the level parser | `jg_run`, `jg_draw_hippos`, `jg_update_player_world_position` | background restore queue, scroll copy, status bar, `jg_draw_*` |
 | Money Bin, ov12 | the wink test in `money_bin_scene`: fire in the pass with `j == 3` gives the coin once a stay | | the rest |
 | Office, ov13 | | `office_select_destination`, `security_decode_challenge` (always returns 1 in the locked executable) | `initialize_office_menu_scene`, `animate_office_to_money_bin` |
-| Rival, ov14 | the four choice functions, `set_rival_journey` | `advance_rival_turn` | |
+| Rival, ov14 | the four choice functions, `set_rival_journey` | `rival_take_turn` | |
 | Map, `src/map/map.c` | nearest location and cursor bounds inside `map_select_destination` and `map_move_cursor_from_input` | all three `map_*` functions | `draw_map_cursor_marker`, `draw_map_option_outline` |
 
 The cuts that matter most: the plane and the mountains move their objects in the function that
@@ -87,16 +93,16 @@ The game has no central clock. Time passes only in these places.
 
 | Kind | Where |
 |---|---|
-| `Delay(n)`, n frames | menus and messages; the full list is `rg "Delay\(" src`. The longest are 300 in `endgame_present_wealth_result` and 150 in `play_cave_timeout_sequence` |
+| `Delay(n)`, n frames | menus and messages; the full list is `rg "Delay\(" src`. The longest are 300 in `endgame_present_wealth_result` and 150 in `show_cave_darkness` |
 | The end of a pass | `switch_display_buffer` waits for the beam. The plane, jungle, mountains, photographs and caves have no other clock: a pass is as long as the A500 needs to draw it ([measured passes](sdl3-port.md#work-time-loops-paced-by-the-a500s-speed)) |
-| Channel 0 | `while (audio_channel_0_stream != 0)`: game_run_adventure, advance_rival_turn, show_clue_screen, office_select_destination, map_select_destination, plane_scene, endgame_show_wealth_comparison, run_cave_maze_minigame, play_game_startup_sequence |
+| Channel 0 | `while (audio_channel_0_stream != 0)`: play_contests, rival_take_turn, show_clue_screen, office_select_destination, map_select_destination, plane_scene, endgame_show_wealth_comparison, cave_run, play_opening |
 | The player | `wait_for_fire_input(n)` (resident_F_134C): n polls with `Delay(5)`, so at most 5n frames; `wait_for_input_bit_6` and resident_F_139A have no caller |
 | Input without a frame | confirm_quit_game, pause_game, invest_trade_company_shares and invest_run_office_menu while idle: they poll as fast as the machine runs |
 | A disk | `request_disk`: `Delay(20)` until the volume is there |
 
 Rules that count passes, not frames: the cave's clock (15 idle passes are one unit,
-`run_cave_maze_minigame`), the rounds of the photographs (30, 40 or 50 passes), the idle count
-that calls the approaching object (`jg_initialize_approaching_object`), the entity timers of the
+`cave_run`), the rounds of the photographs (30, 40 or 50 passes), the idle count
+that calls the approaching object (`jg_initialize_bird`), the entity timers of the
 mountains, and the flight time that wins or costs a day (`plane_scene`: below 5 or above 11
 passes a segment). Changing the length of a pass changes the difficulty, not the outcome of the
 same inputs.
@@ -130,7 +136,7 @@ Not state of the game: 0000-0321 (overlay jump table), 3ABA-3AC7 (scanf scratch)
 
 Strings, drawn by `draw_text` in Topaz 8 at a pixel position with two pens:
 
-- all messages of `game_run_adventure`, `advance_rival_turn`, `request_disk`, quit and pause;
+- all messages of `play_contests`, `rival_take_turn`, `request_disk`, quit and pause;
 - difficulty, office labels, security system, map heading and details, play again, credits;
 - the opening's story lines (tables 0320 and 0398: x, y, text), the guide's chapter lines (0668-06F2);
 - every line of the investment office, "$50" in flight, cave and jungle, all numbers
@@ -151,14 +157,36 @@ They are rules of the original, so a native version has to decide about each.
 
 - `show_contest_ending_scene`: `random % 3` selects from cases 0, 2 and 3. For 1 no voice is loaded.
 - `show_random_clue` (resident_F_04FE) clears one byte behind its line buffer, without effect there.
-- `run_timed_event_minigame` tests `flags[32]` after the first photograph: a byte of the saved
+- `photo_run` tests `flags[32]` after the first photograph: a byte of the saved
   frame pointer. The "taken" sound plays for the first picture and then only once picture five exists.
 - `jg_run` reads up to three rows behind the level's thirteen when the camera stands at the right end.
 - `jg_start_animation_sequence` reads the word at address 6 for mode 2 and kind 14.
 - `invest_trade_company_shares` tests its key-repeat latch before setting it.
-- `play_game_startup_sequence` and the other changes of scene free a sound's samples while it still
+- `play_opening` and the other changes of scene free a sound's samples while it still
   plays when the disk is faster than the original's. The original never is.
 - The sound driver can lose the start of a note: it switches a channel off for one frame, and Paula
   sometimes has not come to rest by then. The old sample goes on and the new one does not begin
   ([Paula](sdl3-port.md#paula-every-write-in-every-frame)). It happened twice in the four hours
   of the routes, by chance.
+
+## Tables and states nobody had written down
+
+Found while the overlays were put into modules. Each is read from the code named; none was tried in play.
+
+| What | Where |
+|---|---|
+| The three lives of the mountains and the three attempts of the jungle are the three nephews. Each has his own four colours of clothes in the palette | `mountain_run`, `jg_begin_attempt` |
+| The things on a mountain, by their number: 5 cave, 6 eyes, 7 goat, 8 Beagle Boy with stones, 9 stone, 10 Magica, 11 Beagle Boy on a rope, 13 treasure, 14 diamond, 15 boulder | `advance_mountain_things`; the numbers were joined with the pictures each draws |
+| `visited_adventure_kinds` is a bit set of the kinds of adventure played (1 jungle, 2 mountains, 4 caves, 8 photographs). Glomgold does not travel before the first | `run_location_overlay`, `rival_take_turn` |
+| The contest clears that bit set through `rival_treasure_collected[409]`, a write past the end of its table. A native game must clear the set by its name | `play_contests` |
+| The three cells behind `jg_camera_stops` are the chances of a monkey, and the one behind `photo_animals_of_place` says that the sound of a coconut is due. Code writes them as elements past the tables | `jg_monkey_chances`, `jg_coconut_sound_is_due` |
+| An event of the market goes through the states risen, fallen, expected rise, expected fall and over. A separate bit says that the player has read the news | `invest_update_daily_market`, `invest_show_news` |
+
+Faults of the original that the source keeps, because the program must stay equal:
+
+| Fault | Where |
+|---|---|
+| `hippo->height == 20;` compares where it should store, so the height stays | ov11_F_3A24 |
+| The number of the difficulty is read and not used | ov11_F_62B4 |
+| The cave map takes the colour of each way from the ways of the first cell | ov10_F_22E6 |
+| The page of a trade asks for a held key before the variable has a value, and its third button cannot be reached | ov07_F_0612 |

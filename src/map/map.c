@@ -15,7 +15,7 @@ struct Object {
 };
 
 extern long audio_channel_0_stream;
-extern char G_h01_14E6;
+extern char map_palette;
 extern long screen_rast_port;
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
@@ -231,8 +231,8 @@ char *flag;
     clear_input_direction_and_fire_state();
     fade_palette_to_black();
     switch_display_buffer();
-    palette_fade_target = &G_h01_14E6;
-    fade_palette_to_target(&G_h01_14E6);
+    palette_fade_target = &map_palette;
+    fade_palette_to_target(&map_palette);
     for (;;) {
         BltBitMap(archive_image_bitmap, 0L, 0L, active_screen_bitmap, 0L, 0L, 0x140L, 0xc8L, 0xc0L, 0xffL, 0L);
         BltBitMap(h, 0L, 0L, active_screen_bitmap, 0x18L, 0x14L, 0x110L, 0x8cL, 0xc0L, 0xffL, 0L);
@@ -488,8 +488,8 @@ int n;
         if (i == 0) {
             fade_palette_to_black();
             switch_display_buffer();
-            palette_fade_target = &G_h01_14E6;
-            fade_palette_to_target(&G_h01_14E6);
+            palette_fade_target = &map_palette;
+            fade_palette_to_target(&map_palette);
         } else
             switch_display_buffer();
         i++;

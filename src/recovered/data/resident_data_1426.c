@@ -1,4 +1,4 @@
-unsigned int G_h01_1426[32] = {
+unsigned int title_palette[32] = {
   0,
   3583,
   3055,

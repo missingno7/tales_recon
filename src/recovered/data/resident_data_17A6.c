@@ -1,4 +1,4 @@
-unsigned int G_h01_17A6[32] = {
+unsigned int glomgold_palette[32] = {
   0,
   4095,
   995,

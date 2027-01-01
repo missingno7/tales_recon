@@ -132,10 +132,10 @@ _F_h11_3A24:
 	public	_F_h00_463E
 	public	.begin
 	dseg
-	public	_G_h01_46E0
 	public	_G_h01_A15A
-	public	_G_h01_A158
 	public	_G_h01_A150
+	public	_G_h01_A158
 	public	_G_h01_A152
 	public	_G_h01_A15E
+	public	_G_h01_46E0
 	end

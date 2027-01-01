@@ -1,103 +1,108 @@
-struct Record {
-    int field0;
-    char gap2[6];
-    int field8;
-    char gap10[14];
-    int field24;
-    int field26;
-    int field28;
-    int field30;
-    int field32;
-    int field34;
-    char gap36[8];
-    int field44;
-    int field46;
-    int field48;
-    int field50;
-    int field52;
-    char gap54[2];
-    int field56;
-    int field58;
-    int field60;
-    int field62;
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
-
-struct TableCell {
-    int value;
-    char unused[12];
+#define MONKEY_WAITS 13
+#define MONKEY_IS_ABOVE 16
+#define OF_MONKEY 2
+#define OF_COCONUT 11
+#define PART_WIDTH 104
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
 };
-
-extern struct Record G_h01_9FCE[1];
-extern int G_h01_7A92;
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct ScreenPart {
+    int platform, twig, vine, second_vine, snake, monkey, treasure;
+};
+struct Monkey {
+    int climbs;
+    struct Animation animation;
+    int tiles[3];
+    int x, y, home_x;
+    int drawn_x, previous_x, drawn_y, previous_y;
+    int state;
+    int coconut_flies, coconut_falls;
+    int coconut_x, coconut_y;
+    int coconut_drawn_x, coconut_previous_x, coconut_drawn_y, coconut_previous_y;
+    int countdown;
+};
 extern int G_h01_8A3E;
-extern struct TableCell G_h01_8A68[1];
+extern struct ScreenPart G_h01_8A66[13];
+extern struct Monkey G_h01_9FCE[6];
+extern int G_h01_7A92;
 extern int G_h01_A14E;
-extern int F_h11_41F6();
-extern int F_h11_4696();
-extern int F_h11_583A();
-extern int F_h11_54F8();
 
-F_h11_3532(index)
-int index;
+/* A coconut flies left until it leaves the screen, or falls until it reaches the river. */
+F_h11_3532(number)
+int number;
 {
-    struct Record *record;
-    int row;
+    struct Monkey *monkey;
+    int part;
 
-    record = &G_h01_9FCE[index];
-    if (record->field46 != 1)
-        goto exit;
-    if (record->field8 == 0)
-        goto state_update;
-    if (record->field48 != 0)
-        goto state_update;
-    if (record->field50 > G_h01_8A3E - 16)
-        goto upper;
-
-    record->field44 = 13;
-    record->field46 = 0;
+    monkey = &G_h01_9FCE[number];
+    if (monkey->coconut_flies != 1)
+        goto done;
+    if (monkey->animation.step == 0)
+        goto fall;
+    if (monkey->coconut_falls != 0)
+        goto fall;
+    if (monkey->coconut_x > G_h01_8A3E - 16)
+        goto is_on_screen;
+    monkey->state = MONKEY_WAITS;
+    monkey->coconut_flies = 0;
     G_h01_7A92 = 0;
-    F_h11_41F6(2, (char *)record + 2, 13,
-               record->field30, record->field32);
-    goto position_join;
-
-upper:
-    if (record->field50 < G_h01_8A3E + 320)
-        goto adjust;
-    record->field46 = 0;
-    goto position_join;
-
-adjust:
+    F_h11_41F6(OF_MONKEY, &monkey->animation, MONKEY_WAITS, monkey->x, monkey->y);
+    goto moved;
+is_on_screen:
+    if (monkey->coconut_x < G_h01_8A3E + 320)
+        goto fly;
+    monkey->coconut_flies = 0;
+    goto moved;
+fly:
     if (G_h01_A14E)
-        goto subtract_eight;
+        goto fly_on;
     G_h01_A14E = 1;
-    record->field50 -= 32;
-    goto position_join;
-
-subtract_eight:
-    record->field50 -= 8;
-position_join:
-    goto draw;
-
-state_update:
-    if (record->field48 != 3)
-        goto draw;
-    if (record->field8 <= 2)
-        goto draw;
-    record->field52 += 8;
-    if (record->field52 < 169)
-        goto draw;
-    record->field44 = 16;
-    record->field46 = 0;
-    F_h11_41F6(2, (char *)record + 2, 16,
-               record->field30, record->field32);
-
-draw:
-    F_h11_4696(record->field56, record->field60, 24, 16,
-               index + 12);
-    F_h11_583A(record->field56, record->field60, 24, 16, 11);
-    row = record->field56 / 104;
-    if (G_h01_8A68[row].value)
-        F_h11_54F8(G_h01_8A68[row].value, 11);
-exit:
+    monkey->coconut_x -= 32;
+    goto moved;
+fly_on:
+    monkey->coconut_x -= 8;
+moved:
+    goto redraw;
+fall:
+    if (monkey->coconut_falls != 3)
+        goto redraw;
+    if (monkey->animation.step <= 2)
+        goto redraw;
+    monkey->coconut_y += 8;
+    if (monkey->coconut_y < 169)
+        goto redraw;
+    monkey->state = MONKEY_IS_ABOVE;
+    monkey->coconut_flies = 0;
+    F_h11_41F6(OF_MONKEY, &monkey->animation, MONKEY_IS_ABOVE, monkey->x, monkey->y);
+redraw:
+    F_h11_4696(monkey->coconut_previous_x, monkey->coconut_previous_y, 24, 16, number + 12);
+    F_h11_583A(monkey->coconut_previous_x, monkey->coconut_previous_y, 24, 16, OF_COCONUT);
+    part = monkey->coconut_previous_x / PART_WIDTH;
+    if (G_h01_8A66[part].twig)
+        F_h11_54F8(G_h01_8A66[part].twig, OF_COCONUT);
+done:
     ;
 }

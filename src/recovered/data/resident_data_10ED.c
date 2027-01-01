@@ -1,1 +1,1 @@
-unsigned char grid_stationary_hazard_counter = 0;
+unsigned char mountain_idle_passes = 0;

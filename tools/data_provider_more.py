@@ -177,9 +177,9 @@ def typed_evidence(root,f,analysis,ledger,promotions):
     elif route=='INDEXED_WORD_SUFFIX':
         require(set(a)=={'ov11_F_2A3A'},'explicit indexed word writer')
         c=a['ov11_F_2A3A'][0];fragments(c,'extern int G_h01_1300[16];','G_h01_1300[13] = 50;','G_h01_1300[14] = 75;','G_h01_1300[15] = 75;')
-        # Accepted proof identifies each displaced reference with the base symbol.
+        # The proof resolves each reference to its cell. A module may spell the cell as a name of its own.
         pr=a['ov11_F_2A3A'][1];ids=[b.get('identity') for b in pr['comparison']['relocation_proof'] if b.get('kind')=='A4_D16_SYMBOL']
-        for i in (13,14,15):require(any(x and x.get('symbol')=='_G_h01_1300' and x.get('hunk')==1 and x.get('offset')==0x1300+2*i and x.get('addend')==2*i for x in ids),'indexed word lacks canonical named binding')
+        for i in (13,14,15):require(any(x and x.get('hunk')==1 and x.get('offset')==0x1300+2*i for x in ids),'indexed word lacks canonical named binding')
         details=dict(base=0x1300,indices=[13,14,15],element_width=2,capacity_claim=False)
     elif route=='CAMERA_STOPS13':
         # The table ends where index 13 begins: that cell has its own constant writer and another use.

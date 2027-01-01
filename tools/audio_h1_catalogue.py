@@ -4,6 +4,7 @@ H0 score/callback proofs remain immutable. Header roots are supplied by decoded
 selector fields; every reached command must terminate under the existing grammar.
 """
 from names import read_source
+from consumer_rebinding import quoted_text
 from collections import defaultdict
 from common import require,sha256,json_bytes
 from audio_sequence_data import payload,field
@@ -92,7 +93,7 @@ def discover(root,blob,model,g):
  for fid,index in [('ov13_F_02BE',STOP_INDEX),('ov13_F_02BE',ROOT_INDEX)]:
   item=ledger['functions'][fid];src=read_source(root, root / item['source'], names_root=None);proof=(root/item['proof']).read_bytes()
   require(sha256(src)==item['source_sha256'] and sha256(proof)==item['proof_sha256'],'changed canonical sound caller')
-  text=clean(src.decode('ascii'));import re
+  text=clean(quoted_text(root,item,src).decode('ascii'));import re
   require(any(int(x,0)==index for x in re.findall(r'F_h00_57D2\(\s*(0x[0-9a-fA-F]+|[0-9]+)\s*\)',text)),'literal sound-command witness absent')
   witnesses[fid]={k:item[k] for k in ('source_sha256','proof_sha256')}
  oldscore=doc(root,'evidence/code-data-providers/score.json');highest=max(c['operands']['identifier'] for c in oldscore['commands'] if c['command']=='TRIGGER')

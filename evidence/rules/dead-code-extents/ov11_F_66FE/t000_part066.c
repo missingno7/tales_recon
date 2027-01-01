@@ -1,5 +1,7 @@
-extern int F_h11_25D6();
-F_h11_5F2A(a,b,c,d,e,f,g,h) int a,b,c,d,e,f,g,h; {
- return (F_h11_25D6(a,e,b)||F_h11_25D6(a,f,b)) &&
-        (F_h11_25D6(c,g,d)||F_h11_25D6(c,h,d)) ? 1 : 0;
+
+F_h11_5F2A(left, right, top, bottom, x1, x2, y1, y2)
+int left, right, top, bottom, x1, x2, y1, y2;
+{
+    return (F_h11_25D6(left, x1, right) || F_h11_25D6(left, x2, right)) &&
+        (F_h11_25D6(top, y1, bottom) || F_h11_25D6(top, y2, bottom)) ? 1 : 0;
 }

@@ -34,6 +34,73 @@ def test_extracts_shared_prefix_definition_and_comment(module_tree):
         names.to_mechanical(shared+second,root),{'F_h07_0200':'recovered'}).encode()
 
 
+HEADER = '''/* Shared. */
+#define FIRE 0x80
+#define SHOW(thing) \\
+    load_scene(thing.x)
+struct Thing { int x, y; };
+struct Other { struct Thing *thing; };
+extern struct Thing first, second[2];
+extern struct Other other;
+extern int scene_state;
+extern int load_scene();
+'''
+
+
+def test_header_declarations_reach_only_the_functions_that_use_them(module_tree):
+    (module_tree/'src/shared.h').write_text(HEADER)
+    text='''/* Scenes. */
+
+#include "shared.h"
+
+extern int unused;
+
+/* Uses FIRE only in this comment. */
+int draw_scene() { SHOW(first); return 1; }
+
+int load_scene() { return other.thing->x & FIRE; }
+'''
+    path=module_tree/'src/scenes.c';path.write_text(text)
+    draw=names.read_source(module_tree,'src/scenes.c#draw_scene');load=names.read_source(module_tree,'src/scenes.c#load_scene')
+    assert b'struct Thing' in draw and b'SHOW' in draw and b'F_h07_0200()' in draw
+    assert not any(word in draw for word in (b'define FIRE',b'Other',b'unused',b'G_h01_0010',b'#include'))
+    assert all(word in load for word in (b'define FIRE',b'struct Other',b'struct Thing',b'other;'))
+    assert b'SHOW' not in load
+    (module_tree/'src/shared.h').write_text(HEADER+'extern int later;\n')
+    assert names.read_source(module_tree,'src/scenes.c#draw_scene')==draw
+    (module_tree/'src/shared.h').write_text(HEADER.replace('int x, y','int y, x'))
+    assert names.read_source(module_tree,'src/scenes.c#draw_scene')!=draw
+
+
+def test_shared_forms_the_provers_need(module_tree):
+    (module_tree/'src/shared.h').write_text('')
+    path=module_tree/'src/scenes.c'
+    path.write_text('''#include "shared.h"
+#define ROOMS 3
+#define NEXT(line) line = after(line, '\\n')
+#define BOTH() \\
+    load_scene(); \\
+    load_scene()
+union Word { int whole; struct { char high, low; } bytes; };
+extern int scene_state[ROOMS][4];
+extern long after();
+long draw_scene();
+
+long draw_scene(word) union Word *word; { BOTH(); return word->bytes.low; }
+
+int load_scene(line) char *line; { NEXT(line); return draw_scene(0L) + scene_state[1][2]; }
+''')
+    draw=names.read_source(module_tree,'src/scenes.c#draw_scene');load=names.read_source(module_tree,'src/scenes.c#load_scene')
+    assert b'union Word' in draw and draw.count(b'recovered')==1 and b'F_h07_0100' not in draw
+    assert b'G_h01_0010[3][4];' in load and b"'\\n'" in load and b'\nlong F_h07_0100();' in load and b'extern long after();' in load
+
+
+def test_shared_text_the_extractor_cannot_read_is_refused(module_tree):
+    (module_tree/'src/shared.h').write_text('int storage;\n')
+    (module_tree/'src/scenes.c').write_text('#include "shared.h"\nint draw_scene() { return 0; }\n')
+    with pytest.raises(ValueError,match='unsupported shared declaration'):names.read_source(module_tree,'src/scenes.c#draw_scene')
+
+
 def test_plain_paths_preserve_bytes_and_translation(module_tree):
     raw=b'/* draw_scene */\r\nint recovered() { return scene_state; }\r\n'
     path=module_tree/'src/one.c';path.write_bytes(raw)
@@ -153,7 +220,6 @@ def test_replacement_rolls_back_physical_module_file(module_tree,monkeypatch,for
     monkeypatch.setattr(replacement,'ROOT',root)
     monkeypatch.setattr(check,'LEDGER',ledger)
     monkeypatch.setattr(check,'recovery',lambda:state)
-    monkeypatch.setattr(replacement,'closure',lambda fid,state:{})
     before={p:p.read_bytes() for p in (path,proof,ledger)}
     def failed(gate):
         from recovery_transaction import publish,digest

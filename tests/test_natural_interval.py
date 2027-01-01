@@ -228,9 +228,9 @@ class NaturalPositiveControlTests(unittest.TestCase):
             self.skipTest('control entry is now a member of a proven multi-member object')
         with patch.object(check_unit,'compile_many',side_effect=cache_only), \
              patch.object(check_unit,'promote') as promote,patch.object(check_unit,'save_rank') as save_rank:
-            dry=check_unit.check('ov10_F_22E6',ROOT/'src/recovered/ov10/ov10_F_22E6.c',['aztec36'],isolated=True,
+            dry=check_unit.check('ov10_F_22E6',ROOT/check_unit.recovery()['functions']['ov10_F_22E6']['source'],['aztec36'],isolated=True,
                                  natural_interval='0x1FDE..0x25A2',prepare_only=True)[0]
-            report=check_unit.check('ov10_F_22E6',ROOT/'src/recovered/ov10/ov10_F_22E6.c',['aztec36'],isolated=True,
+            report=check_unit.check('ov10_F_22E6',ROOT/check_unit.recovery()['functions']['ov10_F_22E6']['source'],['aztec36'],isolated=True,
                                     natural_interval='0x1FDE..0x25A2')[0]
         promote.assert_not_called();save_rank.assert_not_called()
         self.assertEqual(dry['verdict'],'PREPARED_NOT_COMPILED')

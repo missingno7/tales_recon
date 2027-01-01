@@ -125,7 +125,7 @@ _F_h11_4B0C:
 	move.l	a0,d0
 	bra	.30
 .29
-	lea	_G_h01_987C,a0
+	lea	_G_h01_986C+16,a0
 	move.l	a0,d0
 .30
 	move.l	d0,_G_h01_94E8
@@ -323,19 +323,18 @@ _F_h11_4B0C:
 	public	_G_h01_9BBC
 	public	_G_h01_9B4C
 	public	_G_h01_9AFC
-	public	_G_h01_9AEC
-	public	_G_h01_9ABC
 	public	_G_h01_9A6C
 	public	_G_h01_9A1C
+	public	_G_h01_9AEC
+	public	_G_h01_9ABC
 	public	_G_h01_99FC
 	public	_G_h01_99DC
 	public	_G_h01_994C
 	public	_G_h01_98BC
-	public	_G_h01_987C
 	public	_G_h01_986C
 	public	_G_h01_97FC
-	public	_G_h01_975C
 	public	_G_h01_978C
+	public	_G_h01_975C
 	public	_G_h01_972C
 	public	_G_h01_96AC
 	public	_G_h01_962C
@@ -343,17 +342,17 @@ _F_h11_4B0C:
 	public	_G_h01_94EC
 	public	_G_h01_9F52
 	public	_G_h01_9F4E
-	public	_G_h01_94E8
-	public	_G_h01_94E6
-	public	_G_h01_94E4
-	public	_G_h01_94E0
-	public	_G_h01_94DE
-	public	_G_h01_94DA
 	public	_G_h01_94D8
-	public	_G_h01_94C0
-	public	_G_h01_94BE
 	public	_G_h01_94B6
 	public	_G_h01_94B4
 	public	_G_h01_94B2
+	public	_G_h01_94E4
+	public	_G_h01_94E0
+	public	_G_h01_94DE
+	public	_G_h01_94E8
+	public	_G_h01_94DA
+	public	_G_h01_94C0
+	public	_G_h01_94BE
 	public	_G_h01_94B0
+	public	_G_h01_94E6
 	end

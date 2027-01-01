@@ -4,11 +4,11 @@ struct TextBlock {
 };
 extern long arc_file;
 extern unsigned int arc_record_kind;
-extern unsigned int G_h01_A7DC;
-extern unsigned int G_h01_A7DE;
-extern unsigned int G_h01_A7E0;
-extern unsigned int G_h01_A7E4;
-extern unsigned int G_h01_A7D8;
+extern unsigned int arc_record_length_or_width;
+extern unsigned int arc_record_height;
+extern unsigned int arc_record_frames;
+extern unsigned int arc_record_unpacked_length;
+extern unsigned int arc_record_stored_length_low;
 extern long arc_record_stored_length;
 extern long game_memory_header;
 extern char G_h01_0971;
@@ -44,8 +44,8 @@ char *destination;
     switch (arc_record_kind) {
     case 1:
         bitmap = destination;
-        width = G_h01_A7DC;
-        height = G_h01_A7DE;
+        width = arc_record_length_or_width;
+        height = arc_record_height;
         if (bitmap == 0) {
             bitmap = AllocBM(width, height);
             if (bitmap == 0)
@@ -56,9 +56,9 @@ char *destination;
         break;
     case 2:
         graphic = destination;
-        width = G_h01_A7DC;
-        height = G_h01_A7DE;
-        multiplier = G_h01_A7E0;
+        width = arc_record_length_or_width;
+        height = arc_record_height;
+        multiplier = arc_record_frames;
         if (graphic == 0) {
             graphic = allocate_memory_or_report(&game_memory_header, 54L);
             if (graphic == 0)
@@ -88,7 +88,7 @@ char *destination;
                 shutdown_av("Can't allocate TSTRUCT");
             result = block;
         }
-        length = G_h01_A7D8;
+        length = arc_record_stored_length_low;
         block->length = length;
         block->data = allocate_memory_or_report(&game_memory_header, (unsigned long)length);
         Read(arc_file, block->data, arc_record_stored_length);
@@ -102,7 +102,7 @@ char *destination;
                 shutdown_av("Can't allocate TSTRUCT");
             result = block;
         }
-        length = G_h01_A7DC;
+        length = arc_record_length_or_width;
         block->length = length;
         block->data = allocate_memory_or_report(&game_memory_header, (unsigned long)length);
         mode = 1;
@@ -117,7 +117,7 @@ char *destination;
                 shutdown_av("Can't allocate TSTRUCT");
             result = block;
         }
-        length = G_h01_A7DC;
+        length = arc_record_length_or_width;
         block->length = length;
         block->data = allocate_memory_or_report(&game_memory_header, (unsigned long)length);
         decode_adpcm_samples(arc_record_stored_length, block->data);
@@ -131,7 +131,7 @@ char *destination;
                 shutdown_av("Can't allocate TSTRUCT");
             result = block;
         }
-        length = G_h01_A7E4;
+        length = arc_record_unpacked_length;
         block->length = length;
         block->data = allocate_memory_or_report(&game_memory_header, (unsigned long)length);
         Read(arc_file, block->data, arc_record_stored_length);

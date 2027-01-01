@@ -63,7 +63,7 @@ _F_h11_41F6:
 .16
 	move.l	10(a5),a0
 	clr.w	10(a0)
-	lea	_G_h01_9CFC,a0
+	lea	_G_h01_9CEC+16,a0
 	move.l	10(a5),a1
 	move.l	a0,16(a1)
 	bra	.14
@@ -97,7 +97,7 @@ _F_h11_41F6:
 .22
 	move.l	10(a5),a0
 	move.w	#5,10(a0)
-	lea	_G_h01_9EBC,a0
+	lea	_G_h01_9EAC+16,a0
 	move.l	10(a5),a1
 	move.l	a0,16(a1)
 	bra	.20
@@ -216,17 +216,15 @@ _F_h11_41F6:
 	public	_F_h00_57D2
 	public	.begin
 	dseg
-	public	_G_h01_9D2C
-	public	_G_h01_9D4C
-	public	_G_h01_9D3C
-	public	_G_h01_9D6C
 	public	_G_h01_9E5C
 	public	_G_h01_9D9C
+	public	_G_h01_9D6C
+	public	_G_h01_9D4C
+	public	_G_h01_9D3C
+	public	_G_h01_9D2C
 	public	_G_h01_9EAC
-	public	_G_h01_9EBC
 	public	_G_h01_9CEC
-	public	_G_h01_9CFC
 	public	_G_h01_9CBC
-	public	_G_h01_9C2C
 	public	_G_h01_9F0C
+	public	_G_h01_9C2C
 	end

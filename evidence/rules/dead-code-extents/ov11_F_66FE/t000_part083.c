@@ -1,17 +1,32 @@
-/* Direct reconstruction candidate for ov11_F_6FFE. */
-struct InitRecord { int value0; int value2; int value4; int value6; int pad8; };
-struct Target { char pad0[52]; char value52; };
-extern struct InitRecord G_h01_A6A8[1];
-extern struct Target *G_h01_9F76;
-extern int F_h11_717A();
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
+};
+#define OF_TREASURE 9
+#define COLUMN_WIDTH 53
+struct Goal {
+    int column, row;
+    int x, y;
+    int draws;
+};
+extern struct Goal G_h01_A6A8[3];
+extern struct Sprite *G_h01_9F76;
+
 F_h11_6FFE()
 {
-    struct InitRecord *record;
+    struct Goal *treasure;
     int i;
-    for (i = 1, record = G_h01_A6A8; i < 3; i++, record++) {
-        record->value4 = record->value0 * 53 + 12;
-        record->value6 = (record->value2 << 5) + 21;
-        F_h11_717A(i, 9);
+
+    for (i = 1, treasure = G_h01_A6A8; i < 3; i++, treasure++) {
+        treasure->x = treasure->column * COLUMN_WIDTH + 12;
+        treasure->y = (treasure->row << 5) + 21;
+        F_h11_717A(i, OF_TREASURE);
     }
-    G_h01_9F76->value52 = 0;
+    G_h01_9F76->frame = 0;
 }

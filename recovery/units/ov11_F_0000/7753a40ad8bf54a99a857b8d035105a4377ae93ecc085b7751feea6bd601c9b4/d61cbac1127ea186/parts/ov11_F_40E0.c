@@ -1,0 +1,27 @@
+#define OF_HIPPO 6
+struct Hippo {
+    int unused;
+    int y;
+    int is_there, kind;
+    int width, height;
+    int depth, depths;
+    int movement;
+    int restlessness;
+    int x, previous_x, drawn_y, previous_y;
+    int draws, redrawn_by;
+};
+extern struct Hippo G_h01_A15E[24];
+
+F_h11_40E0(number, who)
+int number;
+int who;
+{
+    struct Hippo *hippo;
+
+    hippo = &G_h01_A15E[number];
+    hippo->draws = 2;
+    if (hippo->redrawn_by == 0 || who == OF_HIPPO)
+        hippo->redrawn_by = who;
+    if (who == OF_HIPPO)
+        F_h11_4696(hippo->previous_x, hippo->previous_y, 88, 30, number % 4 + 18);
+}

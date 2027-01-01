@@ -64,4 +64,7 @@ def load(root,game_sha256,*,document=None,original=None,audit=False):
                         'conflicting exact runtime routes')
                 rows.setdefault(key,row)
         return rows
+    # Without the audit this reads a handful of files whose digests are pinned above. A strict
+    # snapshot would hash every proof of the repository (16 s) to save a few milliseconds.
+    if not audit:return derive()
     return memoized(root,'runtime-entry-routes',game_sha256+';'+INPUT_DIGEST+';audit='+str(audit),derive,strict=True)

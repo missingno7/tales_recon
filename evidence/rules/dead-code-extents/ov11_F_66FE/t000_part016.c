@@ -1,1 +1,6 @@
-F_h11_262E(a,b,c,d,e,f,g,h) int a,b,c,d,e,f,g,h; { return g>=a && e<=c && h>=b && f<=d; }
+
+F_h11_262E(left, top, right, bottom, other_left, other_top, other_right, other_bottom)
+int left, top, right, bottom, other_left, other_top, other_right, other_bottom;
+{
+    return other_right >= left && other_left <= right && other_bottom >= top && other_top <= bottom;
+}

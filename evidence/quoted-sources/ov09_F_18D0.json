@@ -1,0 +1,4 @@
+{
+  "source_sha256": "058c8a1271421bd3735732f9b79c844e74ce7a39377566e4d091c7f17b25d8e9",
+  "text": "struct Row { int values[5]; };\nextern struct Row G_h01_12C0[32];\nextern int G_h01_4262;\nextern int G_h01_4264[6];\nrecovered(n) int n;\n{\n    unsigned int i;\n    G_h01_4264[0] = G_h01_4262 - 16;\n    i = 1;\n    do {\n        G_h01_4264[i] = G_h01_12C0[n-1].values[i-1];\n        ++i;\n    } while (i < 6);\n}\n"
+}

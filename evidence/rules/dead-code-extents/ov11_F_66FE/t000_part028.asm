@@ -84,11 +84,11 @@ _F_h11_3926:
 	dc.b	70,32,37,100,0,32,37,100,32,0,37,42,100,32,37
 	dc.b	100,32,37,100,32,37,100,10,0
 	ds	0
-	public	_F_h00_3674
-	public	_F_h00_704E
 	public	_F_h00_75D8
+	public	_F_h00_704E
+	public	_F_h00_3674
 	public	.begin
 	dseg
-	public	_G_h01_A15E
 	public	_G_h01_A152
+	public	_G_h01_A15E
 	end

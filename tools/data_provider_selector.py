@@ -44,6 +44,15 @@ def reachable_domain(initializer,writers,excluded):
 def source_paths(root):return [p.relative_to(root).as_posix() for p in active_files(Path(root)/'src') if p.suffix in ('.c','.asm','.h')]
 
 
+def source_units(owners):
+ """The accepted sources: a file whole, a module function by function.
+
+ A file nobody accepted is no part of the program, such as a module that waits for its publication.
+ The writers of the original are counted from its CODE, so a write missing here is noticed.
+ """
+ return sorted(owners)
+
+
 def derive(root,blob,model,analysis,ledger):
  from data_providers import document
  index=document(root,'evidence/executable/instructions.json');require(index['analysis_current'] and analysis['game_sha256']==sha256(blob),'current original instruction census required')
@@ -105,7 +114,7 @@ def derive(root,blob,model,analysis,ledger):
  for section in ('functions','reconstructed_asm','data_providers'):
   for fid,x in ledger.get(section,{}).items():owners.setdefault(x['source'],[]).append((fid,x))
  src_writes=[];asm_writes=[];mentioned=[];initializer=None;source_references=[]
- for name in source_paths(root):
+ for name in source_units(owners):
   text=read_source_text(root, name, names_root=None, encoding='utf8', errors='strict');stripped=clean(text)
   if re.search(r'(?:\b_?(?:resident_F_5428|recon_h00_5428|F_5428)\b|\b0[xX]5428\b|\b21544\b|\$5428\b)',stripped,re.I):source_references.append(name)
   if not re.search(r'\b_?'+GLOBAL+r'\b',stripped):continue

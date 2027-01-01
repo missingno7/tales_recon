@@ -1,4 +1,4 @@
-short G_h01_053E[26] = {
+short cave_enter_from_front_path[26] = {
   -100,
   114,
   -82,

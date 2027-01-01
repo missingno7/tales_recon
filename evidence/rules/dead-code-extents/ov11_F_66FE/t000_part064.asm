@@ -143,22 +143,22 @@ _F_h11_5D14:
 	rts
 .2	equ	-12
 .3	reg	
-	public	_F_h11_5C42
-	public	_F_h11_4474
-	public	_F_h11_41F6
-	public	_F_h11_37A0
 	public	_F_h11_25F8
+	public	_F_h11_37A0
+	public	_F_h11_5C42
+	public	_F_h11_41F6
+	public	_F_h11_4474
 	public	.begin
 	dseg
-	public	_G_h01_37F0
-	public	_G_h01_37EE
-	public	_G_h01_94D6
-	public	_G_h01_94C0
-	public	_G_h01_94BA
-	public	_G_h01_94B6
-	public	_G_h01_94B4
-	public	_G_h01_94AE
-	public	_G_h01_8BEC
-	public	_G_h01_8A3C
 	public	_G_h01_7A92
+	public	_G_h01_8BEC
+	public	_G_h01_94B6
+	public	_G_h01_37EE
+	public	_G_h01_37F0
+	public	_G_h01_94D6
+	public	_G_h01_94B4
+	public	_G_h01_94BA
+	public	_G_h01_94C0
+	public	_G_h01_94AE
+	public	_G_h01_8A3C
 	end

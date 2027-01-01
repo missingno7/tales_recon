@@ -1,7 +1,7 @@
 /* Direct recovery candidate for ov04_F_0926. */
 extern long archive_image_bitmap;
 extern long active_screen_bitmap;
-extern int G_h01_0320;
+extern int opening_scrooge_lines;
 extern int G_h01_0322;
 extern long G_h01_0324;
 extern int office_scrooge_head_sprite;
@@ -39,7 +39,7 @@ int first,last,rounds;
         draw_masked_sprite(&opening_glomgold_hand_sprite);
         draw_masked_sprite(&opening_small_balloon_sprite);
         for (i = first - 1; i < last; ++i)
-            draw_text(*((int *)((char *)&G_h01_0320 + ((long)i << 3))),
+            draw_text(*((int *)((char *)&opening_scrooge_lines + ((long)i << 3))),
                 *((int *)((char *)&G_h01_0322 + ((long)i << 3))),
                 *((long *)((char *)&G_h01_0324 + ((long)i << 3))), 0, 1);
         switch_display_buffer();
@@ -63,7 +63,7 @@ int first,last,rounds;
         draw_masked_sprite(&opening_glomgold_hand_sprite);
         draw_masked_sprite(&opening_small_balloon_sprite);
         for (i = first - 1; i < last; ++i)
-            draw_text(*((int *)((char *)&G_h01_0320 + ((long)i << 3))),
+            draw_text(*((int *)((char *)&opening_scrooge_lines + ((long)i << 3))),
                 *((int *)((char *)&G_h01_0322 + ((long)i << 3))),
                 *((long *)((char *)&G_h01_0324 + ((long)i << 3))), 0, 1);
         switch_display_buffer();

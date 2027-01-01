@@ -1,4 +1,4 @@
-unsigned char G_h01_0468[14] = {
+unsigned char photo_place_bits[14] = {
   4,
   4,
   4,

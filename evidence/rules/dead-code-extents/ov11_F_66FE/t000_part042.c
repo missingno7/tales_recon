@@ -1,14 +1,15 @@
-struct Record {
-    int value;
-    char rest[12];
+struct Rectangle {
+    int passes;
+    int x, y, width, height;
+    int place;
+    int unused;
 };
-
-extern struct Record G_h01_34EC[40];
+extern struct Rectangle G_h01_34EC[40];
 
 F_h11_4848()
 {
-    struct Record *p;
+    struct Rectangle *rectangle;
 
-    for (p = G_h01_34EC; p - G_h01_34EC < 40; p++)
-        p->value = 0;
+    for (rectangle = G_h01_34EC; rectangle - G_h01_34EC < 40; rectangle++)
+        rectangle->passes = 0;
 }

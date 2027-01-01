@@ -38,9 +38,9 @@ _F_h11_5EC0:
 	public	_F_h11_5C42
 	public	.begin
 	dseg
-	public	_G_h01_37F0
+	public	_G_h01_8BEC
 	public	_G_h01_37EE
+	public	_G_h01_37F0
 	public	_G_h01_94D6
 	public	_G_h01_94B4
-	public	_G_h01_8BEC
 	end

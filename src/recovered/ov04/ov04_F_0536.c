@@ -5,7 +5,7 @@ struct ArcEntry {
 
 extern long arc_file;
 extern char market_update_day;
-extern char investment_company_table;
+extern char investment_companies;
 extern char investment_market_state;
 extern char G_h01_4D84;
 extern char G_h01_4D86;
@@ -55,7 +55,7 @@ recovered()
         id = item->length;
         item->text[item->length - 1] = 0;
         name = (char *)copy_text_line(name,
-            (char *)&investment_company_table + (long)i * 46L);
+            (char *)&investment_companies + (long)i * 46L);
         name = (char *)copy_text_line(name, buffer);
         sscanf(buffer, "%d %d",
             (int *)((char *)&investment_market_state + (long)i * 46L),

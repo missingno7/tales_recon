@@ -1,4 +1,4 @@
-short G_h01_059A[30] = {
+short cave_enter_from_right_path[30] = {
   232,
   131,
   231,

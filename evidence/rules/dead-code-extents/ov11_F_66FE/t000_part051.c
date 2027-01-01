@@ -1,16 +1,44 @@
-/* Direct recovery candidate for a 40-byte motion record dispatch. */
-struct MotionRecord {
-    char bytes[40];
+struct Sprite {
+    int x, y;
+    int frame_bytes_per_row, frame_rows;
+    int bitmap_bytes_per_row, bitmap_rows;
+    char flags, depth;
+    int pad;
+    char *planes[8];
+    char *mask;
+    char frame, pad2;
 };
+struct Step {
+    struct Sprite *sprite;
+    int frame;
+    int duration;
+    int tilt;
+    int unused;
+    int x, y;
+};
+struct Animation {
+    int x, y;
+    int unused;
+    int step, countdown, steps;
+    int draws, redrawn_by;
+    struct Step *shown;
+    int kind;
+};
+struct Twig {
+    struct Animation animation;
+    int state;
+    int purpose_unknown;
+    int x, y;
+    int column, row;
+    int tiles[3];
+};
+extern struct Twig G_h01_3724[5];
 
-extern struct MotionRecord G_h01_3724[1];
-extern int F_h11_4610();
-
-F_h11_519C(n)
-int n;
+F_h11_519C(number)
+int number;
 {
-    struct MotionRecord *record;
+    struct Twig *twig;
 
-    record = &G_h01_3724[n];
-    F_h11_4610(record);
+    twig = &G_h01_3724[number];
+    F_h11_4610(&twig->animation);
 }

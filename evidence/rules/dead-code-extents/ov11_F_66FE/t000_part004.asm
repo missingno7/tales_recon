@@ -176,19 +176,19 @@ _F_h11_0BB6:
 	public	_F_h11_4B0C
 	public	_F_h11_5A62
 	public	_F_h11_5A12
-	public	_F_h00_57D2
 	public	_F_h11_25D6
+	public	_F_h00_57D2
 	public	.begin
 	dseg
-	public	_G_h01_46E6
 	public	_G_h01_940C
 	public	_G_h01_8B1C
-	public	_G_h01_8A3C
-	public	_G_h01_94C0
-	public	_G_h01_94BE
+	public	_G_h01_94B4
 	public	_G_h01_94BC
 	public	_G_h01_94BA
-	public	_G_h01_94B4
+	public	_G_h01_94C0
+	public	_G_h01_94BE
 	public	_G_h01_94B0
 	public	_G_h01_94AE
+	public	_G_h01_8A3C
+	public	_G_h01_46E6
 	end
